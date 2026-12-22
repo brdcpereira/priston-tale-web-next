@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/death_night/death_knight.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "death_knight.ASE",
+      "values": [
+        "death_knight.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"deathknight\"",
+      "values": [
+        "deathknight"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "death_knight.ASE",
+      "values": [
+        "death_knight.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"death_knight.ASE\"",
+      "values": [
+        "death_knight.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "10\t\t70\t반복",
+      "values": [
+        10,
+        70,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "80\t\t116\t반복",
+      "values": [
+        80,
+        116,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "120\t\t144\t반복",
+      "values": [
+        120,
+        144,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "320\t\t364",
+      "values": [
+        320,
+        364
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "380\t\t425",
+      "values": [
+        380,
+        425
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*공격동작2",
+      "name": "공격동작2",
+      "canonical": "attack_motion2",
+      "description": "Animação de ataque (variante 2).",
+      "raw": "440\t\t485",
+      "values": [
+        440,
+        485
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*공격동작3",
+      "name": "공격동작3",
+      "canonical": "attack_motion3",
+      "description": "Animação de ataque (variante 3).",
+      "raw": "250\t\t310",
+      "values": [
+        250,
+        310
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*공격동작4",
+      "name": "공격동작4",
+      "canonical": null,
+      "description": null,
+      "raw": "570\t\t630",
+      "values": [
+        570,
+        630
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "150\t\t173\tK",
+      "values": [
+        150,
+        173,
+        "K"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*기술동작",
+      "name": "기술동작",
+      "canonical": "skill_motion",
+      "description": "Animação de habilidade.",
+      "raw": "500\t\t560\tN",
+      "values": [
+        500,
+        560,
+        "N"
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*죽기동작",
+      "name": "죽기동작",
+      "canonical": "die_motion",
+      "description": "Animação de morte.",
+      "raw": "180\t\t238\tA",
+      "values": [
+        180,
+        238,
+        "A"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

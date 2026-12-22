@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/event-costume-cuepy.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 1,
+      "section": null,
+      "key": "*모델크기",
+      "name": "모델크기",
+      "canonical": "model_scale",
+      "description": "Escala do modelo.",
+      "raw": "2",
+      "values": [
+        2
+      ],
+      "comments": []
+    },
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\monster\\hopy\\mopy.INI\"",
+      "values": [
+        "char\\monster\\hopy\\mopy.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"Cuepy Costumes\"",
+      "values": [
+        "Cuepy Costumes"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Cuepy Costumes\"",
+      "values": [
+        "Cuepy Costumes"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*잡화판매",
+      "name": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "raw": "CA548 CA648",
+      "values": [
+        "CA548",
+        "CA648"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\event-costume-cuepy.zhoon\"",
+      "values": [
+        "name\\event-costume-cuepy.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": [
+    {
+      "line": 0,
+      "text": "물약"
+    }
+  ]
+}

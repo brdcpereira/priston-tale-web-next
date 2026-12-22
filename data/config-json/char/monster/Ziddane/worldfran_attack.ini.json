@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Ziddane/worldfran_attack.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "worldfran_attack.ASE",
+      "values": [
+        "worldfran_attack.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "worldfran_attack.ASE",
+      "values": [
+        "worldfran_attack.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"worldfran_attack.ASE\"",
+      "values": [
+        "worldfran_attack.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"worldfran_attack.ASE\"",
+      "values": [
+        "worldfran_attack.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "528\t\t580\t566\tJ",
+      "values": [
+        528,
+        580,
+        566,
+        "J"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

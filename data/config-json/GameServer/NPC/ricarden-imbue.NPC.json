@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/ricarden-imbue.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-012\\TN-012.ini\"",
+      "values": [
+        "char\\npc\\TN-012\\TN-012.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"조합장인 모랄드\"",
+      "values": [
+        "조합장인 모랄드"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Abaranbo\"",
+      "values": [
+        "Abaranbo"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*아이템조합",
+      "name": "아이템조합",
+      "canonical": null,
+      "description": null,
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\ricarden-imbue.zhoon\"",
+      "values": [
+        "name\\ricarden-imbue.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

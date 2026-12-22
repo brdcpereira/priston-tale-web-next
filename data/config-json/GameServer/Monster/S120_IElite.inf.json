@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/Monster/S120_IElite.inf",
+  "format": "inf",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "적",
+      "values": [
+        "적"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\monster\\IElite\\IElite.ini\"",
+      "values": [
+        "char\\monster\\IElite\\IElite.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\" 침략자 정예병 \"",
+      "values": [
+        " 침략자 정예병 "
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\" IElite \"",
+      "values": [
+        " IElite "
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "120",
+      "values": [
+        120
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*활동시간",
+      "name": "활동시간",
+      "canonical": "active_time",
+      "description": "Horário de atividade.",
+      "raw": "제한없음",
+      "values": [
+        "제한없음"
+      ],
+      "comments": [
+        "몬스터가 활동하는 시간"
+      ]
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*조직",
+      "name": "조직",
+      "canonical": "organization",
+      "description": "Quantidade mínima/máxima do grupo.",
+      "raw": "1 1",
+      "values": [
+        1,
+        1
+      ],
+      "comments": [
+        "무리가 필요한 몬스터의 수 최소X-최대X"
+      ]
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*지능",
+      "name": "지능",
+      "canonical": "intelligence",
+      "description": "Inteligência (1-10).",
+      "raw": "9",
+      "values": [
+        9
+      ],
+      "comments": [
+        "지능의 구분은 1-10 까지의 IQ"
+      ]
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*품성",
+      "name": "품성",
+      "canonical": "alignment",
+      "description": "Tendência (Good, Neutral, Evil).",
+      "raw": "Evil",
+      "values": [
+        "Evil"
+      ],
+      "comments": [
+        "몬스터의 성향 Good, Neutral, Evil"
+      ]
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*시야",
+      "name": "시야",
+      "canonical": "sight",
+      "description": "Distância de percepção; 1M = 27.",
+      "raw": "430",
+      "values": [
+        430
+      ],
+      "comments": [
+        "몬스터가 캐릭터를 인식하는 거리 1M = 27"
+      ]
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*생명력",
+      "name": "생명력",
+      "canonical": "life",
+      "description": "Pontos de vida.",
+      "raw": "30000",
+      "values": [
+        30000
+      ],
+      "comments": [
+        "몬스터의 HP"
+      ]
+    },
+    {
+      "line": 29,
+      "section": null,
+      "key": "*기술공격률",
+      "name": "기술공격률",
+      "canonical": "skill_attack_rate",
+      "description": "Chance de ataque especial.",
+      "raw": "50",
+      "values": [
+        50
+      ],
+      "comments": [
+        "몬스터의 공격력"
+      ]
+    },
+    {
+      "line": 30,
+      "section": null,
+      "key": "*기술공격거리",
+      "name": "기술공격거리",
+      "canonical": "skill_attack_distance",
+      "description": "Distância do ataque especial.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": []
+    },
+    {
+      "line": 31,
+      "section": null,
+      "key": "*기술공격범위",
+      "name": "기술공격범위",
+      "canonical": "skill_attack_range",
+      "description": "Alcance do ataque especial.",
+      "raw": "120",
+      "values": [
+        120
+      ],
+      "comments": []
+    },
+    {
+      "line": 32,
+      "section": null,
+      "key": "*기술공격력",
+      "name": "기술공격력",
+      "canonical": "skill_attack_power",
+      "description": "Poder do ataque especial.",
+      "raw": "650 750",
+      "values": [
+        650,
+        750
+      ],
+      "comments": []
+    },
+    {
+      "line": 33,
+      "section": null,
+      "key": "*공격력",
+      "name": "공격력",
+      "canonical": "attack_power",
+      "description": "Poder de ataque.",
+      "raw": "600 700",
+      "values": [
+        600,
+        700
+      ],
+      "comments": []
+    },
+    {
+      "line": 36,
+      "section": null,
+      "key": "*흡수율",
+      "name": "흡수율",
+      "canonical": "absorb_rate",
+      "description": "Percentual de dano absorvido.",
+      "raw": "85",
+      "values": [
+        85
+      ],
+      "comments": [
+        "몬스터의 공격 흡수율 XX% 만큼 데미지를 흡수한다."
+      ]
+    },
+    {
+      "line": 39,
+      "section": null,
+      "key": "*블럭율",
+      "name": "블럭율",
+      "canonical": "block_rate",
+      "description": "Chance de bloqueio com escudo.",
+      "raw": "42",
+      "values": [
+        42
+      ],
+      "comments": [
+        "방패를 든 몬스터의 경우 블럭율이 존재"
+      ]
+    },
+    {
+      "line": 42,
+      "section": null,
+      "key": "*스턴율",
+      "name": "스턴율",
+      "canonical": "stun_rate",
+      "description": "Chance de atordoar.",
+      "raw": "30",
+      "values": [
+        30
+      ],
+      "comments": [
+        "스턴판정을 받았을 경우 %로 재 판정한다"
+      ]
+    },
+    {
+      "line": 45,
+      "section": null,
+      "key": "*방어력",
+      "name": "방어력",
+      "canonical": "defence",
+      "description": "Defesa.",
+      "raw": "2000",
+      "values": [
+        2000
+      ],
+      "comments": [
+        "몬스터의 방어력"
+      ]
+    },
+    {
+      "line": 48,
+      "section": null,
+      "key": "*공격속도",
+      "name": "공격속도",
+      "canonical": "attack_speed",
+      "description": "Velocidade de ataque.",
+      "raw": "9",
+      "values": [
+        9
+      ],
+      "comments": [
+        "공격 속도의 빠르기 최소 5 - 최대 9"
+      ]
+    },
+    {
+      "line": 51,
+      "section": null,
+      "key": "*명중력",
+      "name": "명중력",
+      "canonical": "accuracy",
+      "description": "Precisão do ataque.",
+      "raw": "2500",
+      "values": [
+        2500
+      ],
+      "comments": [
+        "공격시 공격의 명중력 (95)"
+      ]
+    },
+    {
+      "line": 54,
+      "section": null,
+      "key": "*특수공격률",
+      "name": "특수공격률",
+      "canonical": "special_attack_rate",
+      "description": "Chance de ataque especial.",
+      "raw": "45",
+      "values": [
+        45
+      ],
+      "comments": [
+        "몬스터가 가지고 있는 공격 패턴의 확률 구분 (최소 데미지 / 최대 데미지 = m / m (+X)"
+      ]
+    },
+    {
+      "line": 58,
+      "section": null,
+      "key": "*크기",
+      "name": "크기",
+      "canonical": "size",
+      "description": "Tamanho do modelo.",
+      "raw": "중대형",
+      "values": [
+        "중대형"
+      ],
+      "comments": [
+        "몬스터의 그림자 크기 소형, 중형, 중대형, 대형, 없음"
+      ]
+    },
+    {
+      "line": 61,
+      "section": null,
+      "key": "*공격범위",
+      "name": "공격범위",
+      "canonical": "attack_range",
+      "description": "Alcance do ataque.",
+      "raw": "120",
+      "values": [
+        120
+      ],
+      "comments": [
+        "공격범위 몬스터가 공격 할 때 공격 범위를 표시"
+      ]
+    },
+    {
+      "line": 66,
+      "section": null,
+      "key": "*생체",
+      "name": "생체",
+      "canonical": "life_type",
+      "description": "Tipo biológico/corpo.",
+      "raw": "95",
+      "values": [
+        95
+      ],
+      "comments": []
+    },
+    {
+      "line": 67,
+      "section": null,
+      "key": "*번개",
+      "name": "번개",
+      "canonical": "lightning_resist",
+      "description": "Resistência a raio.",
+      "raw": "95",
+      "values": [
+        95
+      ],
+      "comments": []
+    },
+    {
+      "line": 68,
+      "section": null,
+      "key": "*얼음",
+      "name": "얼음",
+      "canonical": "ice_resist",
+      "description": "Resistência a gelo.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 69,
+      "section": null,
+      "key": "*불",
+      "name": "불",
+      "canonical": "fire_resist",
+      "description": "Resistência a fogo.",
+      "raw": "50",
+      "values": [
+        50
+      ],
+      "comments": []
+    },
+    {
+      "line": 70,
+      "section": null,
+      "key": "*독",
+      "name": "독",
+      "canonical": "poison_resist",
+      "description": "Resistência a veneno.",
+      "raw": "90",
+      "values": [
+        90
+      ],
+      "comments": []
+    },
+    {
+      "line": 71,
+      "section": null,
+      "key": "*매직",
+      "name": "매직",
+      "canonical": "magic_resist",
+      "description": "Resistência mágica.",
+      "raw": "5",
+      "values": [
+        5
+      ],
+      "comments": []
+    },
+    {
+      "line": 74,
+      "section": null,
+      "key": "*몬스터종족",
+      "name": "몬스터종족",
+      "canonical": "monster_race",
+      "description": "Raça do monstro.",
+      "raw": "메카닉",
+      "values": [
+        "메카닉"
+      ],
+      "comments": [
+        "몬스터 분류"
+      ]
+    },
+    {
+      "line": 77,
+      "section": null,
+      "key": "*이동속도",
+      "name": "이동속도",
+      "canonical": "move_speed",
+      "description": "Velocidade de movimento.",
+      "raw": "4",
+      "values": [
+        4
+      ],
+      "comments": [
+        "몬스터의 이동 속도 1-6의 범위"
+      ]
+    },
+    {
+      "line": 80,
+      "section": null,
+      "key": "*이동타입",
+      "name": "이동타입",
+      "canonical": "move_type",
+      "description": "Tipo de movimento.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "이동타입"
+      ]
+    },
+    {
+      "line": 83,
+      "section": null,
+      "key": "*효과음",
+      "name": "효과음",
+      "canonical": "sound_effect",
+      "description": "Código do efeito sonoro.",
+      "raw": "IElite",
+      "values": [
+        "IElite"
+      ],
+      "comments": [
+        "구분 ( CYCLOPS / HOBGOBLIN / IMP / MINIG / PLANT / SKELETON / ZOMBI / OBIT )"
+      ]
+    },
+    {
+      "line": 87,
+      "section": null,
+      "key": "*경험치",
+      "name": "경험치",
+      "canonical": "experience",
+      "description": "Experiência concedida.",
+      "raw": "754000",
+      "values": [
+        754000
+      ],
+      "comments": [
+        "몬스터 사망시 유저들에게 돌아가는 경험치의 양"
+      ]
+    },
+    {
+      "line": 93,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\S120_IElite.zhoon\"",
+      "values": [
+        "name\\S120_IElite.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

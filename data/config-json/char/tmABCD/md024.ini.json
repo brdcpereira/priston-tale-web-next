@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/tmABCD/md024.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "MmbD14.ASE",
+      "values": [
+        "MmbD14.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"MbhD20\"",
+      "values": [
+        "MbhD20"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"MlhD20\"",
+      "values": [
+        "MlhD20"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"MahD20\"",
+      "values": [
+        "MahD20"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*파일연결",
+      "name": "파일연결",
+      "canonical": "file_link",
+      "description": "Arquivo/modelo vinculado.",
+      "raw": "M3Bip.in",
+      "values": [
+        "M3Bip.in"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/figon/Monfigon-boss.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "figon-boss-skin.ASE",
+      "values": [
+        "figon-boss-skin.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"figon-boss-H\"",
+      "values": [
+        "figon-boss-H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"figon-boss-L\"",
+      "values": [
+        "figon-boss-L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "mfigon-boss-skin.ASE",
+      "values": [
+        "mfigon-boss-skin.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"figon-boss-skin.ASE\"",
+      "values": [
+        "figon-boss-skin.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"figon-ani.ASE\"",
+      "values": [
+        "figon-ani.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "1\t\t31\t반복",
+      "values": [
+        1,
+        31,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "40\t\t70\t반복",
+      "values": [
+        40,
+        70,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "80\t\t120\t반복",
+      "values": [
+        80,
+        120,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "130\t\t154\t136\tA",
+      "values": [
+        130,
+        154,
+        136,
+        "A"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "170\t\t220\t193\tS",
+      "values": [
+        170,
+        220,
+        193,
+        "S"
+      ],
+      "comments": []
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "230\t\t270\t254\tD",
+      "values": [
+        230,
+        270,
+        254,
+        "D"
+      ],
+      "comments": []
+    },
+    {
+      "line": 27,
+      "section": null,
+      "key": "*물약먹기동작",
+      "name": "물약먹기동작",
+      "canonical": "potion_motion",
+      "description": "Animação de beber poção.",
+      "raw": "280\t\t310\t294\tF",
+      "values": [
+        280,
+        310,
+        294,
+        "F"
+      ],
+      "comments": []
+    },
+    {
+      "line": 29,
+      "section": null,
+      "key": "*보조동작파일",
+      "name": "보조동작파일",
+      "canonical": "auxiliary_motion_file",
+      "description": "Arquivo de animações auxiliares.",
+      "raw": "Monfigon-boss-01.ini",
+      "values": [
+        "Monfigon-boss-01.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 32,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

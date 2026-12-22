@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/BABELQUEST.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-008\\TN-008.INI\"",
+      "values": [
+        "char\\npc\\TN-008\\TN-008.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"수집가 홉고블린씨\"",
+      "values": [
+        "수집가 홉고블린씨"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*퀘스트이벤트",
+      "name": "퀘스트이벤트",
+      "canonical": "quest_event",
+      "description": "Evento de quest.",
+      "raw": "3",
+      "values": [
+        3
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\BABELQUEST.zhoon\"",
+      "values": [
+        "name\\BABELQUEST.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

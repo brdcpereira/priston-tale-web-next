@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/tmcave-keeper.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 1,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"동굴 경비병\"",
+      "values": [
+        "동굴 경비병"
+      ],
+      "comments": []
+    },
+    {
+      "line": 2,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-001\\TN-001.INI\"",
+      "values": [
+        "char\\npc\\TN-001\\TN-001.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\tmcave-keeper.zhoon\"",
+      "values": [
+        "name\\tmcave-keeper.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

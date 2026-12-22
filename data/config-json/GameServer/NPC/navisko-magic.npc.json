@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/navisko-magic.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\MN-008\\MN-008.INI",
+      "values": [
+        "char\\npc\\MN-008\\MN-008.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"마론 마법상점 3호점\"",
+      "values": [
+        "마론 마법상점 3호점"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "WM107 WM108 WM109 WM110",
+      "values": [
+        "WM107",
+        "WM108",
+        "WM109",
+        "WM110"
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "DA207 DA208 DA209 DA210\t\tOM106 OM107 OM108 OM109",
+      "values": [
+        "DA207",
+        "DA208",
+        "DA209",
+        "DA210",
+        "OM106",
+        "OM107",
+        "OM108",
+        "OM109"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\navisko-magic.zhoon\"",
+      "values": [
+        "name\\navisko-magic.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": [
+    {
+      "line": 0,
+      "text": "일반"
+    }
+  ]
+}

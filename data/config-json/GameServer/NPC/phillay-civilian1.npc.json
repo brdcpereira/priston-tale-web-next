@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/phillay-civilian1.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\MN-009\\MN-009.INI\"",
+      "values": [
+        "char\\npc\\MN-009\\MN-009.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"몰리 할머니\"",
+      "values": [
+        "몰리 할머니"
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*퀘스트코드",
+      "name": "퀘스트코드",
+      "canonical": null,
+      "description": null,
+      "raw": "2\t1",
+      "values": [
+        2,
+        1
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\phillay-civilian1.zhoon\"",
+      "values": [
+        "name\\phillay-civilian1.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": [
+    {
+      "line": 0,
+      "text": "일반"
+    }
+  ]
+}

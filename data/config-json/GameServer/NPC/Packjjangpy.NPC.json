@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/Packjjangpy.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\Packjjangpy\\Packjjangpy.INI\"",
+      "values": [
+        "char\\npc\\Packjjangpy\\Packjjangpy.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"보부상 얌피\"",
+      "values": [
+        "보부상 얌피"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Packman Yampy\"",
+      "values": [
+        "Packman Yampy"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*보부상",
+      "name": "보부상",
+      "canonical": null,
+      "description": null,
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\Packjjangpy.zhoon\"",
+      "values": [
+        "name\\Packjjangpy.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

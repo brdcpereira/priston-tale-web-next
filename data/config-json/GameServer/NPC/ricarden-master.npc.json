@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/ricarden-master.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-007\\TN-007.INI\"",
+      "values": [
+        "char\\npc\\TN-007\\TN-007.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"스킬마스터 베르칸\"",
+      "values": [
+        "스킬마스터 베르칸"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Abaranbo\"",
+      "values": [
+        "Abaranbo"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*계급",
+      "name": "계급",
+      "canonical": "rank",
+      "description": "Classe/rank da entidade.",
+      "raw": "1003",
+      "values": [
+        1003
+      ],
+      "comments": [
+        "계급설정 55레벨 퀘스트"
+      ]
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*스킬수련",
+      "name": "스킬수련",
+      "canonical": null,
+      "description": null,
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*직업전환",
+      "name": "직업전환",
+      "canonical": null,
+      "description": null,
+      "raw": "4",
+      "values": [
+        4
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\ricarden-master.zhoon\"",
+      "values": [
+        "name\\ricarden-master.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

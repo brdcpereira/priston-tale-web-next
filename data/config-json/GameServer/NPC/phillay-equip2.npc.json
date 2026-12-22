@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/phillay-equip2.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\MN-004\\MN-004.INI",
+      "values": [
+        "char\\npc\\MN-004\\MN-004.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"대장장이 드프레인\"",
+      "values": [
+        "대장장이 드프레인"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*퀘스트코드",
+      "name": "퀘스트코드",
+      "canonical": null,
+      "description": null,
+      "raw": "3\t1",
+      "values": [
+        3,
+        1
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "wc102 wc103 wc104",
+      "values": [
+        "wc102",
+        "wc103",
+        "wc104"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "da102 da103 da104 da105\t\tdb101 db102 db103 db104\t\tdg101 dg102 dg103 dg104\t\tds101 ds102 ds103 ds104",
+      "values": [
+        "da102",
+        "da103",
+        "da104",
+        "da105",
+        "db101",
+        "db102",
+        "db103",
+        "db104",
+        "dg101",
+        "dg102",
+        "dg103",
+        "dg104",
+        "ds101",
+        "ds102",
+        "ds103",
+        "ds104"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\phillay-equip2.zhoon\"",
+      "values": [
+        "name\\phillay-equip2.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": [
+    {
+      "line": 0,
+      "text": "방어구"
+    }
+  ]
+}

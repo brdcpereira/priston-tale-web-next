@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Mimic/Mimic.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "Mimic.ASE",
+      "values": [
+        "Mimic.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"Mimic-h\"",
+      "values": [
+        "Mimic-h"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "mMimic.ASE",
+      "values": [
+        "mMimic.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Mimic.ASE\"",
+      "values": [
+        "Mimic.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Mimic-Stop.ASE\"",
+      "values": [
+        "Mimic-Stop.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "1\t\t162\t반복",
+      "values": [
+        1,
+        162,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Mimic-Walk.ASE\"",
+      "values": [
+        "Mimic-Walk.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "1\t\t20\t반복",
+      "values": [
+        1,
+        20,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Mimic-Run.ASE\"",
+      "values": [
+        "Mimic-Run.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "1\t\t16\t반복",
+      "values": [
+        1,
+        16,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Mimic-Attack1.ASE\"",
+      "values": [
+        "Mimic-Attack1.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "1\t\t37\tG",
+      "values": [
+        1,
+        37,
+        "G"
+      ],
+      "comments": []
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Mimic-Attack2.ASE\"",
+      "values": [
+        "Mimic-Attack2.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 27,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "1\t\t70\tH",
+      "values": [
+        1,
+        70,
+        "H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 29,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Mimic-Death.ASE\"",
+      "values": [
+        "Mimic-Death.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 30,
+      "section": null,
+      "key": "*죽는동작",
+      "name": "죽는동작",
+      "canonical": "death_motion",
+      "description": "Animação de morte.",
+      "raw": "1\t\t60\tL",
+      "values": [
+        1,
+        60,
+        "L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 32,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Faugn/Faugn.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "Faugn.ASE",
+      "values": [
+        "Faugn.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"Faugn\"",
+      "values": [
+        "Faugn"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "Faugn.ASE",
+      "values": [
+        "Faugn.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Faugn.ASE\"",
+      "values": [
+        "Faugn.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "21\t\t141\t반복",
+      "values": [
+        21,
+        141,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "298\t\t323\t\tG",
+      "values": [
+        298,
+        323,
+        "G"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "153\t\t207\t179\tH",
+      "values": [
+        153,
+        207,
+        179,
+        "H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*기술동작1",
+      "name": "기술동작1",
+      "canonical": "skill_motion1",
+      "description": "Animação de habilidade (variante 1).",
+      "raw": "219\t\t285\t256\tJ",
+      "values": [
+        219,
+        285,
+        256,
+        "J"
+      ],
+      "comments": []
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*죽는동작",
+      "name": "죽는동작",
+      "canonical": "death_motion",
+      "description": "Animação de morte.",
+      "raw": "336\t\t426\t\tL",
+      "values": [
+        336,
+        426,
+        "L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 27,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

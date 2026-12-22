@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/puzzleking.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": [
+        "Y 좌\tZ 좌표(+는 카메라 거리가 멀어짐)",
+        "*화면보정\t\t-31\t150",
+        "*모델크기\t\t0.7"
+      ]
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\MN-013\\MN-013.ini\"",
+      "values": [
+        "char\\npc\\MN-013\\MN-013.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"퍼즐수집가 라몬트\"",
+      "values": [
+        "퍼즐수집가 라몬트"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*퀘스트이벤트",
+      "name": "퀘스트이벤트",
+      "canonical": "quest_event",
+      "description": "Evento de quest.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\puzzleking.zhoon\"",
+      "values": [
+        "name\\puzzleking.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

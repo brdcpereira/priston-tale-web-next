@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/tmABCD/d026.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "tfbD20.ASE",
+      "values": [
+        "tfbD20.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TAHD22\"",
+      "values": [
+        "TAHD22"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TBHD22\"",
+      "values": [
+        "TBHD22"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TLHD22\"",
+      "values": [
+        "TLHD22"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TSHD23\"",
+      "values": [
+        "TSHD23"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*파일연결",
+      "name": "파일연결",
+      "canonical": "file_link",
+      "description": "Arquivo/modelo vinculado.",
+      "raw": "M2Bip.in",
+      "values": [
+        "M2Bip.in"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/npc/convert/MN-001/MN-001.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "MN-001.ASE",
+      "values": [
+        "MN-001.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"MN-001-H\"",
+      "values": [
+        "MN-001-H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"MN-001-L\"",
+      "values": [
+        "MN-001-L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "MN-001.ASE",
+      "values": [
+        "MN-001.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"MN-001.ASE\"",
+      "values": [
+        "MN-001.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "10\t\t40\td",
+      "values": [
+        10,
+        40,
+        "d"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "50\t\t70\to",
+      "values": [
+        50,
+        70,
+        "o"
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "80\t\t120\tu",
+      "values": [
+        80,
+        120,
+        "u"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*서있기동작1",
+      "name": "서있기동작1",
+      "canonical": "stand_motion1",
+      "description": "Animação de ficar parado (variante 1).",
+      "raw": "190\t\t250\ti",
+      "values": [
+        190,
+        250,
+        "i"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "130\t\t180\t151",
+      "values": [
+        130,
+        180,
+        151
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*표정파일연결",
+      "name": "표정파일연결",
+      "canonical": "face_file_link",
+      "description": "Arquivo de expressões faciais.",
+      "raw": "MN-001f.in",
+      "values": [
+        "MN-001f.in"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

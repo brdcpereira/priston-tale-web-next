@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Mondirebee/mondirebee.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "mondirebee.ASE",
+      "values": [
+        "mondirebee.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"mondirebee-H\"",
+      "values": [
+        "mondirebee-H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"mondirebee-L\"",
+      "values": [
+        "mondirebee-L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "mondirebee.ASE",
+      "values": [
+        "mondirebee.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"mondirebee.ASE\"",
+      "values": [
+        "mondirebee.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "10\t\t30\t반복",
+      "values": [
+        10,
+        30,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "40\t\t70\t반복",
+      "values": [
+        40,
+        70,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "80\t\t100\t84",
+      "values": [
+        80,
+        100,
+        84
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "110\t\t150\t131",
+      "values": [
+        110,
+        150,
+        131
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*죽는동작",
+      "name": "죽는동작",
+      "canonical": "death_motion",
+      "description": "Animação de morte.",
+      "raw": "160\t\t210",
+      "values": [
+        160,
+        210
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

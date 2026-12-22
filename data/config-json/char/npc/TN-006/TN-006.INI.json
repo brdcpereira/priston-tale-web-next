@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/npc/TN-006/TN-006.INI",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "TN-006.ASE",
+      "values": [
+        "TN-006.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"long-h\"",
+      "values": [
+        "long-h"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"long-l01\"",
+      "values": [
+        "long-l01"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"Cylinder01\"",
+      "values": [
+        "Cylinder01"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"long-l\"",
+      "values": [
+        "long-l"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"Cylinder01\"",
+      "values": [
+        "Cylinder01"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "TN-006.ASE",
+      "values": [
+        "TN-006.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"TN-006.ASE\"",
+      "values": [
+        "TN-006.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "40\t\t96\t반복",
+      "values": [
+        40,
+        96,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "180\t\t236\t반복",
+      "values": [
+        180,
+        236,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*서있기동작1",
+      "name": "서있기동작1",
+      "canonical": "stand_motion1",
+      "description": "Animação de ficar parado (variante 1).",
+      "raw": "250\t\t322\t반복",
+      "values": [
+        250,
+        322,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*표정파일연결",
+      "name": "표정파일연결",
+      "canonical": "face_file_link",
+      "description": "Arquivo de expressões faciais.",
+      "raw": "TN-006F.in",
+      "values": [
+        "TN-006F.in"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

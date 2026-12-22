@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/Sod_Goblin.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-008\\TN-008.INI\"",
+      "values": [
+        "char\\npc\\TN-008\\TN-008.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"홉고블린\"",
+      "values": [
+        "홉고블린"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*이벤트매표소",
+      "name": "이벤트매표소",
+      "canonical": "event_ticket_office",
+      "description": "Bilheteria de evento.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*출현간격",
+      "name": "출현간격",
+      "canonical": null,
+      "description": null,
+      "raw": "0\t2",
+      "values": [
+        0,
+        2
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\Sod_Goblin.zhoon\"",
+      "values": [
+        "name\\Sod_Goblin.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [
+    {
+      "line": 13,
+      "text": "\"SOD 결투장에 입장 시 레벨에 따른 제한이 있으니 서두르세요\""
+    }
+  ],
+  "orphan_comments": []
+}

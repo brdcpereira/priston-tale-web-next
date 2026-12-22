@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/tmABCD/c012.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "tmbC10.ASE",
+      "values": [
+        "tmbC10.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TbhC12\"",
+      "values": [
+        "TbhC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TahC12\"",
+      "values": [
+        "TahC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TshC12\"",
+      "values": [
+        "TshC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"TlhC12\"",
+      "values": [
+        "TlhC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"TbmC12\"",
+      "values": [
+        "TbmC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"TamC12\"",
+      "values": [
+        "TamC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"TsmC12\"",
+      "values": [
+        "TsmC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"TlmC12\"",
+      "values": [
+        "TlmC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*저질모양",
+      "name": "저질모양",
+      "canonical": "low_model",
+      "description": "Modelo de baixa qualidade.",
+      "raw": "\"TblC12\"",
+      "values": [
+        "TblC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*저질모양",
+      "name": "저질모양",
+      "canonical": "low_model",
+      "description": "Modelo de baixa qualidade.",
+      "raw": "\"TalC12\"",
+      "values": [
+        "TalC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*저질모양",
+      "name": "저질모양",
+      "canonical": "low_model",
+      "description": "Modelo de baixa qualidade.",
+      "raw": "\"TslC12\"",
+      "values": [
+        "TslC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*저질모양",
+      "name": "저질모양",
+      "canonical": "low_model",
+      "description": "Modelo de baixa qualidade.",
+      "raw": "\"TllC12\"",
+      "values": [
+        "TllC12"
+      ],
+      "comments": []
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*파일연결",
+      "name": "파일연결",
+      "canonical": "file_link",
+      "description": "Arquivo/modelo vinculado.",
+      "raw": "M4Bip.in",
+      "values": [
+        "M4Bip.in"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

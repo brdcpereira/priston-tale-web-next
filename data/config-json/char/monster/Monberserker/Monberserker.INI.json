@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Monberserker/Monberserker.INI",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "Monberserker.ASE",
+      "values": [
+        "Monberserker.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"berserker-H\"",
+      "values": [
+        "berserker-H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"berserker-L\"",
+      "values": [
+        "berserker-L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "mMonberserker.ASE",
+      "values": [
+        "mMonberserker.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Monberserker.ASE\"",
+      "values": [
+        "Monberserker.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Monberserker.ASE\"",
+      "values": [
+        "Monberserker.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "10\t\t60\t반복",
+      "values": [
+        10,
+        60,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "190\t\t224\t반복\t190\t207",
+      "values": [
+        190,
+        224,
+        "반복",
+        190,
+        207
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "230\t\t255\t반복\t233\t246",
+      "values": [
+        230,
+        255,
+        "반복",
+        233,
+        246
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "325\t\t362\t345",
+      "values": [
+        325,
+        362,
+        345
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "70\t\t125\t102",
+      "values": [
+        70,
+        125,
+        102
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "160\t\t180",
+      "values": [
+        160,
+        180
+      ],
+      "comments": []
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*죽는동작",
+      "name": "죽는동작",
+      "canonical": "death_motion",
+      "description": "Animação de morte.",
+      "raw": "260\t\t320",
+      "values": [
+        260,
+        320
+      ],
+      "comments": []
+    },
+    {
+      "line": 28,
+      "section": null,
+      "key": "*물약먹기동작",
+      "name": "물약먹기동작",
+      "canonical": "potion_motion",
+      "description": "Animação de beber poção.",
+      "raw": "370\t\t415",
+      "values": [
+        370,
+        415
+      ],
+      "comments": []
+    },
+    {
+      "line": 30,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

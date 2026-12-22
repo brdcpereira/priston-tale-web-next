@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/tmABCD/Mmh-E05.inf",
+  "format": "inf",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "MmhE05.ASE",
+      "values": [
+        "MmhE05.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"MmhE05\"",
+      "values": [
+        "MmhE05"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*파일연결",
+      "name": "파일연결",
+      "canonical": "file_link",
+      "description": "Arquivo/modelo vinculado.",
+      "raw": "M7Bip.in",
+      "values": [
+        "M7Bip.in"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

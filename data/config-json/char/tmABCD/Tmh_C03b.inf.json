@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/tmABCD/Tmh_C03b.inf",
+  "format": "inf",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "Tmh_C03b.ase",
+      "values": [
+        "Tmh_C03b.ase"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*파일연결",
+      "name": "파일연결",
+      "canonical": "file_link",
+      "description": "Arquivo/modelo vinculado.",
+      "raw": "M4bip.in",
+      "values": [
+        "M4bip.in"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

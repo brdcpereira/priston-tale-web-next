@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/Sheltom-Peddler.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 1,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 2,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\Packjjangpy\\Packjjangpy.INI\"",
+      "values": [
+        "char\\npc\\Packjjangpy\\Packjjangpy.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"Sheltom Peddler\"",
+      "values": [
+        "Sheltom Peddler"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Sheltom Peddler\"",
+      "values": [
+        "Sheltom Peddler"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "os101 os102 os103 os104 os105 os106 os107 os108 os109 os110 os111 os112 os113 os114 os115 os116 os117 bi110 bi111 bi185 bi516 bi518 bi160 bi161 bi136 bi137 bi138 bi162 bi163 bi164",
+      "values": [
+        "os101",
+        "os102",
+        "os103",
+        "os104",
+        "os105",
+        "os106",
+        "os107",
+        "os108",
+        "os109",
+        "os110",
+        "os111",
+        "os112",
+        "os113",
+        "os114",
+        "os115",
+        "os116",
+        "os117",
+        "bi110",
+        "bi111",
+        "bi185",
+        "bi516",
+        "bi518",
+        "bi160",
+        "bi161",
+        "bi136",
+        "bi137",
+        "bi138",
+        "bi162",
+        "bi163",
+        "bi164"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "bi263 bi264 bi265 bi266 bi267 bi268 pr503 pr506 pr509 pr512 pr515 bi525 bi269 bi270 bi296 bi297 pr501 pr502 pr504 pr505 pr507 pr508 pr510 pr511 pr513 pr514 se104 se101 se105",
+      "values": [
+        "bi263",
+        "bi264",
+        "bi265",
+        "bi266",
+        "bi267",
+        "bi268",
+        "pr503",
+        "pr506",
+        "pr509",
+        "pr512",
+        "pr515",
+        "bi525",
+        "bi269",
+        "bi270",
+        "bi296",
+        "bi297",
+        "pr501",
+        "pr502",
+        "pr504",
+        "pr505",
+        "pr507",
+        "pr508",
+        "pr510",
+        "pr511",
+        "pr513",
+        "pr514",
+        "se104",
+        "se101",
+        "se105"
+      ],
+      "comments": []
+    },
+    {
+      "line": 30,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\Sheltom-Peddler.zhoon\"",
+      "values": [
+        "name\\Sheltom-Peddler.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [
+    {
+      "line": 16,
+      "text": "os101 os102 os103 os104 os105 os106 os107 os108 os109 os110"
+    },
+    {
+      "line": 17,
+      "text": "os111 os112 os113 os114 os115 os116 os117 bi110 bi111 bi185"
+    },
+    {
+      "line": 18,
+      "text": "bi516 bi518 bi160 bi161"
+    }
+  ],
+  "orphan_comments": []
+}

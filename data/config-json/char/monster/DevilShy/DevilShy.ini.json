@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/DevilShy/DevilShy.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "DevilShy.ASE",
+      "values": [
+        "DevilShy.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "mDevilShy.ASE",
+      "values": [
+        "mDevilShy.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"DevilShy.ASE\"",
+      "values": [
+        "DevilShy.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "14\t\t97\t반복",
+      "values": [
+        14,
+        97,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 15,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "101\t\t165\t반복",
+      "values": [
+        101,
+        165,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "172\t\t207\t반복",
+      "values": [
+        172,
+        207,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "214\t\t249\t\tG",
+      "values": [
+        214,
+        249,
+        "G"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "256\t\t300\t280\tH",
+      "values": [
+        256,
+        300,
+        280,
+        "H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*기술동작1",
+      "name": "기술동작1",
+      "canonical": "skill_motion1",
+      "description": "Animação de habilidade (variante 1).",
+      "raw": "307             372     330     J",
+      "values": [
+        307,
+        372,
+        330,
+        "J"
+      ],
+      "comments": []
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*기술동작2",
+      "name": "기술동작2",
+      "canonical": "skill_motion2",
+      "description": "Animação de habilidade (variante 2).",
+      "raw": "379             434     400     K",
+      "values": [
+        379,
+        434,
+        400,
+        "K"
+      ],
+      "comments": []
+    },
+    {
+      "line": 27,
+      "section": null,
+      "key": "*죽는동작",
+      "name": "죽는동작",
+      "canonical": "death_motion",
+      "description": "Animação de morte.",
+      "raw": "441\t\t493\t\tL",
+      "values": [
+        441,
+        493,
+        "L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 29,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

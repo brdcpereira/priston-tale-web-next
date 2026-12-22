@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/ruiden-equip.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-004\\TN-004.ini\"",
+      "values": [
+        "char\\npc\\TN-004\\TN-004.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"대장장이 루가\"",
+      "values": [
+        "대장장이 루가"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Luga\"",
+      "values": [
+        "Luga"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*계급",
+      "name": "계급",
+      "canonical": "rank",
+      "description": "Classe/rank da entidade.",
+      "raw": "1021",
+      "values": [
+        1021
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "wa107 wa108 wa109\twc107 wc108 wc109\twp108 wp109 wp110\tws109 ws110 ws111\tws209 ws210 ws211 ws212\twh108 wh109 wh110\twt108 wt109 wt110\twd108 wd109 wd110\twn108 wn109 wn110\twv108 wv109 wv110",
+      "values": [
+        "wa107",
+        "wa108",
+        "wa109",
+        "wc107",
+        "wc108",
+        "wc109",
+        "wp108",
+        "wp109",
+        "wp110",
+        "ws109",
+        "ws110",
+        "ws111",
+        "ws209",
+        "ws210",
+        "ws211",
+        "ws212",
+        "wh108",
+        "wh109",
+        "wh110",
+        "wt108",
+        "wt109",
+        "wt110",
+        "wd108",
+        "wd109",
+        "wd110",
+        "wn108",
+        "wn109",
+        "wn110",
+        "wv108",
+        "wv109",
+        "wv110"
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "da109 da110 da111\tds107 ds108 ds109\tdb107 db108 db109\tdg107 dg108 dg109\toa207 oa208 oa209",
+      "values": [
+        "da109",
+        "da110",
+        "da111",
+        "ds107",
+        "ds108",
+        "ds109",
+        "db107",
+        "db108",
+        "db109",
+        "dg107",
+        "dg108",
+        "dg109",
+        "oa207",
+        "oa208",
+        "oa209"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*잡화판매",
+      "name": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\ruiden-equip.zhoon\"",
+      "values": [
+        "name\\ruiden-equip.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

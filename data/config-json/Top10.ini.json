@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/Top10.ini",
+  "format": "ini",
+  "encoding": "utf-8-sig",
+  "sections": [
+    "SunnyEPT"
+  ],
+  "entries": [
+    {
+      "line": 2,
+      "section": "SunnyEPT",
+      "key": "Grand Fighter",
+      "name": "Grand Fighter",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": "SunnyEPT",
+      "key": "Chief Mechanician",
+      "name": "Chief Mechanician",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": "SunnyEPT",
+      "key": "Elite Archer",
+      "name": "Elite Archer",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": "SunnyEPT",
+      "key": "Pikeman Lord",
+      "name": "Pikeman Lord",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": "SunnyEPT",
+      "key": "Major Atalanta",
+      "name": "Major Atalanta",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": "SunnyEPT",
+      "key": "Royal Knight",
+      "name": "Royal Knight",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": "SunnyEPT",
+      "key": "Arch Magician",
+      "name": "Arch Magician",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": "SunnyEPT",
+      "key": "High Priestess",
+      "name": "High Priestess",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": "SunnyEPT",
+      "key": "Assassin Master",
+      "name": "Assassin Master",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": "SunnyEPT",
+      "key": "Great Shaman",
+      "name": "Great Shaman",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": "SunnyEPT",
+      "key": "God Fist",
+      "name": "God Fist",
+      "canonical": null,
+      "description": null,
+      "raw": "SunnyZ",
+      "values": [
+        "SunnyZ"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

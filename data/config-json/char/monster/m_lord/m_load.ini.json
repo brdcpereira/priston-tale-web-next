@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/m_lord/m_load.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "m_load.ASE",
+      "values": [
+        "m_load.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"mummyload\"",
+      "values": [
+        "mummyload"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "m_load.ASE",
+      "values": [
+        "m_load.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"m_load.ASE\"",
+      "values": [
+        "m_load.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "10\t\t60\t반복",
+      "values": [
+        10,
+        60,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "190\t\t228\t반복",
+      "values": [
+        190,
+        228,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "115\t\t157\t134\tP",
+      "values": [
+        115,
+        157,
+        134,
+        "P"
+      ],
+      "comments": [
+        "*공격동작\t\t70\t\t105\t81\tF"
+      ]
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "240\t\t286\t251\tL",
+      "values": [
+        240,
+        286,
+        251,
+        "L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*기술동작",
+      "name": "기술동작",
+      "canonical": "skill_motion",
+      "description": "Animação de habilidade.",
+      "raw": "290\t\t370\t308\tK",
+      "values": [
+        290,
+        370,
+        308,
+        "K"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "165\t\t185\tB",
+      "values": [
+        165,
+        185,
+        "B"
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*보조동작파일",
+      "name": "보조동작파일",
+      "canonical": "auxiliary_motion_file",
+      "description": "Arquivo de animações auxiliares.",
+      "raw": "m_load_die.INI\t\t\tJ",
+      "values": [
+        "m_load_die.INI",
+        "J"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

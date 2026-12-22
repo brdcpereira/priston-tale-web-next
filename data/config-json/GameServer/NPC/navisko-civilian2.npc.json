@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/navisko-civilian2.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 1,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"마을주민 미뉴렌\"",
+      "values": [
+        "마을주민 미뉴렌"
+      ],
+      "comments": []
+    },
+    {
+      "line": 2,
+      "section": null,
+      "key": "*계급",
+      "name": "계급",
+      "canonical": "rank",
+      "description": "Classe/rank da entidade.",
+      "raw": "1011",
+      "values": [
+        1011
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-006\\TN-006.ini\"",
+      "values": [
+        "char\\npc\\TN-006\\TN-006.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\navisko-civilian2.zhoon\"",
+      "values": [
+        "name\\navisko-civilian2.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

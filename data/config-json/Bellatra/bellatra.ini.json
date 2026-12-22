@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/Bellatra/bellatra.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 7,
+      "section": null,
+      "key": "*BELATRA_TAX",
+      "name": "BELATRA_TAX",
+      "canonical": null,
+      "description": null,
+      "raw": "10",
+      "values": [
+        10
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*BELATRA_TEXT_ERROR",
+      "name": "BELATRA_TEXT_ERROR",
+      "canonical": null,
+      "description": null,
+      "raw": "\"Not enough gold to enter.\"",
+      "values": [
+        "Not enough gold to enter."
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*BELATRA_DIVSCORE",
+      "name": "BELATRA_DIVSCORE",
+      "canonical": null,
+      "description": null,
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"다우린\" 40  \"언데드 호피\" 30  \"쉐도우\" 30  \"\" 0  \"가디안 세인트\" 40",
+      "values": [
+        "다우린",
+        40,
+        "언데드 호피",
+        30,
+        "쉐도우",
+        30,
+        0,
+        "가디안 세인트",
+        40
+      ],
+      "comments": [
+        "round 1-3 (rooms 1-4)"
+      ]
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"아벨린\" 40  \"니켄\" 30  \"체인 고렘\" 30  \"\" 0  \"킹호피\" 40",
+      "values": [
+        "아벨린",
+        40,
+        "니켄",
+        30,
+        "체인 고렘",
+        30,
+        0,
+        "킹호피",
+        40
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"버서커\" 40  \"램페이지\" 30  \"하이퍼 머신\" 30  \"\" 0  \"스티지언 로드\" 40",
+      "values": [
+        "버서커",
+        40,
+        "램페이지",
+        30,
+        "하이퍼 머신",
+        30,
+        0,
+        "스티지언 로드",
+        40
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"데드존\" 30  \"킹 뱃\" 25  \"뱀피릭 비\" 25  \"스파이더 트루퍼\" 20  \"스틱스 아르칸\" 35",
+      "values": [
+        "데드존",
+        30,
+        "킹 뱃",
+        25,
+        "뱀피릭 비",
+        25,
+        "스파이더 트루퍼",
+        20,
+        "스틱스 아르칸",
+        35
+      ],
+      "comments": [
+        "round 4-6 (rooms 5-6)"
+      ]
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"스티지언\" 30  \"인큐버스\" 25  \"고블린샤먼\" 25  \"모르곤\" 20  \"호러피온\" 30",
+      "values": [
+        "스티지언",
+        30,
+        "인큐버스",
+        25,
+        "고블린샤먼",
+        25,
+        "모르곤",
+        20,
+        "호러피온",
+        30
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"새드니스\" 30  \"오메가\" 25  \"디-머신\" 25  \"마운틴\" 20  \"아벨린 퀸\" 25",
+      "values": [
+        "새드니스",
+        30,
+        "오메가",
+        25,
+        "디-머신",
+        25,
+        "마운틴",
+        20,
+        "아벨린 퀸",
+        25
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"다크 스토커\" 30  \"굴가르\" 25  \"크로우\" 25  \"콜드아이\" 20  \"프로스트 에이션트\" 20",
+      "values": [
+        "다크 스토커",
+        30,
+        "굴가르",
+        25,
+        "크로우",
+        25,
+        "콜드아이",
+        20,
+        "프로스트 에이션트",
+        20
+      ],
+      "comments": [
+        "round 7-8 (the last room)"
+      ]
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*BELATRA_MONSTER",
+      "name": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "raw": "\"아이스 고렘\" 30  \"싸이클롭스 워리어\" 25  \"터틀 캐논\" 25  \"블리자드 자이언트\" 20  \"둠 로드\" 15",
+      "values": [
+        "아이스 고렘",
+        30,
+        "싸이클롭스 워리어",
+        25,
+        "터틀 캐논",
+        25,
+        "블리자드 자이언트",
+        20,
+        "둠 로드",
+        15
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

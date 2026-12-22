@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Metalgolem/Metalgolem.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "Metalgolem.ASE",
+      "values": [
+        "Metalgolem.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"Metalgolem-H\"",
+      "values": [
+        "Metalgolem-H"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"Metalgolem-L\"",
+      "values": [
+        "Metalgolem-L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "Metalgolem.ASE",
+      "values": [
+        "Metalgolem.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"Metalgolem.ASE\"",
+      "values": [
+        "Metalgolem.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "81\t\t123\t103\t반복\tG",
+      "values": [
+        81,
+        123,
+        103,
+        "반복",
+        "G"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "10\t\t74\t반복\tI",
+      "values": [
+        10,
+        74,
+        "반복",
+        "I"
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*공격동작",
+      "name": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "raw": "134\t\t174\t151\tA",
+      "values": [
+        134,
+        174,
+        151,
+        "A"
+      ],
+      "comments": []
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "185\t\t225\t199\tB",
+      "values": [
+        185,
+        225,
+        199,
+        "B"
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*기술동작",
+      "name": "기술동작",
+      "canonical": "skill_motion",
+      "description": "Animação de habilidade.",
+      "raw": "236\t\t276\t251\tL",
+      "values": [
+        236,
+        276,
+        251,
+        "L"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*타격동작",
+      "name": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "raw": "287\t\t320\t289\tT",
+      "values": [
+        287,
+        320,
+        289,
+        "T"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*보조동작파일",
+      "name": "보조동작파일",
+      "canonical": "auxiliary_motion_file",
+      "description": "Arquivo de animações auxiliares.",
+      "raw": "MetalgolemD.ini",
+      "values": [
+        "MetalgolemD.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

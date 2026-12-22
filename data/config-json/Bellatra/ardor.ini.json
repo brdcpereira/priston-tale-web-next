@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/Bellatra/ardor.ini",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 7,
+      "section": null,
+      "key": "*ARDOR_TAX",
+      "name": "ARDOR_TAX",
+      "canonical": null,
+      "description": null,
+      "raw": "10",
+      "values": [
+        10
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*ARDOR_TEXT_ERROR",
+      "name": "ARDOR_TEXT_ERROR",
+      "canonical": null,
+      "description": null,
+      "raw": "\"Not enough gold to enter.\"",
+      "values": [
+        "Not enough gold to enter."
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*ARDOR_DIVSCORE",
+      "name": "ARDOR_DIVSCORE",
+      "canonical": null,
+      "description": null,
+      "raw": "50",
+      "values": [
+        50
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"바곤\" 40  \"마이티고블린\" 30  \"스켈레톤레인저\" 30  \"\" 0  \"길티 고든\" 40",
+      "values": [
+        "바곤",
+        40,
+        "마이티고블린",
+        30,
+        "스켈레톤레인저",
+        30,
+        0,
+        "길티 고든",
+        40
+      ],
+      "comments": [
+        "round 1-3 (rooms 1-4)"
+      ]
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"싸이클롭스 나이트\" 40  \"스켈레톤워리어\" 30  \"헝키\" 30  \"\" 0  \"프라이트 네뮨\" 40",
+      "values": [
+        "싸이클롭스 나이트",
+        40,
+        "스켈레톤워리어",
+        30,
+        "헝키",
+        30,
+        0,
+        "프라이트 네뮨",
+        40
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"그리븐\" 40  \"타이탄\" 30  \"스켈레톤나이트\" 30  \"\" 0  \"어파스터시\" 40",
+      "values": [
+        "그리븐",
+        40,
+        "타이탄",
+        30,
+        "스켈레톤나이트",
+        30,
+        0,
+        "어파스터시",
+        40
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"샌드램\" 30  \"다크 나이트\" 25  \"아벨리스크-S\" 25  \"헤드커터\" 20  \"베가 드미트리\" 35",
+      "values": [
+        "샌드램",
+        30,
+        "다크 나이트",
+        25,
+        "아벨리스크-S",
+        25,
+        "헤드커터",
+        20,
+        "베가 드미트리",
+        35
+      ],
+      "comments": [
+        "round 4-6 (rooms 5-6)"
+      ]
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"아벨리스크-L\" 30  \"머미\" 25  \"쏜 크로울러\" 25  \"슬러터\" 20  \"슬레이온\" 30",
+      "values": [
+        "아벨리스크-L",
+        30,
+        "머미",
+        25,
+        "쏜 크로울러",
+        25,
+        "슬러터",
+        20,
+        "슬레이온",
+        30
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"일루젼나이트\" 30  \"파이곤\" 25  \"나즈\" 25  \"둠 가드\" 20  \"블러디 로즈\" 25",
+      "values": [
+        "일루젼나이트",
+        30,
+        "파이곤",
+        25,
+        "나즈",
+        25,
+        "둠 가드",
+        20,
+        "블러디 로즈",
+        25
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"아벨리스크 로드\" 30  \"슬리버\" 25  \"스톤자이언트\" 25  \"그레이트 그리븐\" 20  \"베르문 악타룬\" 20",
+      "values": [
+        "아벨리스크 로드",
+        30,
+        "슬리버",
+        25,
+        "스톤자이언트",
+        25,
+        "그레이트 그리븐",
+        20,
+        "베르문 악타룬",
+        20
+      ],
+      "comments": [
+        "round 7-8 (the last room)"
+      ]
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*ARDOR_MONSTER",
+      "name": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "raw": "\"헐크\" 30  \"스톤 고렘\" 25  \"써큐버스\" 25  \"오미크론\" 20  \"타이푼\" 15",
+      "values": [
+        "헐크",
+        30,
+        "스톤 고렘",
+        25,
+        "써큐버스",
+        25,
+        "오미크론",
+        20,
+        "타이푼",
+        15
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

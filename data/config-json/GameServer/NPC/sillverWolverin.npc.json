@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/sillverWolverin.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 1,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"실버 울버린\"",
+      "values": [
+        "실버 울버린"
+      ],
+      "comments": []
+    },
+    {
+      "line": 2,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\monster\\MonWolverin\\MonWolverin-03.ini\"",
+      "values": [
+        "char\\monster\\MonWolverin\\MonWolverin-03.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*크기",
+      "name": "크기",
+      "canonical": "size",
+      "description": "Tamanho do modelo.",
+      "raw": "중대형",
+      "values": [
+        "중대형"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*효과음",
+      "name": "효과음",
+      "canonical": "sound_effect",
+      "description": "Código do efeito sonoro.",
+      "raw": "WOLVERLIN",
+      "values": [
+        "WOLVERLIN"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*이벤트코드",
+      "name": "이벤트코드",
+      "canonical": "event_code",
+      "description": "Código do evento.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*이벤트정보",
+      "name": "이벤트정보",
+      "canonical": "event_info",
+      "description": "Informação do evento.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\sillverWolverin.zhoon\"",
+      "values": [
+        "name\\sillverWolverin.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [
+    {
+      "line": 5,
+      "text": "\"크릉.. 크릉\""
+    }
+  ],
+  "orphan_comments": []
+}

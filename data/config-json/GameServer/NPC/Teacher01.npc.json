@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/Teacher01.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모델크기",
+      "name": "모델크기",
+      "canonical": "model_scale",
+      "description": "Escala do modelo.",
+      "raw": "1.0",
+      "values": [
+        1.0
+      ],
+      "comments": [
+        "Y 좌\tZ 좌표(+는 카메라 거리가 멀어짐)",
+        "*화면보정\t\t-31\t150"
+      ]
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\Teacher\\Teacher01.ini\"",
+      "values": [
+        "char\\npc\\Teacher\\Teacher01.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"도우미 프리아\"",
+      "values": [
+        "도우미 프리아"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*이벤트코드",
+      "name": "이벤트코드",
+      "canonical": "event_code",
+      "description": "Código do evento.",
+      "raw": "121",
+      "values": [
+        121
+      ],
+      "comments": [
+        "*효과음\t\tHOPT"
+      ]
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\Teacher01.zhoon\"",
+      "values": [
+        "name\\Teacher01.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

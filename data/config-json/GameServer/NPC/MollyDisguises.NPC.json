@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/MollyDisguises.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\eventmolly\\eventmolly.iNI\"",
+      "values": [
+        "char\\npc\\eventmolly\\eventmolly.iNI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"Molly's Disguises\"",
+      "values": [
+        "Molly's Disguises"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Molly's Disguises\"",
+      "values": [
+        "Molly's Disguises"
+      ],
+      "comments": []
+    },
+    {
+      "line": 12,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "da132 da232 da136 da236 da140 da240 da144 da244 da149 da249 da151 da251 da154 da254 da156 da256 da158 da258 da160 da260 da164 da264 da148 da248",
+      "values": [
+        "da132",
+        "da232",
+        "da136",
+        "da236",
+        "da140",
+        "da240",
+        "da144",
+        "da244",
+        "da149",
+        "da249",
+        "da151",
+        "da251",
+        "da154",
+        "da254",
+        "da156",
+        "da256",
+        "da158",
+        "da258",
+        "da160",
+        "da260",
+        "da164",
+        "da264",
+        "da148",
+        "da248"
+      ],
+      "comments": [
+        "Weapon (Male Costume)"
+      ]
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "da134 da234 da138 da238 da142 da242 da146 da246 da150 da250 da152 da252 da155 da255 da157 da257 da159 da259 da161 da261 da165 da265 da148 da248",
+      "values": [
+        "da134",
+        "da234",
+        "da138",
+        "da238",
+        "da142",
+        "da242",
+        "da146",
+        "da246",
+        "da150",
+        "da250",
+        "da152",
+        "da252",
+        "da155",
+        "da255",
+        "da157",
+        "da257",
+        "da159",
+        "da259",
+        "da161",
+        "da261",
+        "da165",
+        "da265",
+        "da148",
+        "da248"
+      ],
+      "comments": [
+        "Armor (Female Costume)"
+      ]
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\MollyDisguises.zhoon\"",
+      "values": [
+        "name\\MollyDisguises.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

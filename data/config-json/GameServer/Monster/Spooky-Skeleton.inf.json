@@ -1,0 +1,550 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/Monster/Spooky-Skeleton.inf",
+  "format": "inf",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 1,
+      "section": null,
+      "key": "*모델크기",
+      "name": "모델크기",
+      "canonical": "model_scale",
+      "description": "Escala do modelo.",
+      "raw": "2",
+      "values": [
+        2
+      ],
+      "comments": []
+    },
+    {
+      "line": 2,
+      "section": null,
+      "key": "*두목",
+      "name": "두목",
+      "canonical": "leader",
+      "description": "Marcador de chefe/líder.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "적",
+      "values": [
+        "적"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\monster\\Monskeleton\\MonSkeleton-a.INI\"",
+      "values": [
+        "char\\monster\\Monskeleton\\MonSkeleton-a.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*화면보정",
+      "name": "화면보정",
+      "canonical": "screen_correction",
+      "description": "Ajuste de tela/modelo.",
+      "raw": "-3\t30",
+      "values": [
+        -3,
+        30
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"Spooky Scary Skeletons\"",
+      "values": [
+        "Spooky Scary Skeletons"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Spooky Scary Skeletons\"",
+      "values": [
+        "Spooky Scary Skeletons"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "18",
+      "values": [
+        18
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*구별코드",
+      "name": "구별코드",
+      "canonical": "kind_code",
+      "description": "Código de distinção/aparência.",
+      "raw": "46",
+      "values": [
+        46
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*활동시간",
+      "name": "활동시간",
+      "canonical": "active_time",
+      "description": "Horário de atividade.",
+      "raw": "제한없음",
+      "values": [
+        "제한없음"
+      ],
+      "comments": [
+        "몬스터가 활동하는 시간"
+      ]
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*조직",
+      "name": "조직",
+      "canonical": "organization",
+      "description": "Quantidade mínima/máxima do grupo.",
+      "raw": "2",
+      "values": [
+        2
+      ],
+      "comments": [
+        "무리가 필요한 몬스터의 수 최소X-최대X"
+      ]
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*지능",
+      "name": "지능",
+      "canonical": "intelligence",
+      "description": "Inteligência (1-10).",
+      "raw": "6",
+      "values": [
+        6
+      ],
+      "comments": [
+        "지능의 구분은 1-10 까지의 IQ"
+      ]
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*품성",
+      "name": "품성",
+      "canonical": "alignment",
+      "description": "Tendência (Good, Neutral, Evil).",
+      "raw": "Neutral",
+      "values": [
+        "Neutral"
+      ],
+      "comments": [
+        "몬스터의 성향 Good, Neutral, Evil"
+      ]
+    },
+    {
+      "line": 28,
+      "section": null,
+      "key": "*시야",
+      "name": "시야",
+      "canonical": "sight",
+      "description": "Distância de percepção; 1M = 27.",
+      "raw": "350",
+      "values": [
+        350
+      ],
+      "comments": [
+        "몬스터가 캐릭터를 인식하는 거리 1M = 27"
+      ]
+    },
+    {
+      "line": 31,
+      "section": null,
+      "key": "*생명력",
+      "name": "생명력",
+      "canonical": "life",
+      "description": "Pontos de vida.",
+      "raw": "1000",
+      "values": [
+        1000
+      ],
+      "comments": [
+        "몬스터의 HP"
+      ]
+    },
+    {
+      "line": 34,
+      "section": null,
+      "key": "*공격력",
+      "name": "공격력",
+      "canonical": "attack_power",
+      "description": "Poder de ataque.",
+      "raw": "12 18",
+      "values": [
+        12,
+        18
+      ],
+      "comments": [
+        "몬스터의 공격력"
+      ]
+    },
+    {
+      "line": 37,
+      "section": null,
+      "key": "*흡수율",
+      "name": "흡수율",
+      "canonical": "absorb_rate",
+      "description": "Percentual de dano absorvido.",
+      "raw": "6",
+      "values": [
+        6
+      ],
+      "comments": [
+        "몬스터의 공격 흡수율 XX% 만큼 데미지를 흡수한다."
+      ]
+    },
+    {
+      "line": 40,
+      "section": null,
+      "key": "*블럭율",
+      "name": "블럭율",
+      "canonical": "block_rate",
+      "description": "Chance de bloqueio com escudo.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "방패를 든 몬스터의 경우 블럭율이 존재"
+      ]
+    },
+    {
+      "line": 43,
+      "section": null,
+      "key": "*방어력",
+      "name": "방어력",
+      "canonical": "defence",
+      "description": "Defesa.",
+      "raw": "80",
+      "values": [
+        80
+      ],
+      "comments": [
+        "몬스터의 방어력"
+      ]
+    },
+    {
+      "line": 46,
+      "section": null,
+      "key": "*공격속도",
+      "name": "공격속도",
+      "canonical": "attack_speed",
+      "description": "Velocidade de ataque.",
+      "raw": "7",
+      "values": [
+        7
+      ],
+      "comments": [
+        "공격 속도의 빠르기 최소 5 - 최대 9"
+      ]
+    },
+    {
+      "line": 49,
+      "section": null,
+      "key": "*명중력",
+      "name": "명중력",
+      "canonical": "accuracy",
+      "description": "Precisão do ataque.",
+      "raw": "380",
+      "values": [
+        380
+      ],
+      "comments": [
+        "공격시 공격의 명중력 (88)"
+      ]
+    },
+    {
+      "line": 52,
+      "section": null,
+      "key": "*특수공격률",
+      "name": "특수공격률",
+      "canonical": "special_attack_rate",
+      "description": "Chance de ataque especial.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "몬스터가 가지고 있는 공격 패턴의 확률 구분 (최소 데미지 / 최대 데미지 = m / m (+X)"
+      ]
+    },
+    {
+      "line": 56,
+      "section": null,
+      "key": "*크기",
+      "name": "크기",
+      "canonical": "size",
+      "description": "Tamanho do modelo.",
+      "raw": "중형",
+      "values": [
+        "중형"
+      ],
+      "comments": [
+        "몬스터의 그림자 크기 소형, 중형, 중대형, 대형, 없음"
+      ]
+    },
+    {
+      "line": 60,
+      "section": null,
+      "key": "*공격범위",
+      "name": "공격범위",
+      "canonical": "attack_range",
+      "description": "Alcance do ataque.",
+      "raw": "45",
+      "values": [
+        45
+      ],
+      "comments": [
+        "공격범위 몬스터가 공격 할 때 공격 범위를 표시"
+      ]
+    },
+    {
+      "line": 66,
+      "section": null,
+      "key": "*생체",
+      "name": "생체",
+      "canonical": "life_type",
+      "description": "Tipo biológico/corpo.",
+      "raw": "20",
+      "values": [
+        20
+      ],
+      "comments": []
+    },
+    {
+      "line": 67,
+      "section": null,
+      "key": "*번개",
+      "name": "번개",
+      "canonical": "lightning_resist",
+      "description": "Resistência a raio.",
+      "raw": "-10",
+      "values": [
+        -10
+      ],
+      "comments": []
+    },
+    {
+      "line": 68,
+      "section": null,
+      "key": "*얼음",
+      "name": "얼음",
+      "canonical": "ice_resist",
+      "description": "Resistência a gelo.",
+      "raw": "10",
+      "values": [
+        10
+      ],
+      "comments": []
+    },
+    {
+      "line": 69,
+      "section": null,
+      "key": "*불",
+      "name": "불",
+      "canonical": "fire_resist",
+      "description": "Resistência a fogo.",
+      "raw": "20",
+      "values": [
+        20
+      ],
+      "comments": []
+    },
+    {
+      "line": 70,
+      "section": null,
+      "key": "*독",
+      "name": "독",
+      "canonical": "poison_resist",
+      "description": "Resistência a veneno.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 71,
+      "section": null,
+      "key": "*매직",
+      "name": "매직",
+      "canonical": "magic_resist",
+      "description": "Resistência mágica.",
+      "raw": "-5",
+      "values": [
+        -5
+      ],
+      "comments": []
+    },
+    {
+      "line": 74,
+      "section": null,
+      "key": "*몬스터종족",
+      "name": "몬스터종족",
+      "canonical": "monster_race",
+      "description": "Raça do monstro.",
+      "raw": "언데드",
+      "values": [
+        "언데드"
+      ],
+      "comments": [
+        "언데드 유무"
+      ]
+    },
+    {
+      "line": 77,
+      "section": null,
+      "key": "*이동속도",
+      "name": "이동속도",
+      "canonical": "move_speed",
+      "description": "Velocidade de movimento.",
+      "raw": "3",
+      "values": [
+        3
+      ],
+      "comments": [
+        "몬스터의 이동 속도 1-6의 범위"
+      ]
+    },
+    {
+      "line": 81,
+      "section": null,
+      "key": "*이동타입",
+      "name": "이동타입",
+      "canonical": "move_type",
+      "description": "Tipo de movimento.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "이동타입"
+      ]
+    },
+    {
+      "line": 84,
+      "section": null,
+      "key": "*효과음",
+      "name": "효과음",
+      "canonical": "sound_effect",
+      "description": "Código do efeito sonoro.",
+      "raw": "SKELETON",
+      "values": [
+        "SKELETON"
+      ],
+      "comments": [
+        "구분 ( CYCLOPS / HOBGOBLIN / IMP / MINIG / PLANT / SKELETON / ZOMBI / OBIT )"
+      ]
+    },
+    {
+      "line": 88,
+      "section": null,
+      "key": "*경험치",
+      "name": "경험치",
+      "canonical": "experience",
+      "description": "Experiência concedida.",
+      "raw": "2000000",
+      "values": [
+        2000000
+      ],
+      "comments": [
+        "몬스터 사망시 유저들에게 돌아가는 경험치의 양"
+      ]
+    },
+    {
+      "line": 91,
+      "section": null,
+      "key": "*아이템카운터",
+      "name": "아이템카운터",
+      "canonical": "item_counter",
+      "description": "Quantidade/contador de itens.",
+      "raw": "3",
+      "values": [
+        3
+      ],
+      "comments": [
+        "몬스터가 떨어뜨리는 아이템 설정 블럭"
+      ]
+    },
+    {
+      "line": 92,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "3000\t돈\t15000\t20000",
+      "values": [
+        3000,
+        "돈",
+        15000,
+        20000
+      ],
+      "comments": []
+    },
+    {
+      "line": 105,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\Spooky-Skeleton.zhoon\"",
+      "values": [
+        "name\\Spooky-Skeleton.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/Bcn01.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\Bcn01\\Bcn01.INI\"",
+      "values": [
+        "char\\npc\\Bcn01\\Bcn01.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"잡화상 아이시리스\"",
+      "values": [
+        "잡화상 아이시리스"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*대화",
+      "name": "대화",
+      "canonical": "dialogue",
+      "description": "Texto de diálogo do NPC.",
+      "raw": "\"이번 공성은 어느때보다 치열했던것 같아요\"",
+      "values": [
+        "이번 공성은 어느때보다 치열했던것 같아요"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*대화",
+      "name": "대화",
+      "canonical": "dialogue",
+      "description": "Texto de diálogo do NPC.",
+      "raw": "\"무었이 필요하신가요?\"",
+      "values": [
+        "무었이 필요하신가요?"
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*대화",
+      "name": "대화",
+      "canonical": "dialogue",
+      "description": "Texto de diálogo do NPC.",
+      "raw": "\"\"",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*잡화판매",
+      "name": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "raw": "PL101 PL102 PL103 PL104\t\tPS101 PS102 PS103 PS104\t\tos101 os102 os103 os104\t\tec101 ec102 ec104  bc101 bc102 bc103 bc104 bc117\tgp128",
+      "values": [
+        "PL101",
+        "PL102",
+        "PL103",
+        "PL104",
+        "PS101",
+        "PS102",
+        "PS103",
+        "PS104",
+        "os101",
+        "os102",
+        "os103",
+        "os104",
+        "ec101",
+        "ec102",
+        "ec104",
+        "bc101",
+        "bc102",
+        "bc103",
+        "bc104",
+        "bc117",
+        "gp128"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\Bcn01.zhoon\"",
+      "values": [
+        "name\\Bcn01.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": [
+    {
+      "line": 0,
+      "text": "블레스캐슬 내 잡화점"
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Moncyclops/MonCyclops-d.INI",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "cyclops-D.ASE",
+      "values": [
+        "cyclops-D.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"Moncyd-h\"",
+      "values": [
+        "Moncyd-h"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"Moncyd-l\"",
+      "values": [
+        "Moncyd-l"
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "mcyclops.ASE",
+      "values": [
+        "mcyclops.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-D.ASE\"",
+      "values": [
+        "cyclops-D.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-walk.ASE\"",
+      "values": [
+        "cyclops-walk.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "1\t\t37\t반복",
+      "values": [
+        1,
+        37,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 27,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-run.ASE\"",
+      "values": [
+        "cyclops-run.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 28,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "1\t\t29\t반복",
+      "values": [
+        1,
+        29,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 31,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-stop.ASE\"",
+      "values": [
+        "cyclops-stop.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 32,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "1\t\t49\t반복",
+      "values": [
+        1,
+        49,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 35,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-potion.ASE\"",
+      "values": [
+        "cyclops-potion.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 36,
+      "section": null,
+      "key": "*물약먹기동작1",
+      "name": "물약먹기동작1",
+      "canonical": "potion_motion1",
+      "description": "Animação de beber poção (variante 1).",
+      "raw": "1\t\t41\t20",
+      "values": [
+        1,
+        41,
+        20
+      ],
+      "comments": []
+    },
+    {
+      "line": 38,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-attack.ASE\"",
+      "values": [
+        "cyclops-attack.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 39,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "1\t\t41\t19",
+      "values": [
+        1,
+        41,
+        19
+      ],
+      "comments": []
+    },
+    {
+      "line": 42,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-attack1.ASE\"",
+      "values": [
+        "cyclops-attack1.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 43,
+      "section": null,
+      "key": "*공격동작2",
+      "name": "공격동작2",
+      "canonical": "attack_motion2",
+      "description": "Animação de ataque (variante 2).",
+      "raw": "1\t\t61\t23",
+      "values": [
+        1,
+        61,
+        23
+      ],
+      "comments": []
+    },
+    {
+      "line": 47,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-damage.ASE\"",
+      "values": [
+        "cyclops-damage.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 48,
+      "section": null,
+      "key": "*타격동작1",
+      "name": "타격동작1",
+      "canonical": null,
+      "description": null,
+      "raw": "1\t\t29",
+      "values": [
+        1,
+        29
+      ],
+      "comments": []
+    },
+    {
+      "line": 52,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"cyclops-die.ASE\"",
+      "values": [
+        "cyclops-die.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 53,
+      "section": null,
+      "key": "*죽는동작1",
+      "name": "죽는동작1",
+      "canonical": "death_motion1",
+      "description": "Animação de morte (variante 1).",
+      "raw": "1\t\t52",
+      "values": [
+        1,
+        52
+      ],
+      "comments": []
+    },
+    {
+      "line": 57,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

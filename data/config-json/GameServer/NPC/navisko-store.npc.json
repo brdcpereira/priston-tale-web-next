@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/navisko-store.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-005\\TN-005.ini\"",
+      "values": [
+        "char\\npc\\TN-005\\TN-005.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"잡화점 비안트\"",
+      "values": [
+        "잡화점 비안트"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Mr Lim\"",
+      "values": [
+        "Mr Lim"
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*잡화판매",
+      "name": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "raw": "PL101 PL102 PL103 PL104 se102 SP179 ec101 ec104 ec102 PS101 PS102 PS103 PS104 se103 bi108 os101 os102 os103 os104 se104 bi116 bi117 bi118 bi123",
+      "values": [
+        "PL101",
+        "PL102",
+        "PL103",
+        "PL104",
+        "se102",
+        "SP179",
+        "ec101",
+        "ec104",
+        "ec102",
+        "PS101",
+        "PS102",
+        "PS103",
+        "PS104",
+        "se103",
+        "bi108",
+        "os101",
+        "os102",
+        "os103",
+        "os104",
+        "se104",
+        "bi116",
+        "bi117",
+        "bi118",
+        "bi123"
+      ],
+      "comments": []
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\navisko-store.zhoon\"",
+      "values": [
+        "name\\navisko-store.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

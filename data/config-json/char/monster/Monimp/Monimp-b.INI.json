@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/char/monster/Monimp/Monimp-b.INI",
+  "format": "ini",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 4,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "imp.ASE",
+      "values": [
+        "imp.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*정밀모양",
+      "name": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "raw": "\"Monimp_h-b\"",
+      "values": [
+        "Monimp_h-b"
+      ],
+      "comments": []
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*보통모양",
+      "name": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "raw": "\"Monimp_l-b\"",
+      "values": [
+        "Monimp_l-b"
+      ],
+      "comments": []
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*모델구분",
+      "name": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*동작파일",
+      "name": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "raw": "mimp.ASE",
+      "values": [
+        "mimp.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp.ASE\"",
+      "values": [
+        "imp.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp-walk.ASE\"",
+      "values": [
+        "imp-walk.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*걷는동작",
+      "name": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "raw": "1\t\t33\t반복",
+      "values": [
+        1,
+        33,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 29,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp-run.ASE\"",
+      "values": [
+        "imp-run.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 30,
+      "section": null,
+      "key": "*뛰는동작",
+      "name": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "raw": "1\t\t23\t반복",
+      "values": [
+        1,
+        23,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 33,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp-stop.ASE\"",
+      "values": [
+        "imp-stop.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 34,
+      "section": null,
+      "key": "*서있기동작",
+      "name": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "raw": "1\t\t41\t반복",
+      "values": [
+        1,
+        41,
+        "반복"
+      ],
+      "comments": []
+    },
+    {
+      "line": 37,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp-attack.ASE\"",
+      "values": [
+        "imp-attack.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 38,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "1\t\t41\t17",
+      "values": [
+        1,
+        41,
+        17
+      ],
+      "comments": []
+    },
+    {
+      "line": 41,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp-attack1.ASE\"",
+      "values": [
+        "imp-attack1.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 42,
+      "section": null,
+      "key": "*공격동작1",
+      "name": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "raw": "1\t\t41\t16",
+      "values": [
+        1,
+        41,
+        16
+      ],
+      "comments": []
+    },
+    {
+      "line": 45,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp-damage.ASE\"",
+      "values": [
+        "imp-damage.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 46,
+      "section": null,
+      "key": "*타격동작1",
+      "name": "타격동작1",
+      "canonical": null,
+      "description": null,
+      "raw": "1\t\t21",
+      "values": [
+        1,
+        21
+      ],
+      "comments": []
+    },
+    {
+      "line": 50,
+      "section": null,
+      "key": "*동작모음",
+      "name": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "raw": "\"imp-die.ASE\"",
+      "values": [
+        "imp-die.ASE"
+      ],
+      "comments": []
+    },
+    {
+      "line": 51,
+      "section": null,
+      "key": "*죽는동작1",
+      "name": "죽는동작1",
+      "canonical": "death_motion1",
+      "description": "Animação de morte (variante 1).",
+      "raw": "1\t\t40\tD",
+      "values": [
+        1,
+        40,
+        "D"
+      ],
+      "comments": []
+    },
+    {
+      "line": 54,
+      "section": null,
+      "key": "*끝",
+      "name": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/server.ini",
+  "format": "ini",
+  "encoding": "utf-8-sig",
+  "sections": [],
+  "entries": [
+    {
+      "line": 5,
+      "section": null,
+      "key": "*MODE",
+      "name": "MODE",
+      "canonical": "mode",
+      "description": "Modo de execução do jogo (SERVER, WINDOW).",
+      "raw": "SERVER",
+      "values": [
+        "SERVER"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*OFFLINE_MODE",
+      "name": "OFFLINE_MODE",
+      "canonical": "offline_mode",
+      "description": "Ativa o modo offline/solo.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*OFFLINE_PASSWORDS",
+      "name": "OFFLINE_PASSWORDS",
+      "canonical": "offline_passwords",
+      "description": "Usa senhas locais; o primeiro login de um ID define a senha.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "shared web server: the first login to an ID sets its password"
+      ]
+    },
+    {
+      "line": 9,
+      "section": null,
+      "key": "*SERVER_CODE",
+      "name": "SERVER_CODE",
+      "canonical": "server_code",
+      "description": "Código numérico do servidor.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*SERVER_NAME",
+      "name": "SERVER_NAME",
+      "canonical": "server_name",
+      "description": "Nome exibido na lista de servidores.",
+      "raw": "WebPT",
+      "values": [
+        "WebPT"
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*MAX_USERS",
+      "name": "MAX_USERS",
+      "canonical": "max_users",
+      "description": "Máximo de jogadores conectados.",
+      "raw": "1000",
+      "values": [
+        1000
+      ],
+      "comments": []
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*SERVER_AUTOPLAY",
+      "name": "SERVER_AUTOPLAY",
+      "canonical": "server_autoplay",
+      "description": "Deixa o servidor controlar NPCs e monstros.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "Monsters and NPCs run by the server"
+      ]
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*GAME_SERVER",
+      "name": "GAME_SERVER",
+      "canonical": "game_server",
+      "description": "Descrição e endereços do servidor de jogo.",
+      "raw": "WebPT\t\t127.0.0.1\t127.0.0.1\t127.0.0.1",
+      "values": [
+        "WebPT",
+        "127.0.0.1",
+        "127.0.0.1",
+        "127.0.0.1"
+      ],
+      "comments": [
+        "The server list sent to the game: just this computer"
+      ]
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*ENABLE_PARTYITEM",
+      "name": "ENABLE_PARTYITEM",
+      "canonical": "enable_partyitem",
+      "description": "Permite compartilhar itens na party.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*SERVER_RECORD_MEM",
+      "name": "SERVER_RECORD_MEM",
+      "canonical": "server_record_mem",
+      "description": "Mantém records em memória.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 27,
+      "section": null,
+      "key": "*GM_CHEATS",
+      "name": "GM_CHEATS",
+      "canonical": "gm_cheats",
+      "description": "Libera comandos de GM.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "Live is a test server too (the user, 2026-11-12): every GM command and cheat at admin level 1"
+      ]
+    },
+    {
+      "line": 29,
+      "section": null,
+      "key": "*DISABLE_BLACKLIST",
+      "name": "DISABLE_BLACKLIST",
+      "canonical": "disable_blacklist",
+      "description": "Desativa o envio de blacklist.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "test server: nobody is put on or kept off the black list (high-level gear trips the old stat checks)"
+      ]
+    },
+    {
+      "line": 34,
+      "section": null,
+      "key": "*ENABLE_CHRISTMAS",
+      "name": "ENABLE_CHRISTMAS",
+      "canonical": "enable_christmas",
+      "description": "Ativa eventos de Natal.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "Christmas: Ricarten and Pillai use their Christmas maps (Field\\Ricarten\\village-2_xmas.smd and",
+        "Field\\forever-fall\\pilai_xmas.smd, here and in the site's data folder) and it snows in both.",
+        "Comment it out (//) to turn it off. Read when server.exe starts: restart it after a change."
+      ]
+    },
+    {
+      "line": 39,
+      "section": null,
+      "key": "*CLAN_INGAME",
+      "name": "CLAN_INGAME",
+      "canonical": "clan_ingame",
+      "description": "Ativa o sistema de clã dentro do jogo.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "---- Clans, made and run in game (no clan website, ASP/ASPX or SQL) - clan.md at the site root ----",
+        "server.exe keeps the clans in DataServer\\Clan\\clans.txt and the clan marks in DataServer\\Clan\\Mark\\.",
+        "Players make a clan at the clan NPC (Mr. Buma / Clan Master). Change a value, then restart server.exe."
+      ]
+    },
+    {
+      "line": 42,
+      "section": null,
+      "key": "*CLAN_MAKE_LEVEL",
+      "name": "CLAN_MAKE_LEVEL",
+      "canonical": "clan_make_level",
+      "description": "Nível mínimo para criar clã.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": [
+        "Requirements to make a clan:",
+        "minimum character level (the clan NPC turns lower characters away, and the server checks it too)"
+      ]
+    },
+    {
+      "line": 44,
+      "section": null,
+      "key": "*CLAN_MAKE_MONEY",
+      "name": "CLAN_MAKE_MONEY",
+      "canonical": "clan_make_money",
+      "description": "Ouro necessário para criar clã.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": [
+        "gold it costs"
+      ]
+    },
+    {
+      "line": 47,
+      "section": null,
+      "key": "*CLAN_MIN_COUNT",
+      "name": "CLAN_MIN_COUNT",
+      "canonical": "clan_min_count",
+      "description": "Membros mínimos do clã.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "Requirements to keep a clan:",
+        "minimum members, owners and vice leaders included (0 or 1 = no rule)"
+      ]
+    },
+    {
+      "line": 51,
+      "section": null,
+      "key": "*CLAN_REMOVE_DAYS",
+      "name": "CLAN_REMOVE_DAYS",
+      "canonical": "clan_remove_days",
+      "description": "Dias até remover clã inativo.",
+      "raw": "10",
+      "values": [
+        10
+      ],
+      "comments": [
+        "days a clan may have fewer than *CLAN_MIN_COUNT members before it is removed. The count",
+        "starts when it goes under (a new clan: when it is made) and stops once it has enough again.",
+        "The clan NPC shows the days left; removed clans are listed in DataServer\\Clan\\removed.log."
+      ]
+    },
+    {
+      "line": 53,
+      "section": null,
+      "key": "*CLAN_MAX_OWNERS",
+      "name": "CLAN_MAX_OWNERS",
+      "canonical": "clan_max_owners",
+      "description": "Máximo de líderes por clã.",
+      "raw": "5",
+      "values": [
+        5
+      ],
+      "comments": [
+        "owners per clan, the founder included (owners get the leader menu: invite, remove, ranks, clan mark)"
+      ]
+    },
+    {
+      "line": 55,
+      "section": null,
+      "key": "*CLAN_MAX_VICES",
+      "name": "CLAN_MAX_VICES",
+      "canonical": "clan_max_vices",
+      "description": "Máximo de vice-líderes.",
+      "raw": "5",
+      "values": [
+        5
+      ],
+      "comments": [
+        "vice leaders per clan (they can invite members)"
+      ]
+    },
+    {
+      "line": 57,
+      "section": null,
+      "key": "*CLAN_MAX_MEMBERS",
+      "name": "CLAN_MAX_MEMBERS",
+      "canonical": "clan_max_members",
+      "description": "Máximo de membros.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "members per clan in all, owners and vice leaders included (0 = no limit)"
+      ]
+    },
+    {
+      "line": 59,
+      "section": null,
+      "key": "*CLAN_MARK_VICE",
+      "name": "CLAN_MARK_VICE",
+      "canonical": "clan_mark_vice",
+      "description": "Permite que vice-líderes alterem a marca do clã.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "remove the // to let vice leaders upload the clan mark too"
+      ]
+    },
+    {
+      "line": 63,
+      "section": null,
+      "key": "*EVENT_HARDCORE",
+      "name": "EVENT_HARDCORE",
+      "canonical": null,
+      "description": null,
+      "raw": "2",
+      "values": [
+        2
+      ],
+      "comments": [
+        "---- SOD (Bellatra in Navisko, Ardor in Ricarten) - sod.md at the site root ----",
+        "2 = open around the clock (entry every game day at game hour 4-5); 1 = only in *SOD_HOURS"
+      ]
+    },
+    {
+      "line": 65,
+      "section": null,
+      "key": "*SOD_ROOKIE",
+      "name": "SOD_ROOKIE",
+      "canonical": "sod_rookie",
+      "description": "Ativa a arena SOD para iniciantes.",
+      "raw": "",
+      "values": [],
+      "comments": [
+        "the Ricarten rookie arena (Ardor, field sod-2)"
+      ]
+    },
+    {
+      "line": 67,
+      "section": null,
+      "key": "*SOD_LEVEL",
+      "name": "SOD_LEVEL",
+      "canonical": "sod_level",
+      "description": "Nível mínimo da arena SOD.",
+      "raw": "80",
+      "values": [
+        80
+      ],
+      "comments": [
+        "Navisko's Bellatra from level 80; Ricarten's Ardor from level 40 up to 79"
+      ]
+    },
+    {
+      "line": 68,
+      "section": null,
+      "key": "*SOD_ROOKIE_LEVEL",
+      "name": "SOD_ROOKIE_LEVEL",
+      "canonical": "sod_rookie_level",
+      "description": "Nível mínimo da arena SOD iniciante.",
+      "raw": "40",
+      "values": [
+        40
+      ],
+      "comments": []
+    },
+    {
+      "line": 70,
+      "section": null,
+      "key": "*SOD_FEE_PER_LEVEL",
+      "name": "SOD_FEE_PER_LEVEL",
+      "canonical": "sod_fee_per_level",
+      "description": "Taxa de entrada por nível na SOD.",
+      "raw": "300",
+      "values": [
+        300
+      ],
+      "comments": [
+        "entry fee: character level x this much gold"
+      ]
+    },
+    {
+      "line": 71,
+      "section": null,
+      "key": "*SOD_ROOKIE_FEE_PER_LEVEL",
+      "name": "SOD_ROOKIE_FEE_PER_LEVEL",
+      "canonical": "sod_rookie_fee_per_level",
+      "description": "Taxa de entrada por nível na SOD iniciante.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 73,
+      "section": null,
+      "key": "*SOD_SEASON_END",
+      "name": "SOD_SEASON_END",
+      "canonical": null,
+      "description": null,
+      "raw": "0 21",
+      "values": [
+        0,
+        21
+      ],
+      "comments": [
+        "weekly season, like Bless Castle: <0 Sunday - 6 Saturday> <hour>, or \"off\""
+      ]
+    },
+    {
+      "line": 75,
+      "section": null,
+      "key": "*SOD_ANNOUNCE",
+      "name": "SOD_ANNOUNCE",
+      "canonical": "sod_announce",
+      "description": "Anuncia eventos da SOD.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": [
+        "tell everyone online when entry opens, a run ends and a season closes (0 = quiet)"
+      ]
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/Monster/B_53_Titan 2.inf",
+  "format": "inf",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*두목",
+      "name": "두목",
+      "canonical": "leader",
+      "description": "Marcador de chefe/líder.",
+      "raw": "",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모델크기",
+      "name": "모델크기",
+      "canonical": "model_scale",
+      "description": "Escala do modelo.",
+      "raw": "1.3",
+      "values": [
+        1.3
+      ],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "적",
+      "values": [
+        "적"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\monster\\Monbagon\\Monbagon-BOSS.ini\"",
+      "values": [
+        "char\\monster\\Monbagon\\Monbagon-BOSS.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\" 어파스터시 \"",
+      "values": [
+        " 어파스터시 "
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\" Apostasy \"",
+      "values": [
+        " Apostasy "
+      ],
+      "comments": []
+    },
+    {
+      "line": 10,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "53",
+      "values": [
+        53
+      ],
+      "comments": []
+    },
+    {
+      "line": 13,
+      "section": null,
+      "key": "*활동시간",
+      "name": "활동시간",
+      "canonical": "active_time",
+      "description": "Horário de atividade.",
+      "raw": "제한없음",
+      "values": [
+        "제한없음"
+      ],
+      "comments": [
+        "몬스터가 활동하는 시간"
+      ]
+    },
+    {
+      "line": 16,
+      "section": null,
+      "key": "*조직",
+      "name": "조직",
+      "canonical": "organization",
+      "description": "Quantidade mínima/máxima do grupo.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": [
+        "무리가 필요한 몬스터의 수 최소X-최대X"
+      ]
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*지능",
+      "name": "지능",
+      "canonical": "intelligence",
+      "description": "Inteligência (1-10).",
+      "raw": "7",
+      "values": [
+        7
+      ],
+      "comments": [
+        "지능의 구분은 1-10 까지의 IQ"
+      ]
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*품성",
+      "name": "품성",
+      "canonical": "alignment",
+      "description": "Tendência (Good, Neutral, Evil).",
+      "raw": "Neutral",
+      "values": [
+        "Neutral"
+      ],
+      "comments": [
+        "몬스터의 성향 Good, Neutral, Evil"
+      ]
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*시야",
+      "name": "시야",
+      "canonical": "sight",
+      "description": "Distância de percepção; 1M = 27.",
+      "raw": "456",
+      "values": [
+        456
+      ],
+      "comments": [
+        "몬스터가 캐릭터를 인식하는 거리 1M = 27"
+      ]
+    },
+    {
+      "line": 28,
+      "section": null,
+      "key": "*생명력",
+      "name": "생명력",
+      "canonical": "life",
+      "description": "Pontos de vida.",
+      "raw": "2250",
+      "values": [
+        2250
+      ],
+      "comments": [
+        "몬스터의 HP"
+      ]
+    },
+    {
+      "line": 31,
+      "section": null,
+      "key": "*공격력",
+      "name": "공격력",
+      "canonical": "attack_power",
+      "description": "Poder de ataque.",
+      "raw": "72 85",
+      "values": [
+        72,
+        85
+      ],
+      "comments": [
+        "몬스터의 공격력"
+      ]
+    },
+    {
+      "line": 34,
+      "section": null,
+      "key": "*흡수율",
+      "name": "흡수율",
+      "canonical": "absorb_rate",
+      "description": "Percentual de dano absorvido.",
+      "raw": "16",
+      "values": [
+        16
+      ],
+      "comments": [
+        "몬스터의 공격 흡수율 XX% 만큼 데미지를 흡수한다."
+      ]
+    },
+    {
+      "line": 37,
+      "section": null,
+      "key": "*블럭율",
+      "name": "블럭율",
+      "canonical": "block_rate",
+      "description": "Chance de bloqueio com escudo.",
+      "raw": "6",
+      "values": [
+        6
+      ],
+      "comments": [
+        "방패를 든 몬스터의 경우 블럭율이 존재"
+      ]
+    },
+    {
+      "line": 40,
+      "section": null,
+      "key": "*방어력",
+      "name": "방어력",
+      "canonical": "defence",
+      "description": "Defesa.",
+      "raw": "350",
+      "values": [
+        350
+      ],
+      "comments": [
+        "몬스터의 방어력"
+      ]
+    },
+    {
+      "line": 43,
+      "section": null,
+      "key": "*공격속도",
+      "name": "공격속도",
+      "canonical": "attack_speed",
+      "description": "Velocidade de ataque.",
+      "raw": "6",
+      "values": [
+        6
+      ],
+      "comments": [
+        "공격 속도의 빠르기 최소 5 - 최대 9"
+      ]
+    },
+    {
+      "line": 46,
+      "section": null,
+      "key": "*명중력",
+      "name": "명중력",
+      "canonical": "accuracy",
+      "description": "Precisão do ataque.",
+      "raw": "800",
+      "values": [
+        800
+      ],
+      "comments": [
+        "공격시 공격의 명중력 (92)"
+      ]
+    },
+    {
+      "line": 49,
+      "section": null,
+      "key": "*특수공격률",
+      "name": "특수공격률",
+      "canonical": "special_attack_rate",
+      "description": "Chance de ataque especial.",
+      "raw": "20",
+      "values": [
+        20
+      ],
+      "comments": [
+        "몬스터가 가지고 있는 공격 패턴의 확률 구분 (최소 데미지 / 최대 데미지 = m / m (+X)"
+      ]
+    },
+    {
+      "line": 53,
+      "section": null,
+      "key": "*크기",
+      "name": "크기",
+      "canonical": "size",
+      "description": "Tamanho do modelo.",
+      "raw": "대형",
+      "values": [
+        "대형"
+      ],
+      "comments": [
+        "몬스터의 그림자 크기 소형, 중형, 중대형, 대형, 없음"
+      ]
+    },
+    {
+      "line": 57,
+      "section": null,
+      "key": "*공격범위",
+      "name": "공격범위",
+      "canonical": "attack_range",
+      "description": "Alcance do ataque.",
+      "raw": "70",
+      "values": [
+        70
+      ],
+      "comments": [
+        "공격범위 몬스터가 공격 할 때 공격 범위를 표시"
+      ]
+    },
+    {
+      "line": 63,
+      "section": null,
+      "key": "*생체",
+      "name": "생체",
+      "canonical": "life_type",
+      "description": "Tipo biológico/corpo.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 64,
+      "section": null,
+      "key": "*번개",
+      "name": "번개",
+      "canonical": "lightning_resist",
+      "description": "Resistência a raio.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 65,
+      "section": null,
+      "key": "*얼음",
+      "name": "얼음",
+      "canonical": "ice_resist",
+      "description": "Resistência a gelo.",
+      "raw": "50",
+      "values": [
+        50
+      ],
+      "comments": []
+    },
+    {
+      "line": 66,
+      "section": null,
+      "key": "*불",
+      "name": "불",
+      "canonical": "fire_resist",
+      "description": "Resistência a fogo.",
+      "raw": "50",
+      "values": [
+        50
+      ],
+      "comments": []
+    },
+    {
+      "line": 67,
+      "section": null,
+      "key": "*독",
+      "name": "독",
+      "canonical": "poison_resist",
+      "description": "Resistência a veneno.",
+      "raw": "50",
+      "values": [
+        50
+      ],
+      "comments": []
+    },
+    {
+      "line": 68,
+      "section": null,
+      "key": "*매직",
+      "name": "매직",
+      "canonical": "magic_resist",
+      "description": "Resistência mágica.",
+      "raw": "15",
+      "values": [
+        15
+      ],
+      "comments": []
+    },
+    {
+      "line": 71,
+      "section": null,
+      "key": "*몬스터종족",
+      "name": "몬스터종족",
+      "canonical": "monster_race",
+      "description": "Raça do monstro.",
+      "raw": "디먼",
+      "values": [
+        "디먼"
+      ],
+      "comments": [
+        "몬스터 분류"
+      ]
+    },
+    {
+      "line": 74,
+      "section": null,
+      "key": "*이동력",
+      "name": "이동력",
+      "canonical": "move_power",
+      "description": "Força de movimento.",
+      "raw": "3",
+      "values": [
+        3
+      ],
+      "comments": [
+        "몬스터의 이동 속도 1-6의 범위"
+      ]
+    },
+    {
+      "line": 78,
+      "section": null,
+      "key": "*이동타입",
+      "name": "이동타입",
+      "canonical": "move_type",
+      "description": "Tipo de movimento.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "이동타입 아직 먼지 모름?"
+      ]
+    },
+    {
+      "line": 81,
+      "section": null,
+      "key": "*효과음",
+      "name": "효과음",
+      "canonical": "sound_effect",
+      "description": "Código do efeito sonoro.",
+      "raw": "BARGON",
+      "values": [
+        "BARGON"
+      ],
+      "comments": [
+        "구분 ( CYCLOPS / HOBGOBLIN / IMP / MINIG / PLANT / SKELETON / ZOMBI / OBIT )"
+      ]
+    },
+    {
+      "line": 84,
+      "section": null,
+      "key": "*물약보유수",
+      "name": "물약보유수",
+      "canonical": "potion_count",
+      "description": "Poções carregadas.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": [
+        "물약 갯수 (몬스터가 물약을 가지고 있는 수)"
+      ]
+    },
+    {
+      "line": 87,
+      "section": null,
+      "key": "*물약보유률",
+      "name": "물약보유률",
+      "canonical": "potion_rate",
+      "description": "Chance de carregar poção.",
+      "raw": "15",
+      "values": [
+        15
+      ],
+      "comments": [
+        "물약 사용률 (몬스터 발생시 물약을 가지고 나올 확률)"
+      ]
+    },
+    {
+      "line": 90,
+      "section": null,
+      "key": "*경험치",
+      "name": "경험치",
+      "canonical": "experience",
+      "description": "Experiência concedida.",
+      "raw": "16200",
+      "values": [
+        16200
+      ],
+      "comments": [
+        "몬스터 사망시 유저들에게 돌아가는 경험치의 양"
+      ]
+    },
+    {
+      "line": 92,
+      "section": null,
+      "key": "*이벤트아이템",
+      "name": "이벤트아이템",
+      "canonical": "event_item",
+      "description": "Item de evento.",
+      "raw": "QT111",
+      "values": [
+        "QT111"
+      ],
+      "comments": []
+    },
+    {
+      "line": 96,
+      "section": null,
+      "key": "*아이템카운터",
+      "name": "아이템카운터",
+      "canonical": "item_counter",
+      "description": "Quantidade/contador de itens.",
+      "raw": "3",
+      "values": [
+        3
+      ],
+      "comments": []
+    },
+    {
+      "line": 98,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "2400\t돈\t23000\t29000",
+      "values": [
+        2400,
+        "돈",
+        23000,
+        29000
+      ],
+      "comments": []
+    },
+    {
+      "line": 99,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "4600\tda107 da208 wa107 wc107 wh108 wm108 wp108 ws108 ws208 wt108 wd108 wv108 wn108 db107 ds107 dg107 oa207 pm102 or108 oa108",
+      "values": [
+        4600,
+        "da107",
+        "da208",
+        "wa107",
+        "wc107",
+        "wh108",
+        "wm108",
+        "wp108",
+        "ws108",
+        "ws208",
+        "wt108",
+        "wd108",
+        "wv108",
+        "wn108",
+        "db107",
+        "ds107",
+        "dg107",
+        "oa207",
+        "pm102",
+        "or108",
+        "oa108"
+      ],
+      "comments": []
+    },
+    {
+      "line": 100,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "1600\tda108 da209 wa108 wc108 wh109 wm109 wp109 ws109 ws209 wt109 wd109 wv109 wn109 db108 ds108 dg108 oa208 pm103 or109 oa109 os105 os105",
+      "values": [
+        1600,
+        "da108",
+        "da209",
+        "wa108",
+        "wc108",
+        "wh109",
+        "wm109",
+        "wp109",
+        "ws109",
+        "ws209",
+        "wt109",
+        "wd109",
+        "wv109",
+        "wn109",
+        "db108",
+        "ds108",
+        "dg108",
+        "oa208",
+        "pm103",
+        "or109",
+        "oa109",
+        "os105",
+        "os105"
+      ],
+      "comments": []
+    },
+    {
+      "line": 101,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "400\tda110 da210 wa109 wc109 wh110 wm110 wp110 ws110 ws210 wt110 wd110 wv110 wn110 db109 ds109 dg109 oa209 pm104 or110 oa110 os105 os106 os125 os126",
+      "values": [
+        400,
+        "da110",
+        "da210",
+        "wa109",
+        "wc109",
+        "wh110",
+        "wm110",
+        "wp110",
+        "ws110",
+        "ws210",
+        "wt110",
+        "wd110",
+        "wv110",
+        "wn110",
+        "db109",
+        "ds109",
+        "dg109",
+        "oa209",
+        "pm104",
+        "or110",
+        "oa110",
+        "os105",
+        "os106",
+        "os125",
+        "os126"
+      ],
+      "comments": []
+    },
+    {
+      "line": 102,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "1000\tor216",
+      "values": [
+        1000,
+        "or216"
+      ],
+      "comments": []
+    },
+    {
+      "line": 104,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\B_42_Titan 2.zhoon\"",
+      "values": [
+        "name\\B_42_Titan 2.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

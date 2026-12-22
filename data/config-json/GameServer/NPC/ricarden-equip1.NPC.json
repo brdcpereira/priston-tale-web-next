@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/ricarden-equip1.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-003\\TN-003.ini\"",
+      "values": [
+        "char\\npc\\TN-003\\TN-003.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"대장장이 고덴\"",
+      "values": [
+        "대장장이 고덴"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Abaranbo\"",
+      "values": [
+        "Abaranbo"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*계급",
+      "name": "계급",
+      "canonical": "rank",
+      "description": "Classe/rank da entidade.",
+      "raw": "1018",
+      "values": [
+        1018
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "wa104 wa105 wa106\twc104 wc105 wc106\twp105 wp106 wp107\tws105 ws106 ws107 ws108\tws205 ws206 ws207 ws208\twd105 wd106 wd107\twv105 wv106 wv107",
+      "values": [
+        "wa104",
+        "wa105",
+        "wa106",
+        "wc104",
+        "wc105",
+        "wc106",
+        "wp105",
+        "wp106",
+        "wp107",
+        "ws105",
+        "ws106",
+        "ws107",
+        "ws108",
+        "ws205",
+        "ws206",
+        "ws207",
+        "ws208",
+        "wd105",
+        "wd106",
+        "wd107",
+        "wv105",
+        "wv106",
+        "wv107"
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "da106 da107 da108\tds104 ds105 ds106\tdb104 db105 db106\tdg104 dg105 dg106\toa204 oa205 oa206",
+      "values": [
+        "da106",
+        "da107",
+        "da108",
+        "ds104",
+        "ds105",
+        "ds106",
+        "db104",
+        "db105",
+        "db106",
+        "dg104",
+        "dg105",
+        "dg106",
+        "oa204",
+        "oa205",
+        "oa206"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*잡화판매",
+      "name": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\ricarden-equip1.zhoon\"",
+      "values": [
+        "name\\ricarden-equip1.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

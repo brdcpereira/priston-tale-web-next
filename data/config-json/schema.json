@@ -1,0 +1,2176 @@
+{
+  "version": 1,
+  "description": "Chaves encontradas nas configurações; canonical/description documentam o significado conhecido.",
+  "keys": [
+    {
+      "key": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "documented": true,
+      "count": 4760,
+      "files": 681,
+      "examples": [
+        5000,
+        "돈",
+        15000,
+        20000
+      ]
+    },
+    {
+      "key": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "documented": true,
+      "count": 2506,
+      "files": 2506,
+      "examples": [
+        "test.ASE",
+        "char\\monster\\Monhobsanta\\Monhobsanta.INI",
+        "char\\monster\\Monfury\\Monfury.ini"
+      ]
+    },
+    {
+      "key": "정밀모양",
+      "canonical": "detail_model",
+      "description": "Modelo detalhado/anexo.",
+      "documented": true,
+      "count": 2361,
+      "files": 1621,
+      "examples": [
+        "test02",
+        "Acero",
+        "Arhdyra"
+      ]
+    },
+    {
+      "key": "파일연결",
+      "canonical": "file_link",
+      "description": "Arquivo/modelo vinculado.",
+      "documented": true,
+      "count": 1279,
+      "files": 1279,
+      "examples": [
+        "M1Bip.in",
+        "M1bip.in",
+        "M4Bip.in"
+      ]
+    },
+    {
+      "key": "보통모양",
+      "canonical": "normal_model",
+      "description": "Modelo normal.",
+      "documented": true,
+      "count": 1099,
+      "files": 599,
+      "examples": [
+        "ArmBeetle",
+        "BeetleJaw",
+        "body-h"
+      ]
+    },
+    {
+      "key": "저질모양",
+      "canonical": "low_model",
+      "description": "Modelo de baixa qualidade.",
+      "documented": true,
+      "count": 888,
+      "files": 417,
+      "examples": [
+        "ArmBeetle-L",
+        "BeetleJaw",
+        "body-l"
+      ]
+    },
+    {
+      "key": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "documented": true,
+      "count": 854,
+      "files": 854,
+      "examples": [
+        " 산타고블린 ",
+        "퓨리",
+        "헤스트"
+      ]
+    },
+    {
+      "key": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "documented": true,
+      "count": 834,
+      "files": 834,
+      "examples": [
+        "적",
+        "NPC"
+      ]
+    },
+    {
+      "key": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "documented": true,
+      "count": 814,
+      "files": 814,
+      "examples": [
+        "name\\04Santagoblin.zhoon",
+        "name\\100_Fury.zhoon",
+        "name\\Hest.zhoon"
+      ]
+    },
+    {
+      "key": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "documented": true,
+      "count": 755,
+      "files": 755,
+      "examples": [
+        " SantaGoblin ",
+        "Fury",
+        "Hest"
+      ]
+    },
+    {
+      "key": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "documented": true,
+      "count": 751,
+      "files": 751,
+      "examples": [
+        60,
+        110,
+        100
+      ]
+    },
+    {
+      "key": "크기",
+      "canonical": "size",
+      "description": "Tamanho do modelo.",
+      "documented": true,
+      "count": 727,
+      "files": 727,
+      "examples": [
+        "중형",
+        "대형",
+        "중대형"
+      ]
+    },
+    {
+      "key": "독",
+      "canonical": "poison_resist",
+      "description": "Resistência a veneno.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        0,
+        50,
+        90
+      ]
+    },
+    {
+      "key": "매직",
+      "canonical": "magic_resist",
+      "description": "Resistência mágica.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        -5,
+        5,
+        50
+      ]
+    },
+    {
+      "key": "번개",
+      "canonical": "lightning_resist",
+      "description": "Resistência a raio.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        30,
+        20,
+        50
+      ]
+    },
+    {
+      "key": "불",
+      "canonical": "fire_resist",
+      "description": "Resistência a fogo.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        30,
+        20,
+        50
+      ]
+    },
+    {
+      "key": "생명력",
+      "canonical": "life",
+      "description": "Pontos de vida.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        5000,
+        15000,
+        16000
+      ]
+    },
+    {
+      "key": "생체",
+      "canonical": "life_type",
+      "description": "Tipo biológico/corpo.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        30,
+        80,
+        70
+      ]
+    },
+    {
+      "key": "시야",
+      "canonical": "sight",
+      "description": "Distância de percepção; 1M = 27.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        300,
+        450,
+        600
+      ]
+    },
+    {
+      "key": "얼음",
+      "canonical": "ice_resist",
+      "description": "Resistência a gelo.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        30,
+        70,
+        50
+      ]
+    },
+    {
+      "key": "이동타입",
+      "canonical": "move_type",
+      "description": "Tipo de movimento.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        0
+      ]
+    },
+    {
+      "key": "조직",
+      "canonical": "organization",
+      "description": "Quantidade mínima/máxima do grupo.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "지능",
+      "canonical": "intelligence",
+      "description": "Inteligência (1-10).",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        10,
+        8,
+        9
+      ]
+    },
+    {
+      "key": "품성",
+      "canonical": "alignment",
+      "description": "Tendência (Good, Neutral, Evil).",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        "Neutral",
+        "Evil",
+        "evil"
+      ]
+    },
+    {
+      "key": "활동시간",
+      "canonical": "active_time",
+      "description": "Horário de atividade.",
+      "documented": true,
+      "count": 721,
+      "files": 721,
+      "examples": [
+        "제한없음"
+      ]
+    },
+    {
+      "key": "몬스터종족",
+      "canonical": "monster_race",
+      "description": "Raça do monstro.",
+      "documented": true,
+      "count": 720,
+      "files": 720,
+      "examples": [
+        "노멀",
+        "디먼",
+        "메카닉"
+      ]
+    },
+    {
+      "key": "공격속도",
+      "canonical": "attack_speed",
+      "description": "Velocidade de ataque.",
+      "documented": true,
+      "count": 719,
+      "files": 719,
+      "examples": [
+        8,
+        9,
+        7
+      ]
+    },
+    {
+      "key": "블럭율",
+      "canonical": "block_rate",
+      "description": "Chance de bloqueio com escudo.",
+      "documented": true,
+      "count": 719,
+      "files": 719,
+      "examples": [
+        0,
+        20,
+        5
+      ]
+    },
+    {
+      "key": "흡수율",
+      "canonical": "absorb_rate",
+      "description": "Percentual de dano absorvido.",
+      "documented": true,
+      "count": 719,
+      "files": 719,
+      "examples": [
+        30,
+        20,
+        25
+      ]
+    },
+    {
+      "key": "공격력",
+      "canonical": "attack_power",
+      "description": "Poder de ataque.",
+      "documented": true,
+      "count": 718,
+      "files": 718,
+      "examples": [
+        100,
+        120,
+        240,
+        270
+      ]
+    },
+    {
+      "key": "명중력",
+      "canonical": "accuracy",
+      "description": "Precisão do ataque.",
+      "documented": true,
+      "count": 718,
+      "files": 718,
+      "examples": [
+        600,
+        2100,
+        1350
+      ]
+    },
+    {
+      "key": "방어력",
+      "canonical": "defence",
+      "description": "Defesa.",
+      "documented": true,
+      "count": 718,
+      "files": 718,
+      "examples": [
+        500,
+        1100,
+        780
+      ]
+    },
+    {
+      "key": "경험치",
+      "canonical": "experience",
+      "description": "Experiência concedida.",
+      "documented": true,
+      "count": 717,
+      "files": 717,
+      "examples": [
+        100000,
+        83000,
+        500000
+      ]
+    },
+    {
+      "key": "공격범위",
+      "canonical": "attack_range",
+      "description": "Alcance do ataque.",
+      "documented": true,
+      "count": 716,
+      "files": 716,
+      "examples": [
+        70,
+        90,
+        110
+      ]
+    },
+    {
+      "key": "동작모음",
+      "canonical": "motion_set",
+      "description": "Conjunto de animações.",
+      "documented": true,
+      "count": 716,
+      "files": 369,
+      "examples": [
+        "test.ASE",
+        "test-ani.ASE",
+        "Acero.ASE"
+      ]
+    },
+    {
+      "key": "아이템카운터",
+      "canonical": "item_counter",
+      "description": "Quantidade/contador de itens.",
+      "documented": true,
+      "count": 702,
+      "files": 701,
+      "examples": [
+        3,
+        4,
+        1
+      ]
+    },
+    {
+      "key": "특수공격률",
+      "canonical": "special_attack_rate",
+      "description": "Chance de ataque especial.",
+      "documented": true,
+      "count": 695,
+      "files": 695,
+      "examples": [
+        20,
+        30,
+        15
+      ]
+    },
+    {
+      "key": "효과음",
+      "canonical": "sound_effect",
+      "description": "Código do efeito sonoro.",
+      "documented": true,
+      "count": 686,
+      "files": 686,
+      "examples": [
+        "HOBGOBLIN",
+        "Fury",
+        "HEST"
+      ]
+    },
+    {
+      "key": "이동속도",
+      "canonical": "move_speed",
+      "description": "Velocidade de movimento.",
+      "documented": true,
+      "count": 581,
+      "files": 581,
+      "examples": [
+        9,
+        4,
+        1
+      ]
+    },
+    {
+      "key": "기술공격력",
+      "canonical": "skill_attack_power",
+      "description": "Poder do ataque especial.",
+      "documented": true,
+      "count": 460,
+      "files": 460,
+      "examples": [
+        300,
+        350,
+        220,
+        230
+      ]
+    },
+    {
+      "key": "기술공격률",
+      "canonical": "skill_attack_rate",
+      "description": "Chance de ataque especial.",
+      "documented": true,
+      "count": 460,
+      "files": 460,
+      "examples": [
+        20,
+        15,
+        30
+      ]
+    },
+    {
+      "key": "모델크기",
+      "canonical": "model_scale",
+      "description": "Escala do modelo.",
+      "documented": true,
+      "count": 409,
+      "files": 409,
+      "examples": [
+        0.7,
+        1.5,
+        1.2
+      ]
+    },
+    {
+      "key": "기술공격범위",
+      "canonical": "skill_attack_range",
+      "description": "Alcance do ataque especial.",
+      "documented": true,
+      "count": 386,
+      "files": 386,
+      "examples": [
+        110,
+        55,
+        10
+      ]
+    },
+    {
+      "key": "물약보유수",
+      "canonical": "potion_count",
+      "description": "Poções carregadas.",
+      "documented": true,
+      "count": 379,
+      "files": 379,
+      "examples": [
+        0,
+        3,
+        1
+      ]
+    },
+    {
+      "key": "동작파일",
+      "canonical": "motion_file",
+      "description": "Arquivo de animações.",
+      "documented": true,
+      "count": 372,
+      "files": 372,
+      "examples": [
+        "mtest.ASE",
+        "Acero.ASE",
+        "Arhdyra.ASE"
+      ]
+    },
+    {
+      "key": "끝",
+      "canonical": "end",
+      "description": "Marcador de fim de bloco.",
+      "documented": true,
+      "count": 370,
+      "files": 370,
+      "examples": []
+    },
+    {
+      "key": "물약보유률",
+      "canonical": "potion_rate",
+      "description": "Chance de carregar poção.",
+      "documented": true,
+      "count": 362,
+      "files": 362,
+      "examples": [
+        0,
+        100,
+        60
+      ]
+    },
+    {
+      "key": "화면보정",
+      "canonical": "screen_correction",
+      "description": "Ajuste de tela/modelo.",
+      "documented": true,
+      "count": 353,
+      "files": 353,
+      "examples": [
+        0,
+        30,
+        40
+      ]
+    },
+    {
+      "key": "스턴율",
+      "canonical": "stun_rate",
+      "description": "Chance de atordoar.",
+      "documented": true,
+      "count": 348,
+      "files": 348,
+      "examples": [
+        80,
+        0,
+        20
+      ]
+    },
+    {
+      "key": "기술공격거리",
+      "canonical": "skill_attack_distance",
+      "description": "Distância do ataque especial.",
+      "documented": true,
+      "count": 319,
+      "files": 319,
+      "examples": [
+        100,
+        80,
+        200
+      ]
+    },
+    {
+      "key": "서있기동작",
+      "canonical": "stand_motion",
+      "description": "Animação de ficar parado.",
+      "documented": true,
+      "count": 319,
+      "files": 319,
+      "examples": [
+        1,
+        99,
+        "반복"
+      ]
+    },
+    {
+      "key": "걷는동작",
+      "canonical": "walk_motion",
+      "description": "Animação de caminhada.",
+      "documented": true,
+      "count": 234,
+      "files": 234,
+      "examples": [
+        21,
+        53,
+        "반복"
+      ]
+    },
+    {
+      "key": "추가아이템",
+      "canonical": "extra_item",
+      "description": "Item adicional.",
+      "documented": true,
+      "count": 204,
+      "files": 204,
+      "examples": [
+        20,
+        "pr104",
+        "pr105"
+      ]
+    },
+    {
+      "key": "모델구분",
+      "canonical": "model_kind",
+      "description": "Categoria do modelo.",
+      "documented": true,
+      "count": 171,
+      "files": 171,
+      "examples": []
+    },
+    {
+      "key": "타격동작",
+      "canonical": "hit_motion",
+      "description": "Animação de golpe.",
+      "documented": true,
+      "count": 165,
+      "files": 165,
+      "examples": [
+        291,
+        311,
+        "G"
+      ]
+    },
+    {
+      "key": "죽는동작",
+      "canonical": "death_motion",
+      "description": "Animação de morte.",
+      "documented": true,
+      "count": 160,
+      "files": 160,
+      "examples": [
+        323,
+        418,
+        "L"
+      ]
+    },
+    {
+      "key": "뛰는동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida.",
+      "documented": true,
+      "count": 150,
+      "files": 150,
+      "examples": [
+        65,
+        91,
+        "반복"
+      ]
+    },
+    {
+      "key": "공격동작",
+      "canonical": "attack_motion",
+      "description": "Animação de ataque.",
+      "documented": true,
+      "count": 148,
+      "files": 147,
+      "examples": [
+        80,
+        104,
+        91
+      ]
+    },
+    {
+      "key": "이동력",
+      "canonical": "move_power",
+      "description": "Força de movimento.",
+      "documented": true,
+      "count": 140,
+      "files": 140,
+      "examples": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "key": "공격동작1",
+      "canonical": "attack_motion1",
+      "description": "Animação de ataque alternativa.",
+      "documented": true,
+      "count": 131,
+      "files": 128,
+      "examples": [
+        175,
+        217,
+        183,
+        201,
+        "H"
+      ]
+    },
+    {
+      "key": "구별코드",
+      "canonical": "kind_code",
+      "description": "Código de distinção/aparência.",
+      "documented": true,
+      "count": 127,
+      "files": 127,
+      "examples": [
+        86,
+        87,
+        111
+      ]
+    },
+    {
+      "key": "두목",
+      "canonical": "leader",
+      "description": "Marcador de chefe/líder.",
+      "documented": true,
+      "count": 121,
+      "files": 121,
+      "examples": []
+    },
+    {
+      "key": "서있기동작1",
+      "canonical": "stand_motion1",
+      "description": "Animação de ficar parado (variante 1).",
+      "documented": true,
+      "count": 87,
+      "files": 87,
+      "examples": [
+        1,
+        71,
+        50,
+        150
+      ]
+    },
+    {
+      "key": "기술동작",
+      "canonical": "skill_motion",
+      "description": "Animação de habilidade.",
+      "documented": true,
+      "count": 75,
+      "files": 75,
+      "examples": [
+        170,
+        230,
+        186
+      ]
+    },
+    {
+      "key": "표정파일연결",
+      "canonical": "face_file_link",
+      "description": "Arquivo de expressões faciais.",
+      "documented": true,
+      "count": 75,
+      "files": 75,
+      "examples": [
+        "Ahinf.in",
+        "TN-011f.in",
+        "Bcn01f.in"
+      ]
+    },
+    {
+      "key": "이벤트아이템",
+      "canonical": "event_item",
+      "description": "Item de evento.",
+      "documented": true,
+      "count": 53,
+      "files": 53,
+      "examples": [
+        "QT102",
+        "QT101",
+        "QT103"
+      ]
+    },
+    {
+      "key": "기술동작1",
+      "canonical": "skill_motion1",
+      "description": "Animação de habilidade (variante 1).",
+      "documented": true,
+      "count": 42,
+      "files": 42,
+      "examples": [
+        229,
+        279,
+        244,
+        "J"
+      ]
+    },
+    {
+      "key": "계급",
+      "canonical": "rank",
+      "description": "Classe/rank da entidade.",
+      "documented": true,
+      "count": 40,
+      "files": 40,
+      "examples": [
+        300,
+        200,
+        2301
+      ]
+    },
+    {
+      "key": "보조동작파일",
+      "canonical": "auxiliary_motion_file",
+      "description": "Arquivo de animações auxiliares.",
+      "documented": true,
+      "count": 40,
+      "files": 40,
+      "examples": [
+        "Crow_die.ini",
+        "skullac_A.ini",
+        "skullma_A.ini"
+      ]
+    },
+    {
+      "key": "죽기동작",
+      "canonical": "die_motion",
+      "description": "Animação de morte.",
+      "documented": true,
+      "count": 37,
+      "files": 37,
+      "examples": [
+        470,
+        550,
+        "K"
+      ]
+    },
+    {
+      "key": "물약먹기동작",
+      "canonical": "potion_motion",
+      "description": "Animação de beber poção.",
+      "documented": true,
+      "count": 30,
+      "files": 30,
+      "examples": [
+        127,
+        166,
+        "N"
+      ]
+    },
+    {
+      "key": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "documented": true,
+      "count": 29,
+      "files": 26,
+      "examples": [
+        "없음",
+        "da134",
+        "da234",
+        "da138",
+        "da238",
+        "da142",
+        "da242",
+        "da146",
+        "da246",
+        "da150",
+        "da250",
+        "da152",
+        "da252",
+        "da155",
+        "da255",
+        "da157",
+        "da257",
+        "da159",
+        "da259",
+        "da161",
+        "da261",
+        "da165",
+        "da265",
+        "da148",
+        "da248"
+      ]
+    },
+    {
+      "key": "타격동작1",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 29,
+      "files": 29,
+      "examples": [
+        110,
+        132,
+        115
+      ]
+    },
+    {
+      "key": "골드",
+      "canonical": "gold",
+      "description": "Ouro associado.",
+      "documented": true,
+      "count": 26,
+      "files": 26,
+      "examples": [
+        8,
+        15,
+        80
+      ]
+    },
+    {
+      "key": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "documented": true,
+      "count": 26,
+      "files": 26,
+      "examples": [
+        "없음",
+        "da132",
+        "da232",
+        "da136",
+        "da236",
+        "da140",
+        "da240",
+        "da144",
+        "da244",
+        "da149",
+        "da249",
+        "da151",
+        "da251",
+        "da154",
+        "da254",
+        "da156",
+        "da256",
+        "da158",
+        "da258",
+        "da160",
+        "da260",
+        "da164",
+        "da264",
+        "da148",
+        "da248"
+      ]
+    },
+    {
+      "key": "넉백금지",
+      "canonical": "no_knockback",
+      "description": "Impede recuo ao receber dano.",
+      "documented": true,
+      "count": 25,
+      "files": 25,
+      "examples": []
+    },
+    {
+      "key": "공격동작2",
+      "canonical": "attack_motion2",
+      "description": "Animação de ataque (variante 2).",
+      "documented": true,
+      "count": 23,
+      "files": 23,
+      "examples": [
+        482,
+        562,
+        511,
+        "J"
+      ]
+    },
+    {
+      "key": "죽는동작1",
+      "canonical": "death_motion1",
+      "description": "Animação de morte (variante 1).",
+      "documented": true,
+      "count": 23,
+      "files": 23,
+      "examples": [
+        140,
+        190,
+        1,
+        63
+      ]
+    },
+    {
+      "key": "보스",
+      "canonical": "boss",
+      "description": "Marcador de chefe.",
+      "documented": true,
+      "count": 22,
+      "files": 22,
+      "examples": []
+    },
+    {
+      "key": "서있기동작2",
+      "canonical": "stand_motion2",
+      "description": "Animação de ficar parado (variante 2).",
+      "documented": true,
+      "count": 21,
+      "files": 21,
+      "examples": [
+        1,
+        40,
+        340,
+        430,
+        "반복"
+      ]
+    },
+    {
+      "key": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "documented": true,
+      "count": 20,
+      "files": 20,
+      "examples": [
+        "ps105",
+        "pl105",
+        "pm105"
+      ]
+    },
+    {
+      "key": "다시시작동작",
+      "canonical": "restart_motion",
+      "description": "Animação de reinício.",
+      "documented": true,
+      "count": 14,
+      "files": 14,
+      "examples": [
+        10,
+        40,
+        0
+      ]
+    },
+    {
+      "key": "이벤트매표소",
+      "canonical": "event_ticket_office",
+      "description": "Bilheteria de evento.",
+      "documented": true,
+      "count": 14,
+      "files": 14,
+      "examples": [
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "아이템모두",
+      "canonical": "all_items",
+      "description": "Marcador de todos os itens.",
+      "documented": true,
+      "count": 12,
+      "files": 12,
+      "examples": []
+    },
+    {
+      "key": "대화",
+      "canonical": "dialogue",
+      "description": "Texto de diálogo do NPC.",
+      "documented": true,
+      "count": 10,
+      "files": 3,
+      "examples": [
+        "이번 공성은 어느때보다 치열했던것 같아요",
+        "무었이 필요하신가요?",
+        "주둔지의 노점상 자매 중 제가 첫째 랍니다"
+      ]
+    },
+    {
+      "key": "저주기술",
+      "canonical": "curse_skill",
+      "description": "Habilidade de maldição.",
+      "documented": true,
+      "count": 10,
+      "files": 10,
+      "examples": [
+        103,
+        101,
+        102
+      ]
+    },
+    {
+      "key": "이벤트코드",
+      "canonical": "event_code",
+      "description": "Código do evento.",
+      "documented": true,
+      "count": 9,
+      "files": 9,
+      "examples": [
+        100,
+        121
+      ]
+    },
+    {
+      "key": "퀘스트이벤트",
+      "canonical": "quest_event",
+      "description": "Evento de quest.",
+      "documented": true,
+      "count": 9,
+      "files": 9,
+      "examples": [
+        5,
+        3,
+        13
+      ]
+    },
+    {
+      "key": "ARDOR_MONSTER",
+      "canonical": "ardor_monster",
+      "description": "Lista de monstros da arena Ardor (SOD).",
+      "documented": true,
+      "count": 8,
+      "files": 1,
+      "examples": [
+        "바곤",
+        40,
+        "마이티고블린",
+        30,
+        "스켈레톤레인저",
+        0,
+        "길티 고든"
+      ]
+    },
+    {
+      "key": "BELATRA_MONSTER",
+      "canonical": "belatra_monster",
+      "description": "Lista de monstros da arena Bellatra (SOD).",
+      "documented": true,
+      "count": 8,
+      "files": 1,
+      "examples": [
+        "다우린",
+        40,
+        "언데드 호피",
+        30,
+        "쉐도우",
+        0,
+        "가디안 세인트"
+      ]
+    },
+    {
+      "key": "물약먹기동작1",
+      "canonical": "potion_motion1",
+      "description": "Animação de beber poção (variante 1).",
+      "documented": true,
+      "count": 7,
+      "files": 7,
+      "examples": [
+        1,
+        41,
+        14
+      ]
+    },
+    {
+      "key": "울기동작",
+      "canonical": "cry_motion",
+      "description": "Animação de choro.",
+      "documented": true,
+      "count": 7,
+      "files": 7,
+      "examples": [
+        156,
+        240,
+        180,
+        210
+      ]
+    },
+    {
+      "key": "공격동작3",
+      "canonical": "attack_motion3",
+      "description": "Animação de ataque (variante 3).",
+      "documented": true,
+      "count": 6,
+      "files": 6,
+      "examples": [
+        380,
+        440,
+        406,
+        "K"
+      ]
+    },
+    {
+      "key": "기술동작2",
+      "canonical": "skill_motion2",
+      "description": "Animação de habilidade (variante 2).",
+      "documented": true,
+      "count": 6,
+      "files": 6,
+      "examples": [
+        379,
+        434,
+        400,
+        "K"
+      ]
+    },
+    {
+      "key": "이벤트정보",
+      "canonical": "event_info",
+      "description": "Informação do evento.",
+      "documented": true,
+      "count": 6,
+      "files": 6,
+      "examples": [
+        1,
+        0
+      ]
+    },
+    {
+      "key": "아이템보관",
+      "canonical": "item_storage",
+      "description": "Armazenamento de itens.",
+      "documented": true,
+      "count": 5,
+      "files": 5,
+      "examples": []
+    },
+    {
+      "key": "예비모델",
+      "canonical": "spare_model",
+      "description": "Modelo alternativo/reserva.",
+      "documented": true,
+      "count": 5,
+      "files": 5,
+      "examples": [
+        "char\\monster\\Monhobgoblin\\Monhobgoblin-a.INI",
+        "char\\monster\\Monhauntplant\\Monhauntplant.ini",
+        "char\\monster\\decoy\\decoy.ini"
+      ]
+    },
+    {
+      "key": "기술동작3",
+      "canonical": "skill_motion3",
+      "description": "Animação de habilidade (variante 3).",
+      "documented": true,
+      "count": 4,
+      "files": 4,
+      "examples": [
+        480,
+        530,
+        510,
+        "I"
+      ]
+    },
+    {
+      "key": "뛰기동작",
+      "canonical": "run_motion",
+      "description": "Animação de corrida (variante).",
+      "documented": true,
+      "count": 3,
+      "files": 3,
+      "examples": [
+        650,
+        674,
+        "반복"
+      ]
+    },
+    {
+      "key": "일어나는동작1",
+      "canonical": "stand_up_motion1",
+      "description": "Animação de levantar (variante 1).",
+      "documented": true,
+      "count": 3,
+      "files": 3,
+      "examples": [
+        1,
+        31
+      ]
+    },
+    {
+      "key": "텔레포트",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 3,
+      "files": 3,
+      "examples": [
+        3,
+        2
+      ]
+    },
+    {
+      "key": "서있기동작3",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": [
+        290,
+        330,
+        "Y"
+      ]
+    },
+    {
+      "key": "순간이동동작",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": [
+        610,
+        653,
+        "J"
+      ]
+    },
+    {
+      "key": "스킬수련",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": []
+    },
+    {
+      "key": "아이템에이징",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": []
+    },
+    {
+      "key": "아이템연금",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": []
+    },
+    {
+      "key": "직업전환",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": [
+        4
+      ]
+    },
+    {
+      "key": "출현간격",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "key": "퀘스트코드",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "key": "클랜기능",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 2,
+      "files": 2,
+      "examples": []
+    },
+    {
+      "key": "*모델구분",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "ARDOR_DIVSCORE",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        50
+      ]
+    },
+    {
+      "key": "ARDOR_TAX",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        10
+      ]
+    },
+    {
+      "key": "ARDOR_TEXT_ERROR",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "Not enough gold to enter."
+      ]
+    },
+    {
+      "key": "Arch Magician",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "Assassin Master",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "BELATRA_DIVSCORE",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        100
+      ]
+    },
+    {
+      "key": "BELATRA_TAX",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        10
+      ]
+    },
+    {
+      "key": "BELATRA_TEXT_ERROR",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "Not enough gold to enter."
+      ]
+    },
+    {
+      "key": "CLAN_INGAME",
+      "canonical": "clan_ingame",
+      "description": "Ativa o sistema de clã dentro do jogo.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "CLAN_MAKE_LEVEL",
+      "canonical": "clan_make_level",
+      "description": "Nível mínimo para criar clã.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        1
+      ]
+    },
+    {
+      "key": "CLAN_MAKE_MONEY",
+      "canonical": "clan_make_money",
+      "description": "Ouro necessário para criar clã.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        1
+      ]
+    },
+    {
+      "key": "CLAN_MARK_VICE",
+      "canonical": "clan_mark_vice",
+      "description": "Permite que vice-líderes alterem a marca do clã.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "CLAN_MAX_MEMBERS",
+      "canonical": "clan_max_members",
+      "description": "Máximo de membros.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        0
+      ]
+    },
+    {
+      "key": "CLAN_MAX_OWNERS",
+      "canonical": "clan_max_owners",
+      "description": "Máximo de líderes por clã.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        5
+      ]
+    },
+    {
+      "key": "CLAN_MAX_VICES",
+      "canonical": "clan_max_vices",
+      "description": "Máximo de vice-líderes.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        5
+      ]
+    },
+    {
+      "key": "CLAN_MIN_COUNT",
+      "canonical": "clan_min_count",
+      "description": "Membros mínimos do clã.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        0
+      ]
+    },
+    {
+      "key": "CLAN_REMOVE_DAYS",
+      "canonical": "clan_remove_days",
+      "description": "Dias até remover clã inativo.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        10
+      ]
+    },
+    {
+      "key": "Chief Mechanician",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "DISABLE_BLACKLIST",
+      "canonical": "disable_blacklist",
+      "description": "Desativa o envio de blacklist.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "ENABLE_CHRISTMAS",
+      "canonical": "enable_christmas",
+      "description": "Ativa eventos de Natal.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "ENABLE_PARTYITEM",
+      "canonical": "enable_partyitem",
+      "description": "Permite compartilhar itens na party.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "EVENT_HARDCORE",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        2
+      ]
+    },
+    {
+      "key": "Elite Archer",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "GAME_SERVER",
+      "canonical": "game_server",
+      "description": "Descrição e endereços do servidor de jogo.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "WebPT",
+        "127.0.0.1"
+      ]
+    },
+    {
+      "key": "GM_CHEATS",
+      "canonical": "gm_cheats",
+      "description": "Libera comandos de GM.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "God Fist",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "Grand Fighter",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "Great Shaman",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "High Priestess",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "MAX_USERS",
+      "canonical": "max_users",
+      "description": "Máximo de jogadores conectados.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        1000
+      ]
+    },
+    {
+      "key": "MODE",
+      "canonical": "mode",
+      "description": "Modo de execução do jogo (SERVER, WINDOW).",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SERVER"
+      ]
+    },
+    {
+      "key": "Major Atalanta",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "NAME",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "Novic"
+      ]
+    },
+    {
+      "key": "OFFLINE_MODE",
+      "canonical": "offline_mode",
+      "description": "Ativa o modo offline/solo.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "OFFLINE_PASSWORDS",
+      "canonical": "offline_passwords",
+      "description": "Usa senhas locais; o primeiro login de um ID define a senha.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "Pikeman Lord",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "Royal Knight",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "SunnyZ"
+      ]
+    },
+    {
+      "key": "SERVER_AUTOPLAY",
+      "canonical": "server_autoplay",
+      "description": "Deixa o servidor controlar NPCs e monstros.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "SERVER_CODE",
+      "canonical": "server_code",
+      "description": "Código numérico do servidor.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        0
+      ]
+    },
+    {
+      "key": "SERVER_NAME",
+      "canonical": "server_name",
+      "description": "Nome exibido na lista de servidores.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "WebPT"
+      ]
+    },
+    {
+      "key": "SERVER_RECORD_MEM",
+      "canonical": "server_record_mem",
+      "description": "Mantém records em memória.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "SOD_ANNOUNCE",
+      "canonical": "sod_announce",
+      "description": "Anuncia eventos da SOD.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        1
+      ]
+    },
+    {
+      "key": "SOD_FEE_PER_LEVEL",
+      "canonical": "sod_fee_per_level",
+      "description": "Taxa de entrada por nível na SOD.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        300
+      ]
+    },
+    {
+      "key": "SOD_LEVEL",
+      "canonical": "sod_level",
+      "description": "Nível mínimo da arena SOD.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        80
+      ]
+    },
+    {
+      "key": "SOD_ROOKIE",
+      "canonical": "sod_rookie",
+      "description": "Ativa a arena SOD para iniciantes.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "SOD_ROOKIE_FEE_PER_LEVEL",
+      "canonical": "sod_rookie_fee_per_level",
+      "description": "Taxa de entrada por nível na SOD iniciante.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        100
+      ]
+    },
+    {
+      "key": "SOD_ROOKIE_LEVEL",
+      "canonical": "sod_rookie_level",
+      "description": "Nível mínimo da arena SOD iniciante.",
+      "documented": true,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        40
+      ]
+    },
+    {
+      "key": "SOD_SEASON_END",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        0,
+        21
+      ]
+    },
+    {
+      "key": "각인",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "경품배달",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "경품추첨",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "공격동작4",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        570,
+        630
+      ]
+    },
+    {
+      "key": "동영상경로",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "mms://media.pristontale.com/siegewartest"
+      ]
+    },
+    {
+      "key": "동영상제목",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "공성전 생중계"
+      ]
+    },
+    {
+      "key": "룬스톤",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "룬스톤조합",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "믹스처리셋",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "벨라트라",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "별포인트적립",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        10
+      ]
+    },
+    {
+      "key": "보부상",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "블레스캐슬",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "설문조사",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        2
+      ]
+    },
+    {
+      "key": "소켓",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "아이템언락",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "아이템제련",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "아이템제작",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "아이템조합",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "언데드",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": [
+        "노멀"
+      ]
+    },
+    {
+      "key": "윙퀘스트",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    },
+    {
+      "key": "크리스탈강화",
+      "canonical": null,
+      "description": null,
+      "documented": false,
+      "count": 1,
+      "files": 1,
+      "examples": []
+    }
+  ]
+}

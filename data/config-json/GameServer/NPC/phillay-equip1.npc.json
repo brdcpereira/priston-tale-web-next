@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/phillay-equip1.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\MN-003\\MN-003.INI\"",
+      "values": [
+        "char\\npc\\MN-003\\MN-003.INI"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"대장장이 바츠\"",
+      "values": [
+        "대장장이 바츠"
+      ],
+      "comments": []
+    },
+    {
+      "line": 7,
+      "section": null,
+      "key": "*계급",
+      "name": "계급",
+      "canonical": "rank",
+      "description": "Classe/rank da entidade.",
+      "raw": "1017",
+      "values": [
+        1017
+      ],
+      "comments": []
+    },
+    {
+      "line": 19,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "ws202 ws203 ws204 ws205\twt101 wt102 wt103 wt104\t\twh101 wh102 wh103 wh104 wh105\twp101 wp102 wp103 wp104 wp105 \twn101 wn102 wn103 wn104",
+      "values": [
+        "ws202",
+        "ws203",
+        "ws204",
+        "ws205",
+        "wt101",
+        "wt102",
+        "wt103",
+        "wt104",
+        "wh101",
+        "wh102",
+        "wh103",
+        "wh104",
+        "wh105",
+        "wp101",
+        "wp102",
+        "wp103",
+        "wp104",
+        "wp105",
+        "wn101",
+        "wn102",
+        "wn103",
+        "wn104"
+      ],
+      "comments": []
+    },
+    {
+      "line": 21,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "oa201 oa202 oa203 oa204",
+      "values": [
+        "oa201",
+        "oa202",
+        "oa203",
+        "oa204"
+      ],
+      "comments": []
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\phillay-equip1.zhoon\"",
+      "values": [
+        "name\\phillay-equip1.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": [
+    {
+      "line": 0,
+      "text": "무기점"
+    }
+  ]
+}

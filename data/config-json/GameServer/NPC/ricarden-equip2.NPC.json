@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/ricarden-equip2.NPC",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-004\\TN-004.ini\"",
+      "values": [
+        "char\\npc\\TN-004\\TN-004.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"대장장이 거스\"",
+      "values": [
+        "대장장이 거스"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"\"",
+      "values": [],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "wa101 wa102 wa103\twc101 wc102 wc103\twp101 wp102 wp103 wp104\tws101 ws102 ws103 ws104\tws201 ws202 ws203 ws204\twd101 wd102 wd103\twv101 wv102 wv103",
+      "values": [
+        "wa101",
+        "wa102",
+        "wa103",
+        "wc101",
+        "wc102",
+        "wc103",
+        "wp101",
+        "wp102",
+        "wp103",
+        "wp104",
+        "ws101",
+        "ws102",
+        "ws103",
+        "ws104",
+        "ws201",
+        "ws202",
+        "ws203",
+        "ws204",
+        "wd101",
+        "wd102",
+        "wd103",
+        "wv101",
+        "wv102",
+        "wv103"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "da102 da103 da104 da105\t\tds101 ds102 ds103\tdb101 db102 db103\tdg101 dg102 dg103\toa201 oa202 oa203",
+      "values": [
+        "da102",
+        "da103",
+        "da104",
+        "da105",
+        "ds101",
+        "ds102",
+        "ds103",
+        "db101",
+        "db102",
+        "db103",
+        "dg101",
+        "dg102",
+        "dg103",
+        "oa201",
+        "oa202",
+        "oa203"
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*잡화판매",
+      "name": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 24,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\ricarden-equip2.zhoon\"",
+      "values": [
+        "name\\ricarden-equip2.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/NPC/navisko-equip.npc",
+  "format": "npc",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "NPC",
+      "values": [
+        "NPC"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\npc\\TN-003\\TN-003.ini\"",
+      "values": [
+        "char\\npc\\TN-003\\TN-003.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"대장장이 엄프\"",
+      "values": [
+        "대장장이 엄프"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Abaranbo\"",
+      "values": [
+        "Abaranbo"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*계급",
+      "name": "계급",
+      "canonical": "rank",
+      "description": "Classe/rank da entidade.",
+      "raw": "1022",
+      "values": [
+        1022
+      ],
+      "comments": []
+    },
+    {
+      "line": 18,
+      "section": null,
+      "key": "*무기판매",
+      "name": "무기판매",
+      "canonical": "weapon_sales",
+      "description": "Armas vendidas pela loja.",
+      "raw": "wa110 wa111 wa112\twc110 wc111 wc112\twp111 wp112 wp113\tws112 ws113 ws114\tws213 ws214 ws215\twh111 wh112 wh113\twt111 wt112 wt113\twd111 wd112 wd113\twn111 wn112 wn113\twv111 wv112 wv113",
+      "values": [
+        "wa110",
+        "wa111",
+        "wa112",
+        "wc110",
+        "wc111",
+        "wc112",
+        "wp111",
+        "wp112",
+        "wp113",
+        "ws112",
+        "ws113",
+        "ws114",
+        "ws213",
+        "ws214",
+        "ws215",
+        "wh111",
+        "wh112",
+        "wh113",
+        "wt111",
+        "wt112",
+        "wt113",
+        "wd111",
+        "wd112",
+        "wd113",
+        "wn111",
+        "wn112",
+        "wn113",
+        "wv111",
+        "wv112",
+        "wv113"
+      ],
+      "comments": []
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*방어구판매",
+      "name": "방어구판매",
+      "canonical": "armor_sales",
+      "description": "Armaduras vendidas pela loja.",
+      "raw": "da112 da113 da114\tds110 ds111 ds112\tdg110 dg111 dg112\tdb110 db111 db112\toa210 oa211 oa212",
+      "values": [
+        "da112",
+        "da113",
+        "da114",
+        "ds110",
+        "ds111",
+        "ds112",
+        "dg110",
+        "dg111",
+        "dg112",
+        "db110",
+        "db111",
+        "db112",
+        "oa210",
+        "oa211",
+        "oa212"
+      ],
+      "comments": []
+    },
+    {
+      "line": 22,
+      "section": null,
+      "key": "*잡화판매",
+      "name": "잡화판매",
+      "canonical": "misc_sales",
+      "description": "Itens diversos vendidos pela loja.",
+      "raw": "없음",
+      "values": [
+        "없음"
+      ],
+      "comments": []
+    },
+    {
+      "line": 25,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\navisko-equip.zhoon\"",
+      "values": [
+        "name\\navisko-equip.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}

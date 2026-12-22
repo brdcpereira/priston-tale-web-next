@@ -1,0 +1,912 @@
+{
+  "version": 1,
+  "source": "/home/sv/projetos/priston-tale-web/[project]/dist/server/GameServer/Monster/103_Darkguard.inf",
+  "format": "inf",
+  "encoding": "cp949",
+  "sections": [],
+  "entries": [
+    {
+      "line": 1,
+      "section": null,
+      "key": "*모델크기",
+      "name": "모델크기",
+      "canonical": "model_scale",
+      "description": "Escala do modelo.",
+      "raw": "1.2",
+      "values": [
+        1.2
+      ],
+      "comments": []
+    },
+    {
+      "line": 2,
+      "section": null,
+      "key": "*속성",
+      "name": "속성",
+      "canonical": "kind",
+      "description": "Tipo/atributo da entidade.",
+      "raw": "적",
+      "values": [
+        "적"
+      ],
+      "comments": []
+    },
+    {
+      "line": 3,
+      "section": null,
+      "key": "*모양파일",
+      "name": "모양파일",
+      "canonical": "model_file",
+      "description": "Arquivo de modelo principal.",
+      "raw": "\"char\\monster\\Darkguard\\skullac.ini\"",
+      "values": [
+        "char\\monster\\Darkguard\\skullac.ini"
+      ],
+      "comments": []
+    },
+    {
+      "line": 4,
+      "section": null,
+      "key": "*구별코드",
+      "name": "구별코드",
+      "canonical": "kind_code",
+      "description": "Código de distinção/aparência.",
+      "raw": "67",
+      "values": [
+        67
+      ],
+      "comments": []
+    },
+    {
+      "line": 5,
+      "section": null,
+      "key": "*이름",
+      "name": "이름",
+      "canonical": "name",
+      "description": "Nome do NPC/monstro.",
+      "raw": "\"다크 가드\"",
+      "values": [
+        "다크 가드"
+      ],
+      "comments": []
+    },
+    {
+      "line": 6,
+      "section": null,
+      "key": "*Name",
+      "name": "Name",
+      "canonical": "name_en",
+      "description": "Nome em inglês.",
+      "raw": "\"Dark Guard\"",
+      "values": [
+        "Dark Guard"
+      ],
+      "comments": []
+    },
+    {
+      "line": 8,
+      "section": null,
+      "key": "*레벨",
+      "name": "레벨",
+      "canonical": "level",
+      "description": "Nível.",
+      "raw": "103",
+      "values": [
+        103
+      ],
+      "comments": []
+    },
+    {
+      "line": 11,
+      "section": null,
+      "key": "*활동시간",
+      "name": "활동시간",
+      "canonical": "active_time",
+      "description": "Horário de atividade.",
+      "raw": "제한없음",
+      "values": [
+        "제한없음"
+      ],
+      "comments": [
+        "몬스터가 활동하는 시간"
+      ]
+    },
+    {
+      "line": 14,
+      "section": null,
+      "key": "*조직",
+      "name": "조직",
+      "canonical": "organization",
+      "description": "Quantidade mínima/máxima do grupo.",
+      "raw": "1 2",
+      "values": [
+        1,
+        2
+      ],
+      "comments": [
+        "무리가 필요한 몬스터의 수 최소X-최대X"
+      ]
+    },
+    {
+      "line": 17,
+      "section": null,
+      "key": "*지능",
+      "name": "지능",
+      "canonical": "intelligence",
+      "description": "Inteligência (1-10).",
+      "raw": "9",
+      "values": [
+        9
+      ],
+      "comments": [
+        "지능의 구분은 1-10 까지의 IQ"
+      ]
+    },
+    {
+      "line": 20,
+      "section": null,
+      "key": "*품성",
+      "name": "품성",
+      "canonical": "alignment",
+      "description": "Tendência (Good, Neutral, Evil).",
+      "raw": "Evil",
+      "values": [
+        "Evil"
+      ],
+      "comments": [
+        "몬스터의 성향 Good, Neutral, Evil"
+      ]
+    },
+    {
+      "line": 23,
+      "section": null,
+      "key": "*시야",
+      "name": "시야",
+      "canonical": "sight",
+      "description": "Distância de percepção; 1M = 27.",
+      "raw": "380",
+      "values": [
+        380
+      ],
+      "comments": [
+        "몬스터가 캐릭터를 인식하는 거리 1M = 27"
+      ]
+    },
+    {
+      "line": 26,
+      "section": null,
+      "key": "*생명력",
+      "name": "생명력",
+      "canonical": "life",
+      "description": "Pontos de vida.",
+      "raw": "26000",
+      "values": [
+        26000
+      ],
+      "comments": [
+        "몬스터의 HP"
+      ]
+    },
+    {
+      "line": 29,
+      "section": null,
+      "key": "*기술공격률",
+      "name": "기술공격률",
+      "canonical": "skill_attack_rate",
+      "description": "Chance de ataque especial.",
+      "raw": "15",
+      "values": [
+        15
+      ],
+      "comments": [
+        "몬스터의 공격력"
+      ]
+    },
+    {
+      "line": 30,
+      "section": null,
+      "key": "*기술공격거리",
+      "name": "기술공격거리",
+      "canonical": "skill_attack_distance",
+      "description": "Distância do ataque especial.",
+      "raw": "200",
+      "values": [
+        200
+      ],
+      "comments": []
+    },
+    {
+      "line": 31,
+      "section": null,
+      "key": "*기술공격력",
+      "name": "기술공격력",
+      "canonical": "skill_attack_power",
+      "description": "Poder do ataque especial.",
+      "raw": "230 310",
+      "values": [
+        230,
+        310
+      ],
+      "comments": []
+    },
+    {
+      "line": 32,
+      "section": null,
+      "key": "*공격력",
+      "name": "공격력",
+      "canonical": "attack_power",
+      "description": "Poder de ataque.",
+      "raw": "220 330",
+      "values": [
+        220,
+        330
+      ],
+      "comments": []
+    },
+    {
+      "line": 35,
+      "section": null,
+      "key": "*흡수율",
+      "name": "흡수율",
+      "canonical": "absorb_rate",
+      "description": "Percentual de dano absorvido.",
+      "raw": "52",
+      "values": [
+        52
+      ],
+      "comments": [
+        "몬스터의 공격 흡수율 XX% 만큼 데미지를 흡수한다."
+      ]
+    },
+    {
+      "line": 38,
+      "section": null,
+      "key": "*블럭율",
+      "name": "블럭율",
+      "canonical": "block_rate",
+      "description": "Chance de bloqueio com escudo.",
+      "raw": "38",
+      "values": [
+        38
+      ],
+      "comments": [
+        "방패를 든 몬스터의 경우 블럭율이 존재"
+      ]
+    },
+    {
+      "line": 41,
+      "section": null,
+      "key": "*스턴율",
+      "name": "스턴율",
+      "canonical": "stun_rate",
+      "description": "Chance de atordoar.",
+      "raw": "15",
+      "values": [
+        15
+      ],
+      "comments": [
+        "스턴판정을 받았을 경우 %로 재 판정한다"
+      ]
+    },
+    {
+      "line": 44,
+      "section": null,
+      "key": "*방어력",
+      "name": "방어력",
+      "canonical": "defence",
+      "description": "Defesa.",
+      "raw": "850",
+      "values": [
+        850
+      ],
+      "comments": [
+        "몬스터의 방어력"
+      ]
+    },
+    {
+      "line": 47,
+      "section": null,
+      "key": "*공격속도",
+      "name": "공격속도",
+      "canonical": "attack_speed",
+      "description": "Velocidade de ataque.",
+      "raw": "8",
+      "values": [
+        8
+      ],
+      "comments": [
+        "공격 속도의 빠르기 최소 5 - 최대 9"
+      ]
+    },
+    {
+      "line": 50,
+      "section": null,
+      "key": "*명중력",
+      "name": "명중력",
+      "canonical": "accuracy",
+      "description": "Precisão do ataque.",
+      "raw": "1300",
+      "values": [
+        1300
+      ],
+      "comments": [
+        "공격시 공격의 명중력 (83)"
+      ]
+    },
+    {
+      "line": 53,
+      "section": null,
+      "key": "*특수공격률",
+      "name": "특수공격률",
+      "canonical": "special_attack_rate",
+      "description": "Chance de ataque especial.",
+      "raw": "15",
+      "values": [
+        15
+      ],
+      "comments": [
+        "몬스터가 가지고 있는 공격 패턴의 확률 구분 (최소 데미지 / 최대 데미지 = m / m (+X)"
+      ]
+    },
+    {
+      "line": 57,
+      "section": null,
+      "key": "*크기",
+      "name": "크기",
+      "canonical": "size",
+      "description": "Tamanho do modelo.",
+      "raw": "중대형",
+      "values": [
+        "중대형"
+      ],
+      "comments": [
+        "몬스터의 그림자 크기 소형, 중형, 중대형, 대형, 없음"
+      ]
+    },
+    {
+      "line": 60,
+      "section": null,
+      "key": "*공격범위",
+      "name": "공격범위",
+      "canonical": "attack_range",
+      "description": "Alcance do ataque.",
+      "raw": "200",
+      "values": [
+        200
+      ],
+      "comments": [
+        "공격범위 몬스터가 공격 할 때 공격 범위를 표시"
+      ]
+    },
+    {
+      "line": 65,
+      "section": null,
+      "key": "*생체",
+      "name": "생체",
+      "canonical": "life_type",
+      "description": "Tipo biológico/corpo.",
+      "raw": "95",
+      "values": [
+        95
+      ],
+      "comments": []
+    },
+    {
+      "line": 66,
+      "section": null,
+      "key": "*번개",
+      "name": "번개",
+      "canonical": "lightning_resist",
+      "description": "Resistência a raio.",
+      "raw": "90",
+      "values": [
+        90
+      ],
+      "comments": []
+    },
+    {
+      "line": 67,
+      "section": null,
+      "key": "*얼음",
+      "name": "얼음",
+      "canonical": "ice_resist",
+      "description": "Resistência a gelo.",
+      "raw": "100",
+      "values": [
+        100
+      ],
+      "comments": []
+    },
+    {
+      "line": 68,
+      "section": null,
+      "key": "*불",
+      "name": "불",
+      "canonical": "fire_resist",
+      "description": "Resistência a fogo.",
+      "raw": "50",
+      "values": [
+        50
+      ],
+      "comments": []
+    },
+    {
+      "line": 69,
+      "section": null,
+      "key": "*독",
+      "name": "독",
+      "canonical": "poison_resist",
+      "description": "Resistência a veneno.",
+      "raw": "90",
+      "values": [
+        90
+      ],
+      "comments": []
+    },
+    {
+      "line": 70,
+      "section": null,
+      "key": "*매직",
+      "name": "매직",
+      "canonical": "magic_resist",
+      "description": "Resistência mágica.",
+      "raw": "5",
+      "values": [
+        5
+      ],
+      "comments": []
+    },
+    {
+      "line": 73,
+      "section": null,
+      "key": "*몬스터종족",
+      "name": "몬스터종족",
+      "canonical": "monster_race",
+      "description": "Raça do monstro.",
+      "raw": "언데드",
+      "values": [
+        "언데드"
+      ],
+      "comments": [
+        "몬스터 분류"
+      ]
+    },
+    {
+      "line": 76,
+      "section": null,
+      "key": "*이동속도",
+      "name": "이동속도",
+      "canonical": "move_speed",
+      "description": "Velocidade de movimento.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": [
+        "몬스터의 이동 속도 1-6의 범위"
+      ]
+    },
+    {
+      "line": 80,
+      "section": null,
+      "key": "*이동타입",
+      "name": "이동타입",
+      "canonical": "move_type",
+      "description": "Tipo de movimento.",
+      "raw": "0",
+      "values": [
+        0
+      ],
+      "comments": [
+        "이동타입"
+      ]
+    },
+    {
+      "line": 83,
+      "section": null,
+      "key": "*효과음",
+      "name": "효과음",
+      "canonical": "sound_effect",
+      "description": "Código do efeito sonoro.",
+      "raw": "Darkguard",
+      "values": [
+        "Darkguard"
+      ],
+      "comments": [
+        "구분 ( CYCLOPS / HOBGOBLIN / IMP / MINIG / PLANT / SKELETON / ZOMBI / OBIT )"
+      ]
+    },
+    {
+      "line": 87,
+      "section": null,
+      "key": "*경험치",
+      "name": "경험치",
+      "canonical": "experience",
+      "description": "Experiência concedida.",
+      "raw": "396500",
+      "values": [
+        396500
+      ],
+      "comments": [
+        "몬스터 사망시 유저들에게 돌아가는 경험치의 양"
+      ]
+    },
+    {
+      "line": 90,
+      "section": null,
+      "key": "*아이템카운터",
+      "name": "아이템카운터",
+      "canonical": "item_counter",
+      "description": "Quantidade/contador de itens.",
+      "raw": "1",
+      "values": [
+        1
+      ],
+      "comments": [
+        "몬스터가 떨어뜨리는 아이템 설정 블럭"
+      ]
+    },
+    {
+      "line": 92,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "2500\t돈\t16500\t20500",
+      "values": [
+        2500,
+        "돈",
+        16500,
+        20500
+      ],
+      "comments": []
+    },
+    {
+      "line": 93,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "3310\tpl104 pm104 ps104",
+      "values": [
+        3310,
+        "pl104",
+        "pm104",
+        "ps104"
+      ],
+      "comments": []
+    },
+    {
+      "line": 94,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "100\tsp262 os127 os128 os129",
+      "values": [
+        100,
+        "sp262",
+        "os127",
+        "os128",
+        "os129"
+      ],
+      "comments": []
+    },
+    {
+      "line": 95,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "1000\tda218 da118 dg116 db116 ds116 om117 oa216 wa116 wh117 wc116 wd117 wv117 wn117 wm117 wp117 ws118 ws219 wt117 os107 os107 oa117 or117 gp110",
+      "values": [
+        1000,
+        "da218",
+        "da118",
+        "dg116",
+        "db116",
+        "ds116",
+        "om117",
+        "oa216",
+        "wa116",
+        "wh117",
+        "wc116",
+        "wd117",
+        "wv117",
+        "wn117",
+        "wm117",
+        "wp117",
+        "ws118",
+        "ws219",
+        "wt117",
+        "os107",
+        "os107",
+        "oa117",
+        "or117",
+        "gp110"
+      ],
+      "comments": []
+    },
+    {
+      "line": 96,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "500\tda219 da119 dg117 db117 ds117 om118 oa217 wa117 wh118 wc117 wm118 wp118 ws119 ws220 wt118 wd118 wv118 wn118 os109 oa118 or118 gp143 fo108",
+      "values": [
+        500,
+        "da219",
+        "da119",
+        "dg117",
+        "db117",
+        "ds117",
+        "om118",
+        "oa217",
+        "wa117",
+        "wh118",
+        "wc117",
+        "wm118",
+        "wp118",
+        "ws119",
+        "ws220",
+        "wt118",
+        "wd118",
+        "wv118",
+        "wn118",
+        "os109",
+        "oa118",
+        "or118",
+        "gp143",
+        "fo108"
+      ],
+      "comments": []
+    },
+    {
+      "line": 97,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "200\tda220 da120 dg118 db118 ds118 om119 oa218 wa118 wh119 wc118 wm119 wp119 ws120 ws221 wt119 wd119 wv119 wn119 os109 oa119 or119 gp143 fo108",
+      "values": [
+        200,
+        "da220",
+        "da120",
+        "dg118",
+        "db118",
+        "ds118",
+        "om119",
+        "oa218",
+        "wa118",
+        "wh119",
+        "wc118",
+        "wm119",
+        "wp119",
+        "ws120",
+        "ws221",
+        "wt119",
+        "wd119",
+        "wv119",
+        "wn119",
+        "os109",
+        "oa119",
+        "or119",
+        "gp143",
+        "fo108"
+      ],
+      "comments": []
+    },
+    {
+      "line": 98,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "100\tda221 da121 dg119 db119 ds119 om120 oa219 wa119 wh120 wc119 wm120 wp120 ws121 ws222 wt120 wd120 wv120 wn120 os110 oa120 or120 os128 os129",
+      "values": [
+        100,
+        "da221",
+        "da121",
+        "dg119",
+        "db119",
+        "ds119",
+        "om120",
+        "oa219",
+        "wa119",
+        "wh120",
+        "wc119",
+        "wm120",
+        "wp120",
+        "ws121",
+        "ws222",
+        "wt120",
+        "wd120",
+        "wv120",
+        "wn120",
+        "os110",
+        "oa120",
+        "or120",
+        "os128",
+        "os129"
+      ],
+      "comments": []
+    },
+    {
+      "line": 99,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "20\tda223 da123 dg121 db121 ds121 om122 oa221 wa121 wh122 wc121 wm122 wp122 ws123 ws224 wt122 wd122 wv122 wn122 os111 oa121 or121 gp144 fo109 os128 os129",
+      "values": [
+        20,
+        "da223",
+        "da123",
+        "dg121",
+        "db121",
+        "ds121",
+        "om122",
+        "oa221",
+        "wa121",
+        "wh122",
+        "wc121",
+        "wm122",
+        "wp122",
+        "ws123",
+        "ws224",
+        "wt122",
+        "wd122",
+        "wv122",
+        "wn122",
+        "os111",
+        "oa121",
+        "or121",
+        "gp144",
+        "fo109",
+        "os128",
+        "os129"
+      ],
+      "comments": []
+    },
+    {
+      "line": 100,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "20\tse101 os108 os109 os110 fo107 fo108 fo108 os112 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104",
+      "values": [
+        20,
+        "se101",
+        "os108",
+        "os109",
+        "os110",
+        "fo107",
+        "fo108",
+        "fo108",
+        "os112",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104"
+      ],
+      "comments": []
+    },
+    {
+      "line": 101,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "40\twr107 dr107 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104 pm104",
+      "values": [
+        40,
+        "wr107",
+        "dr107",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104",
+        "pm104"
+      ],
+      "comments": []
+    },
+    {
+      "line": 102,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "70\tpr501 pr504 pr507 pr510 pr513",
+      "values": [
+        70,
+        "pr501",
+        "pr504",
+        "pr507",
+        "pr510",
+        "pr513"
+      ],
+      "comments": []
+    },
+    {
+      "line": 103,
+      "section": null,
+      "key": "*아이템",
+      "name": "아이템",
+      "canonical": "item",
+      "description": "Item associado.",
+      "raw": "10\tpr502 pr505 pr508 pr511 pr514",
+      "values": [
+        10,
+        "pr502",
+        "pr505",
+        "pr508",
+        "pr511",
+        "pr514"
+      ],
+      "comments": []
+    },
+    {
+      "line": 105,
+      "section": null,
+      "key": "*추가아이템",
+      "name": "추가아이템",
+      "canonical": "extra_item",
+      "description": "Item adicional.",
+      "raw": "20\tpr106",
+      "values": [
+        20,
+        "pr106"
+      ],
+      "comments": []
+    },
+    {
+      "line": 107,
+      "section": null,
+      "key": "*연결파일",
+      "name": "연결파일",
+      "canonical": "link_file",
+      "description": "Arquivo de conexão.",
+      "raw": "\"name\\skullac.zhoon\"",
+      "values": [
+        "name\\skullac.zhoon"
+      ],
+      "comments": []
+    }
+  ],
+  "loose_lines": [],
+  "orphan_comments": []
+}
