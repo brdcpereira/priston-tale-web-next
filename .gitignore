@@ -16,6 +16,16 @@ LogFile/
 *.log
 *.dmp
 missing_models.txt
+APIKEY
+admin_client.json
+
+# --- local conversation exports / test screenshots (never commit) ---
+/conversations/
+/temp_screenshot/
+
+# --- generated field JSON exports (recreated by tests/tools) ---
+/field_json_exports_server/
+__pycache__/
 
 # --- toolchains and downloads (reinstall instead) ---
 /[[]project]/emsdk/
@@ -45,3 +55,6 @@ Release/
 *.zip
 *.7z
 App_Data/
+
+# --- runtime isolado do servidor C++ via Wine (tools/run_c_server_wine.sh) ---
+/.c-server/

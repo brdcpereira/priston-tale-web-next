@@ -10,18 +10,29 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
-EMSDK = os.path.join(os.path.dirname(SRC), 'emsdk')
+EMSDK = os.environ.get('EMSDK') or os.path.join(os.path.dirname(SRC), 'emsdk')
 MINGW = os.path.join(SRC, 'thirdparty', 'mingw', 'include')
 PTWIN = os.path.join(HERE, 'ptwin')
+IS_WIN = os.name == 'nt'
 
 def emsdk_env():
-    out = subprocess.run('call "%s" >nul 2>nul && set' % os.path.join(EMSDK, 'emsdk_env.bat'),
-                         shell=True, capture_output=True, text=True).stdout
     env = dict(os.environ)
-    for line in out.splitlines():
-        if '=' in line:
-            k, v = line.split('=', 1)
-            env[k] = v
+    if IS_WIN:
+        out = subprocess.run('call "%s" >nul 2>nul && set' % os.path.join(EMSDK, 'emsdk_env.bat'),
+                             shell=True, capture_output=True, text=True).stdout
+        for line in out.splitlines():
+            if '=' in line:
+                k, v = line.split('=', 1)
+                env[k] = v
+        return env
+    script = os.path.join(EMSDK, 'emsdk_env.sh')
+    if os.path.exists(script):
+        out = subprocess.run(['bash', '-c', 'source "$1" >/dev/null 2>&1 && env -0', 'bash', script],
+                             capture_output=True).stdout
+        for item in out.split(b'\0'):
+            if b'=' in item:
+                k, v = item.split(b'=', 1)
+                env[k.decode()] = v.decode(errors='replace')
     return env
 
 def game_sources():
@@ -29,11 +40,111 @@ def game_sources():
     files = re.findall(r'<ClCompile Include="([^"]+)"', proj)
     # Windows-only pieces replaced in the web build
     skip = ()
-    return [f for f in files if f not in skip]
+    return [f if IS_WIN else f.replace('\\', '/') for f in files if f not in skip]
 
 def ptwin_sources():
     d = os.path.join(PTWIN, 'src')
     return [os.path.relpath(os.path.join(d, f), SRC) for f in sorted(os.listdir(d)) if f.endswith('.cpp')] if os.path.isdir(d) else []
+
+def case_aliases():
+    """Windows finds headers whatever their letter case; Linux does not. The sources
+    spell some includes with different case (smlib3d vs smLib3d, SinBaram vs sinbaram).
+    On a case-sensitive system, add symlinks with the spelled case beside the real
+    files, so the same sources compile without edits, and hide them from git."""
+    if IS_WIN:
+        return
+    roots = [os.path.join(PTWIN, 'include'), SRC,
+             os.path.join(SRC, 'smLib3d'), os.path.join(SRC, 'sinbaram'), os.path.join(SRC, 'HoBaram'),
+             os.path.join(SRC, 'HoBaram', 'NewEffect', 'HoEffect', 'Script'), MINGW]
+    inc_re = re.compile(r'#\s*include\s*[<"]([^>"]+)[>"]')
+    skip = {'obj', 'out', 'bin', 'build'}
+    sources = []
+    for dp, dns, fns in os.walk(SRC):
+        dns[:] = [d for d in dns if d not in skip and not d.startswith('.')]
+        for f in fns:
+            if f.lower().endswith(('.c', '.cpp', '.h', '.hpp', '.inl')) and not os.path.islink(os.path.join(dp, f)):
+                sources.append(os.path.join(dp, f))
+
+    def resolve_ci(base, rel):
+        parts, cur = [], base
+        for comp in rel.replace('\\', '/').split('/'):
+            if comp in ('', '.'):
+                continue
+            if comp == '..':
+                if parts:
+                    parts.pop()
+                else:
+                    cur = os.path.dirname(cur)
+                continue
+            parts.append(comp)
+        out = []
+        for comp in parts:
+            try:
+                entries = os.listdir(cur)
+            except OSError:
+                return None
+            match = comp if comp in entries else None
+            if match is None:
+                cands = [e for e in entries if e.lower() == comp.lower()]
+                if cands:
+                    # prefer the real file over an alias symlink made earlier
+                    cands.sort(key=lambda e: (os.path.islink(os.path.join(cur, e)), e))
+                    match = cands[0]
+            if match is None:
+                return None
+            if match != comp:
+                out.append((cur, comp, match))
+            cur = os.path.join(cur, match)
+        return cur, out
+
+    aliases = []
+    for src in sources:
+        try:
+            txt = open(src, encoding='utf-8', errors='replace').read()
+        except OSError:
+            continue
+        for m in inc_re.finditer(txt):
+            inc, quoted = m.group(1), m.group(0).lstrip()[len('#include'):].lstrip().startswith('"')
+            bases = ([os.path.dirname(src)] if quoted else []) + roots
+            for base in bases:
+                r = resolve_ci(base, inc)
+                if r and os.path.isfile(r[0]):
+                    for parent, req, real in r[1]:
+                        link = os.path.join(os.path.realpath(parent), req)
+                        aliases.append(link)
+                        if not os.path.lexists(link):
+                            os.symlink(real, link)
+                    break
+    if not aliases:
+        return
+    root = SRC
+    while root != os.path.dirname(root) and not os.path.exists(os.path.join(root, '.git')):
+        root = os.path.dirname(root)
+    gitdir = os.path.join(root, '.git')
+    if os.path.isdir(gitdir):
+        excl = os.path.join(gitdir, 'info', 'exclude')
+        old = open(excl, encoding='utf-8', errors='replace').read() if os.path.exists(excl) else ''
+        # [] are git pattern characters; the repo path has [project], so escape them
+        rels = [os.path.relpath(p, root).replace('\\', '/').replace('[', '[[]') for p in dict.fromkeys(aliases)]
+        lines = old.splitlines()
+        want = set(rels)
+        kept = []
+        in_section = False
+        for line in lines:
+            if line == '# build_web.py case aliases (Linux builds)':
+                in_section = True
+                continue
+            if in_section:
+                if line not in want:
+                    continue
+            else:
+                kept.append(line)
+        merged = kept + ['# build_web.py case aliases (Linux builds)'] + sorted(want)
+        text = '\n'.join(merged) + '\n'
+        if text != old:
+            os.makedirs(os.path.dirname(excl), exist_ok=True)
+            with open(excl, 'w', encoding='utf-8') as f:
+                f.write(text)
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -50,21 +161,27 @@ def main():
     config = 'asan' if asan else 'release' if release else 'debug'
     objdir = os.path.join(HERE, 'obj', config)
     env = emsdk_env()
-    emxx = os.path.join(EMSDK, 'upstream', 'emscripten', 'em++.exe')
+    exe = '.exe' if IS_WIN else ''
+    emxx = os.path.join(EMSDK, 'upstream', 'emscripten', 'em++' + exe)
+    if not os.path.exists(emxx):
+        emxx = 'em++'
     flags = open(os.path.join(HERE, 'emflags.txt')).read().split()
+    case_aliases()
     # extra defines for a test build, e.g. PT_DEFINES=PT_SERVER_PORT=10008 (a server beside the live one);
     # a changed define is not a changed file: delete web\obj to rebuild with it
     flags += ['-D' + d for d in os.environ.get('PT_DEFINES', '').split()]
     opt = ['-O1', '-fsanitize=address', '-fsanitize-recover=address'] if asan else ['-O2'] if release else ['-O1', '-g2']
     out_name = 'game_asan' if asan else 'game'
-    incs = ['-I' + os.path.join(PTWIN, 'include'), '-I' + SRC] + ['-I' + os.path.join(SRC, d) for d in
+    incs = ['-I' + os.path.join(PTWIN, 'include'), '-I' + SRC] + ['-I' + os.path.join(SRC, *d.split('\\')) for d in
             ['smLib3d', 'sinbaram', 'HoBaram', r'HoBaram\NewEffect\HoEffect\Script']] + ['-idirafter', MINGW]
 
     # Lua 5.0.2 (the effect scripts; a prebuilt .lib on Windows), compiled as C
     lua = os.path.join('thirdparty', 'lua-5.0.2', 'src')
     lua_sources = [os.path.join(lua, f) for f in sorted(os.listdir(os.path.join(SRC, lua))) if f.endswith('.c') and f != 'ltests.c'] + \
                   [os.path.join(lua, 'lib', f) for f in sorted(os.listdir(os.path.join(SRC, lua, 'lib'))) if f.endswith('.c')]
-    emcc = os.path.join(EMSDK, 'upstream', 'emscripten', 'emcc.exe')
+    emcc = os.path.join(EMSDK, 'upstream', 'emscripten', 'emcc' + exe)
+    if not os.path.exists(emcc):
+        emcc = 'emcc'
     c_flags = ['-pthread', '-I' + os.path.join(SRC, 'thirdparty', 'lua-5.0.2', 'include'),
                '-include', os.path.join(PTWIN, 'include', 'ptwin_fs.h')]      # Windows paths in luaL_loadfile
 

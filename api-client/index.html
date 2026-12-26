@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Priston Tale — Cliente simples da API</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Priston Tale <span>API Lab</span></h1>
+      <p>Página HTML simples que consome a API local do servidor Python</p>
+    </div>
+    <div class="statusbar">
+      <span id="connBadge" class="badge offline">Offline</span>
+      <span id="statusText" class="status-text">Conectando…</span>
+      <button id="refreshAll" type="button">Atualizar tudo</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>1. Conta e personagem</h2>
+        <label for="accountSelect">Conta</label>
+        <select id="accountSelect"></select>
+        <div class="row">
+          <input id="newAccountInput" placeholder="nova conta" autocomplete="off">
+          <button id="createAccountBtn" type="button">Criar conta</button>
+        </div>
+        <label for="characterSelect">Personagem</label>
+        <select id="characterSelect"></select>
+        <div class="row">
+          <input id="newCharacterInput" placeholder="novo personagem" autocomplete="off">
+          <button id="createCharacterBtn" type="button">Criar</button>
+        </div>
+        <div class="row">
+          <button id="loginBtn" class="primary" type="button">Entrar no personagem</button>
+          <button id="deleteCharacterBtn" type="button">Excluir</button>
+        </div>
+        <div id="loginSummary" class="info"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Mapa e navegação</h2>
+        <label for="mapSelect">Mapa (área)</label>
+        <select id="mapSelect"></select>
+        <label for="speedSelect">Velocidade de caminhada</label>
+        <select id="speedSelect">
+          <option value="256">Andar — 256 u/s</option>
+          <option value="1024">Correr — 1.024 u/s</option>
+          <option value="8192">Rápido — 8.192 u/s</option>
+          <option value="65536">Turbo — 65.536 u/s</option>
+          <option value="524288" selected>Muito rápido — 524.288 u/s</option>
+          <option value="0">Instantâneo</option>
+        </select>
+        <label for="targetSelect">Destino (NPC ou monstro)</label>
+        <select id="targetSelect"></select>
+        <div id="targetInfo" class="info"></div>
+        <div class="row">
+          <button id="goTargetBtn" class="primary" type="button">Ir até o selecionado</button>
+          <button id="stopWalkBtn" type="button">Parar</button>
+        </div>
+        <div class="row">
+          <button id="interactBtn" type="button">Interagir com NPC próximo</button>
+        </div>
+        <div class="row">
+          <input id="coordX" type="number" placeholder="X destino">
+          <input id="coordZ" type="number" placeholder="Z destino">
+        </div>
+        <div class="row">
+          <button id="walkCoordsBtn" type="button">Ir para X/Z</button>
+          <button id="goCenterBtn" type="button">Centro do mapa</button>
+        </div>
+        <div class="progress"><div id="walkProgress" class="progress-bar"></div></div>
+        <div id="walkInfo" class="info">Parado.</div>
+        <label>Rota calculada</label>
+        <ol id="routeList" class="route-list"></ol>
+      </section>
+
+      <section class="card">
+        <h2>3. Monstros e combate</h2>
+        <label for="combatTargetSelect">Monstro alvo</label>
+        <select id="combatTargetSelect"></select>
+        <div id="enemyInfo" class="info"></div>
+        <div class="hpbar" title="Vida do monstro"><div id="enemyHpBar" class="hpbar-fill enemy"></div></div>
+        <div class="hpbar" title="Vida do jogador"><div id="playerHpBar" class="hpbar-fill player"></div></div>
+        <label for="skillSelect">Habilidade</label>
+        <select id="skillSelect"></select>
+        <div class="row">
+          <button id="attackBtn" class="primary" type="button">Atacar</button>
+          <button id="healBtn" type="button">Curar (simulado)</button>
+          <label class="check-inline" for="autoAttackCheck">
+            <input id="autoAttackCheck" type="checkbox"> Auto ataque
+          </label>
+        </div>
+        <div class="row">
+          <button id="usePotionBtn" type="button">Usar poção</button>
+          <button id="refreshCombatBtn" type="button">Atualizar monstros</button>
+        </div>
+        <div id="combatLog" class="combat-log"></div>
+      </section>
+
+      <section class="card">
+        <h2>4. Administração / mundo</h2>
+        <label for="spawnCatalogSelect">Definição para spawn</label>
+        <select id="spawnCatalogSelect"></select>
+        <div class="row">
+          <input id="spawnX" type="number" placeholder="X spawn">
+          <input id="spawnZ" type="number" placeholder="Z spawn">
+        </div>
+        <div class="row">
+          <button id="spawnBtn" type="button">Spawnar</button>
+          <button id="despawnBtn" type="button">Despawnar alvo</button>
+        </div>
+        <div class="row">
+          <button id="tickBtn" type="button">Tick mundo</button>
+          <button id="respawnBtn" type="button">Respawn devidos</button>
+        </div>
+        <div id="adminInfo" class="info"></div>
+      </section>
+
+      <section class="card">
+        <h2>5. Party e troca (jogadores online)</h2>
+        <p class="muted preview-hint">
+          Ações ao vivo sobre jogadores conectados: A age e B é alvo/par. O log de eventos do
+          preview registra convites, entradas, trocas e cancelamentos.
+        </p>
+        <label for="socialActorSelect">Jogador A (quem age)</label>
+        <select id="socialActorSelect"></select>
+        <label for="socialTargetSelect">Jogador B (alvo / par)</label>
+        <select id="socialTargetSelect"></select>
+        <div id="socialInfo" class="info">Nenhum jogador online.</div>
+        <div class="row">
+          <button id="partyInviteBtn" type="button">A convidar B</button>
+          <button id="partyAcceptBtn" type="button">A aceitar B</button>
+        </div>
+        <div class="row">
+          <button id="partyLeaveBtn" type="button">A sair da party</button>
+          <button id="partyKickBtn" type="button">A expulsar B</button>
+        </div>
+        <div class="row">
+          <button id="partyTransferBtn" type="button">A transferir liderança p/ B</button>
+        </div>
+        <div class="row">
+          <input id="partyChatInput" placeholder="chat da party (remetente A)" autocomplete="off">
+          <button id="partyChatBtn" type="button">Enviar chat</button>
+        </div>
+        <div class="row">
+          <button id="tradeRequestBtn" type="button">A pedir troca a B</button>
+          <button id="tradeAcceptBtn" type="button">A aceitar troca de B</button>
+        </div>
+        <div class="row">
+          <button id="tradeConfirmBtn" type="button">A confirmar com B</button>
+          <button id="tradeCancelBtn" type="button">A cancelar troca</button>
+        </div>
+        <div id="socialMsg" class="info"></div>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="card map-card">
+        <div class="card-head">
+          <h2>Mapa atual: <span id="mapTitle">—</span></h2>
+          <span id="posReadout" class="coords">X 0 · Y 0 · Z 0</span>
+        </div>
+        <canvas id="mapCanvas" width="900" height="620" aria-label="Mapa 2D"></canvas>
+        <div class="legend">
+          <span><i class="dot player"></i> Você</span>
+          <span><i class="dot npc"></i> NPC</span>
+          <span><i class="dot monster"></i> Monstro</span>
+          <span><i class="dot target"></i> Destino</span>
+          <span><i class="dot route"></i> Rota</span>
+          <span class="muted">Clique no mapa para caminhar até o ponto · WASD/setas movem manualmente</span>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Ficha do personagem</h2>
+          <div id="charStats" class="stats-grid"></div>
+          <div class="status-panel">
+            <div id="statusPointsInfo" class="info">Entre com um personagem para ver os pontos de status.</div>
+            <div class="row">
+              <select id="statAttributeSelect" aria-label="Atributo para aumentar">
+                <option value="strength">Força (Strength)</option>
+                <option value="spirit">Espírito (Spirit)</option>
+                <option value="talent">Talento (Talent)</option>
+                <option value="dexterity">Destreza (Dexterity)</option>
+                <option value="health">Saúde (Health)</option>
+              </select>
+              <input id="statPointsInput" type="number" min="1" step="1" value="1" aria-label="Pontos a adicionar">
+              <button id="addStatBtn" class="primary" type="button">Adicionar status</button>
+            </div>
+            <div id="statusMsg" class="info"></div>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Inventário / Espaço</h2>
+          <div id="inventoryInfo" class="info"></div>
+          <div class="table-wrap">
+            <table id="inventoryTable">
+              <thead><tr><th>Nome</th><th>Slot</th><th>Categoria</th><th>Qtd.</th><th>Peso</th><th>Preço</th><th>Ação</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="card buffs-card">
+        <div class="card-head">
+          <h2>Buffs de combate — play / pause</h2>
+          <button id="buffsRefreshBtn" type="button">Atualizar buffs</button>
+        </div>
+        <p class="muted preview-hint">
+          O tempo de cada buff só corre em campo atacando monstros. Na cidade ou depois de
+          5 minutos sem bater, ele pausa; use Play/Pause para controlar manualmente cada um.
+        </p>
+        <div class="buff-grid">
+          <div class="buff-box">
+            <h3>Bênção de iniciante</h3>
+            <div id="beginnerBuffInfo" class="info">Sem buff ativo.</div>
+            <div class="row">
+              <button id="beginnerBuffPlayBtn" type="button">▶ Play</button>
+              <button id="beginnerBuffPauseBtn" type="button">⏸ Pause</button>
+            </div>
+          </div>
+          <div class="buff-box">
+            <h3>Chapéu de Natal</h3>
+            <div id="xmasBuffInfo" class="info">Sem buff ativo.</div>
+            <div class="row">
+              <button id="xmasBuffPlayBtn" type="button">▶ Play</button>
+              <button id="xmasBuffPauseBtn" type="button">⏸ Pause</button>
+            </div>
+          </div>
+        </div>
+        <div id="buffsMsg" class="info"></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Baú / Armazém</h2>
+          <div id="warehouseInfo" class="info"></div>
+          <div class="table-wrap">
+            <table id="warehouseTable">
+              <thead><tr><th>#</th><th>Nome</th><th>Código</th><th>Peso</th><th>Preço</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Habilidades / Progresso</h2>
+          <div id="skillsInfo" class="info"></div>
+          <label for="learnSkillSelect">Aprender / subir skill</label>
+          <div class="row">
+            <select id="learnSkillSelect" aria-label="Skill para aprender"></select>
+            <button id="learnSkillBtn" class="primary" type="button">Aprender skill</button>
+          </div>
+          <div id="skillMsg" class="info"></div>
+          <pre id="extrasInfo" class="json-box"></pre>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>NPCs e monstros do mapa</h2>
+          <button id="refreshWorldBtn" type="button">Atualizar mundo</button>
+        </div>
+        <div id="worldSummary" class="info"></div>
+        <div class="table-wrap">
+          <table id="worldTable">
+            <thead><tr><th>Serial</th><th>Tipo</th><th>Nome</th><th>Nível</th><th>Vida</th><th>Área</th><th>X</th><th>Y</th><th>Z</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card preview-card">
+        <div class="card-head">
+          <h2>Admin preview — acompanhar personagem em tempo real</h2>
+          <button id="previewRefreshBtn" type="button">Atualizar</button>
+        </div>
+        <p class="muted preview-hint">
+          Observa jogadores online sem alterar o jogo: selecione um para acompanhar posição, área,
+          trilha de movimento e eventos em tempo real. Comandos só são enviados quando você clicar.
+        </p>
+        <div class="row preview-controls">
+          <select id="previewPlayerSelect" aria-label="Jogador online para acompanhar"></select>
+          <select id="previewFilter" aria-label="Filtro de eventos">
+            <option value="player">Log: jogador selecionado</option>
+            <option value="all">Log: todos os jogadores</option>
+          </select>
+        </div>
+        <div id="previewInfo" class="info">Nenhum jogador selecionado.</div>
+        <div class="preview-grid">
+          <canvas id="previewCanvas" width="900" height="420" aria-label="Mapa do jogador observado"></canvas>
+          <div class="preview-side">
+            <label for="previewEvents">Log do personagem/conta em tempo real</label>
+            <pre id="previewEvents" class="preview-events"></pre>
+          </div>
+        </div>
+        <label for="previewMessageInput">Mensagem ao jogador selecionado</label>
+        <div class="row">
+          <input id="previewMessageInput" placeholder="texto para o chat do jogador" autocomplete="off">
+          <button id="previewSendMsgBtn" type="button">Enviar mensagem</button>
+        </div>
+        <label for="previewCommandInput">Comando GM (admin)</label>
+        <div class="row">
+          <input id="previewCommandInput" placeholder="/where ou /monster ..." autocomplete="off">
+          <button id="previewAdminBtn" class="primary" type="button">Enviar comando</button>
+        </div>
+        <div id="previewCmdOut" class="info"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Log</h2>
+          <button id="clearLogBtn" type="button">Limpar</button>
+        </div>
+        <pre id="logBox" class="log-box"></pre>
+      </section>
+    </section>
+  </main>
+
+  <div id="npcModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" role="document">
+      <div class="modal-head">
+        <h2 id="modalTitle">NPC</h2>
+        <button id="modalClose" class="modal-close" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

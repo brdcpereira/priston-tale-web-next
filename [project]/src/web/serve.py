@@ -82,7 +82,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             tcp.settimeout(None)
         except OSError:
             self.send_error(502, 'game server not running'); return
-        accept = base64.b64encode(hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC11B65').encode()).digest()).decode()
+        accept = base64.b64encode(hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest()).decode()
         self.send_response(101, 'Switching Protocols')
         self.send_header('Upgrade', 'websocket')
         self.send_header('Connection', 'Upgrade')
@@ -99,6 +99,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                          else bytes([127]) + struct.pack('>Q', n))
             with lock:
                 ws.sendall(hdr + payload)
+
+        def read_exact(n):
+            out = bytearray()
+            while len(out) < n:
+                chunk = rf.read(n - len(out))
+                if not chunk:
+                    raise EOFError
+                out.extend(chunk)
+            return bytes(out)
 
         def tcp_to_ws():
             try:
@@ -118,18 +127,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         rf = self.rfile
         try:
             while True:
-                h = rf.read(2)
-                if len(h) < 2: break
+                h = read_exact(2)
                 op, n = h[0] & 0x0F, h[1] & 0x7F
-                if n == 126: n = struct.unpack('>H', rf.read(2))[0]
-                elif n == 127: n = struct.unpack('>Q', rf.read(8))[0]
-                mask = rf.read(4) if h[1] & 0x80 else b'\0\0\0\0'
-                p = bytearray(rf.read(n))
+                if n == 126: n = struct.unpack('>H', read_exact(2))[0]
+                elif n == 127: n = struct.unpack('>Q', read_exact(8))[0]
+                if n > 16 * 1024 * 1024: break
+                mask = read_exact(4) if h[1] & 0x80 else b'\0\0\0\0'
+                p = bytearray(read_exact(n)) if n else bytearray()
                 for i in range(len(p)): p[i] ^= mask[i & 3]
                 if op == 8: break
                 if op == 9: send_frame(10, bytes(p)); continue
                 if op in (0, 1, 2) and p: tcp.sendall(p)
-        except OSError:
+        except (OSError, EOFError):
             pass
         try: tcp.shutdown(socket.SHUT_RDWR)
         except OSError: pass
