@@ -1328,12 +1328,8 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
             ),
             [],
         )
-        self.assertEqual(
-            self.protocol.handle_packet(
-                attack_damage_packet(77, 6, 5, 9)
-            ),
-            [],
-        )
+        hit = self.protocol.handle_packet(attack_damage_packet(77, 6, 5, 9))
+        self.assertEqual(len(hit), 1)  # the monster's new HP
         stored = self.protocol.state.world.get(6)
         assert stored is not None
         self.assertEqual(stored.life, 15)
@@ -1893,7 +1889,7 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
             serial=6,
         )
         packet = attack_damage_packet(77, 6, 5, 9)
-        self.assertEqual(self.protocol.handle_packet(packet), [])
+        self.assertEqual(len(self.protocol.handle_packet(packet)), 1)
         stored = self.protocol.state.world.get(6)
         assert stored is not None
         self.assertEqual(stored.life, 15)
@@ -1902,13 +1898,30 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
         assert stored is not None
         self.assertEqual(stored.life, 15)
 
+    def test_attack_hits_from_ranged_distance_twice_in_one_ms(self):
+        self.protocol.state.object_serial = 77
+        self.protocol.state.world.spawn(
+            NpcDefinition("Hound", "h.ini", monster=True, life_max=20),
+            (20000, 0, 0),
+            serial=6,
+        )
+        for count in (1, 2):
+            self.protocol.handle_packet(
+                attack_damage_packet(
+                    77, 6, 5, 9, attack_count=count, attack_time=1
+                )
+            )
+        stored = self.protocol.state.world.get(6)
+        assert stored is not None
+        self.assertEqual(stored.life, 10)
+
     def test_attack_rejects_out_of_range_target(self):
         self.protocol.state.object_serial = 77
         self.protocol.state.world.spawn(
             NpcDefinition(
                 "Hound", "h.ini", monster=True, life_max=20
             ),
-            (50000, 0, 0),
+            (100000, 0, 0),
             serial=7,
         )
         self.assertEqual(

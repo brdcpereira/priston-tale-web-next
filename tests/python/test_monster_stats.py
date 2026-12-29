@@ -14,3 +14,5 @@ class Tests(unittest.TestCase):
         info = pack_npc_player_info(npc)[8:]
         self.assertEqual(struct.unpack_from("<2i", info, 216), (15, 15))
         self.assertEqual(struct.unpack_from("<i", info, 236), (80,))
+        # without the enemy state the client neither animates nor sounds it
+        self.assertEqual(struct.unpack_from("<i", info, 168), (1,))

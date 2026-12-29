@@ -32,6 +32,7 @@ SERIAL_BASE_NPC = 0x70000000
 MOTION_STATE_DEAD = 0x120
 MOTION_STATE_ATTACK = 0x100
 DAWN_RESPAWN_HOUR = 6
+CHAR_STATE_ENEMY = 1  # smCHAR_STATE_ENEMY (smPacket.h)
 
 GAME_DATA_ROOT = Path(__file__).resolve().parents[1] / "[project]" / "game"
 # smMODELINFO (smType.h): MotionInfo[512] follows the names and model groups;
@@ -929,6 +930,11 @@ CHAR_INFO_ATTACK_DAMAGE_OFFSET = 216
 CHAR_INFO_DEFENCE_OFFSET = 236
 
 
+def _char_state(npc: WorldNpc) -> int:
+    # world.json has no state; the client only animates and sounds enemies
+    return npc.state or (CHAR_STATE_ENEMY if npc.definition.monster else 0)
+
+
 def _char_info_bytes(npc: WorldNpc) -> bytes:
     template = npc.definition.char_info
     if len(template) == SM_CHAR_INFO_SIZE:
@@ -943,7 +949,7 @@ def _char_info_bytes(npc: WorldNpc) -> bytes:
     info[96:156] = encode_cstr(npc.definition.model_name2, 60)
     struct.pack_into("<I", info, CHAR_INFO_OBJECT_SERIAL_OFFSET, npc.serial)
     struct.pack_into("<i", info, CHAR_INFO_CLASS_CLAN_OFFSET, 0)
-    struct.pack_into("<i", info, CHAR_INFO_STATE_OFFSET, npc.state)
+    struct.pack_into("<i", info, CHAR_INFO_STATE_OFFSET, _char_state(npc))
     struct.pack_into("<I", info, CHAR_INFO_SOUND_OFFSET, npc.definition.sound_code)
     struct.pack_into("<I", info, CHAR_INFO_JOB_OFFSET, npc.definition.job_code)
     struct.pack_into("<i", info, CHAR_INFO_LEVEL_OFFSET, npc.definition.level)
@@ -987,7 +993,7 @@ def pack_player_info(
 
 def pack_npc_player_info(npc: WorldNpc) -> bytes:
     return pack_player_info(
-        _char_info_bytes(npc), npc.serial, npc.position, npc.angle, npc.state
+        _char_info_bytes(npc), npc.serial, npc.position, npc.angle, _char_state(npc)
     )
 
 
@@ -1074,11 +1080,15 @@ def pack_attack_motion(
     motion: int,
     life: int,
     life_max: int,
+    frames: tuple[tuple[int, int], ...] = ((0, 0), (70, 0xFFFF0000 | 80)),
 ) -> bytes:
     """Group with one TRANSPLAYDATA that makes the client play ``motion``.
 
     PLAYDATA1 only moves a character; the client takes the animation (and its
     sound) from a PlayBuff. Frame 0 starts it, FRAME_NONE lets it run alone.
+    It spans 70 ticks because the next standing position would cut it, and
+    the client skips any older backlog beyond 70. A single frame queues no
+    motion and only updates the monster's HP.
     """
     buffs = b"".join(
         struct.pack(
@@ -1093,7 +1103,7 @@ def pack_attack_motion(
             -1, -1, -1, -1,
             target_serial & 0xFFFFFFFF,
         )
-        for count, frame in ((0, 0), (2, 0xFFFF0000 | 80))
+        for count, frame in frames
     )
     head = struct.pack(
         "<iiIIii2hI2h4s4s",
@@ -1101,7 +1111,7 @@ def pack_attack_motion(
         SM_TRANSCODE_TRANSPLAYDATA,
         serial & 0xFFFFFFFF,
         target_serial & 0xFFFFFFFF,
-        2,
+        len(frames),
         0,
         min(life, 0x7FFF),
         min(life_max, 0x7FFF),

@@ -290,7 +290,7 @@ def _exp_guard(sparam: int) -> int:
     experience received exceeds (SParam ^ EParam) + 1600000; keep that high.
     """
     return to_signed32((sparam ^ 0x7FE00000) & 0xFFFFFFFF)
-MAX_ATTACK_RANGE = 16384
+MAX_ATTACK_RANGE = 65536  # 256 world units: covers ranged weapons and spells
 MONEY_MAX = CURRENCY_UNIT
 MONEY_ITEM_NAME = "GOLD"
 PENDING_COIN_MAX = 64
@@ -1557,7 +1557,7 @@ class GameProtocol:
             return []
         if (
             parsed.attack_count <= self.state.attack_count
-            or parsed.attack_time <= self.state.attack_time
+            or parsed.attack_time < self.state.attack_time
         ):
             LOG.warning(
                 "attack replay count=%d time=%d previous=%d/%d",
@@ -1616,6 +1616,21 @@ class GameProtocol:
         )
         buff_packets = self._register_monster_hit(self.clock())
         if not result.killed:
+            # without this the client's HP bar for the monster never moves
+            self._send_npc_group(
+                buff_packets,
+                pack_attack_motion(
+                    result.serial,
+                    self.state.object_serial,
+                    result.position,
+                    result.angle,
+                    0,
+                    result.life,
+                    result.definition.life_max,
+                    frames=((0, 0),),
+                ),
+                result.position,
+            )
             return buff_packets
         shadow = self._shadow_active()
         if (
