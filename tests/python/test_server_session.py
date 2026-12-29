@@ -1453,27 +1453,21 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
                 None,
             )
 
-        replies = protocol.handle_packet(position(100))
-        healing = command(replies, p.SM_TRANSCODE_HEALING)
-        assert healing is not None
-        self.assertEqual(healing.wparam, -30)
-        self.assertEqual(protocol.state.life, 70)
-        self.assertIsNone(
-            command(
-                protocol.handle_packet(position(70)),
-                p.SM_TRANSCODE_HEALING,
-            )
-        )
-        now[0] = 101
-        protocol.handle_packet(position(70))
-        self.assertEqual(protocol.state.life, 40)
+        def hit(replies):
+            return [
+                struct.unpack_from("<i", reply, 36)[0]
+                for reply in replies
+                if len(reply) == 52
+                and struct.unpack_from("<I", reply, 4)[0] == 0x48470030
+            ]
+
+        # the client owns the HP: the server sends the hit and waits
+        self.assertEqual(hit(protocol.handle_packet(position(100))), [30])
+        self.assertEqual(protocol.state.life, 100)
+        self.assertEqual(hit(protocol.handle_packet(position(70))), [])
         now[0] = 102
-        protocol.state.life = 10
-        replies = protocol.handle_packet(position(10))
-        self.assertEqual(protocol.state.life, 0)
-        self.assertIsNotNone(
-            command(replies, p.SM_TRANSCODE_DEAD_PLAYER)
-        )
+        self.assertEqual(hit(protocol.handle_packet(position(70))), [30])
+        self.assertEqual(protocol.state.life, 70)
 
     def test_monster_kill_awards_exp(self):
         protocol = self.make_protocol()

@@ -7,7 +7,7 @@ from .item_requirements import ItemRequirementCatalog
 from .quest import QuestDefinition, QuestLog
 from .world import WorldNpc, WorldState
 
-TALK_RADIUS = 4096
+TALK_RADIUS = 16384  # same reach as a click (session.MAX_ATTACK_RANGE)
 MENU_TEXT = (
     "[1] Greeting  [2] Rumors  [3] Quest  [4] Shop  "
     "[5] Status  [6] Warehouse  [0] Close"

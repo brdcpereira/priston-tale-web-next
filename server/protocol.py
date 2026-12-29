@@ -70,6 +70,9 @@ CHAR_MODEL2_OFFSET = RECORD_CHAR_INFO_OFFSET + 96
 CHAR_OBJECT_SERIAL_OFFSET = RECORD_CHAR_INFO_OFFSET + 160
 CHAR_JOB_OFFSET = RECORD_CHAR_INFO_OFFSET + 180
 CHAR_LEVEL_OFFSET = RECORD_CHAR_INFO_OFFSET + 184
+CHAR_EXP_OFFSET = RECORD_CHAR_INFO_OFFSET + 316
+CHAR_NEXT_EXP_OFFSET = RECORD_CHAR_INFO_OFFSET + 320
+CHAR_EXP_HIGH_OFFSET = RECORD_CHAR_INFO_OFFSET + 388
 CHAR_STRENGTH_OFFSET = RECORD_CHAR_INFO_OFFSET + 188
 CHAR_SPIRIT_OFFSET = RECORD_CHAR_INFO_OFFSET + 192
 CHAR_TALENT_OFFSET = RECORD_CHAR_INFO_OFFSET + 196
@@ -123,6 +126,8 @@ SM_TRANSCODE_CONNECTED = 0x48470080
 SM_TRANSCODE_SET_BLACKLIST = 0x48470033
 SM_TRANSCODE_USEITEM_CODE = 0x4847005B
 SM_TRANSCODE_SHOP_ITEMLIST = 0x48470054
+SM_TRANSCODE_SKILL_MENU = 0x48470045
+SM_TRANSCODE_OPEN_CLANMENU = 0x48478A00
 SM_TRANSCODE_PLAYITEM = 0x48470050
 SM_TRANSCODE_PUTITEM = 0x48470052
 SM_TRANSCODE_THROWITEM = 0x48470053
@@ -131,6 +136,8 @@ SM_TRANSCODE_SAVETHROWMONEY = 0x48470056
 SM_TRANSCODE_SHOPTITEM = 0x50320210
 SM_TRANSCODE_SHOP_SELLITEM = 0x50320212
 SM_TRANSCODE_ATTACK_DAMAGE = 0x50322000
+SM_TRANSCODE_DAMAGE_ENCODE_MEM = 0x50322F00
+SM_TRANSCODE_DAMAGE_ENCODE_MEM2 = 0x50322EC0
 SM_TRANSCODE_TRADEITEMS = 0x48470041
 SM_TRANSCODE_TRADE_REQUST = 0x48470042
 SM_TRANSCODE_TRADE_ITEMKEY = 0x48470043
@@ -1160,6 +1167,105 @@ class AttackDamage:
     attack_count: int
     weapon_code: int
     area: int
+
+
+def pack_damage_modules() -> list[bytes]:
+    """TRANS_FUNC_MEMORY packets that turn on the client's damage packet coding.
+
+    The client sends no attack (and so no NPC click) before it has both. It
+    reads its two keys from each module body; all zero here.
+    """
+    body = bytes(32 + 64)  # Param[8] + the start of szData
+    return [
+        struct.pack("<2i", 8 + len(body), code) + body
+        for code in (
+            SM_TRANSCODE_DAMAGE_ENCODE_MEM,
+            SM_TRANSCODE_DAMAGE_ENCODE_MEM2,
+        )
+    ]
+
+
+def decode_damage_packet(data: bytes) -> bytes:
+    """Undo the client's Web_EncodeDamagePacket (Damage.cpp) with zero keys."""
+    count = len(data) // 4
+    words = list(struct.unpack_from(f"<{count}I", data))
+    code = words[1]
+    previous = (code ^ (code << 7)) & 0xFFFFFFFF
+    mix = code & 0xF5ABCF
+    step = mix & 0x3C
+    for index in range(2, count):
+        coded = words[index]
+        words[index] = (coded ^ previous ^ (mix << 6)) & 0xFFFFFFFF
+        previous = coded
+        mix = (2 * mix + step) & 0xFFFFFFFF
+    return struct.pack(f"<{count}I", *words) + data[count * 4 :]
+
+
+SM_TRANSCODE_ENCODE_PACKET = 0x80010000
+# The web client drops these unless they arrive wrapped (netplay.cpp).
+WRAPPED_CODES = frozenset(
+    (SM_TRANSCODE_ADDEXP, SM_TRANSCODE_ADDEXP_PARTY, SM_TRANSCODE_PUTITEM)
+)
+
+
+def wrap_packet(packet: bytes, count: int) -> bytes:
+    """EncodePacket (smwsock.cpp) for the client's DecodePacket.
+
+    ``count`` must grow on every wrapped packet of a connection, or the client
+    takes it for a replay.
+    """
+    key = SM_TRANSCODE_ENCODE_PACKET
+    sequence = ((key << 16) | (count & 0xFFFF)) & 0xFFFFFFFF
+    length = len(packet)
+    body = bytearray(packet[4:])
+    rolling = (sequence >> 4) + length
+    near = (count + key) & 0xFF
+    total = 0
+    for offset, plain in enumerate(packet[4:]):
+        index = offset + 4
+        total += plain
+        coded = plain ^ (rolling & 0xFF) ^ near
+        body[offset] = coded
+        rolling += index * (index >> 1)
+        near = coded ^ 0x5E  # _PACKET_PASS_XOR, English build
+    return (
+        struct.pack("<iII", length + 8, key | (total & 0xFFFF), sequence)
+        + bytes(body)
+    )
+
+
+SM_TRANSCODE_ATTACKDATA = 0x48470030
+
+
+def pack_monster_attack(
+    monster_serial: int,
+    player_serial: int,
+    position: Sequence[int],
+    power: int,
+) -> bytes:
+    """TRANS_ATTACKDATA, the only packet that takes HP off the client.
+
+    The client rolls block, evasion and absorption itself and reports the life
+    left in its next position packet. AttackState 0x80 applies the hit at once.
+    """
+    x, y, z = (int(value) for value in position)
+    state, size = 0x80, 64 * 64  # size: squared world units around (x, z)
+    chk = (power * 2002 + x * y * z) & 0xFFFFFFFF
+    damage_chk = (SM_TRANSCODE_ATTACKDATA + (x ^ y ^ z)) & 0xFFFFFFFF
+    damage_chk ^= state + size
+    damage_chk ^= (power << 5) & 0xFFFFFFFF
+    damage_chk ^= chk ^ 0x80516809
+    return struct.pack(
+        "<iIII3i3iI4xI",
+        52,
+        SM_TRANSCODE_ATTACKDATA,
+        monster_serial & 0xFFFFFFFF,
+        player_serial & 0xFFFFFFFF,
+        x, y, z,
+        state, size, power,
+        chk,
+        damage_chk,
+    )
 
 
 def parse_attack_damage(data: bytes) -> AttackDamage:
@@ -2561,6 +2667,8 @@ __all__ = [
     "SM_TRANSCODE_CHATMESSAGE",
     "SM_TRANSCODE_PARTY_POTION",
     "SM_TRANSCODE_SHOP_ITEMLIST",
+    "SM_TRANSCODE_SKILL_MENU",
+    "SM_TRANSCODE_OPEN_CLANMENU",
     "SM_TRANSCODE_PLAYITEM",
     "SM_TRANSCODE_PUTITEM",
     "SM_TRANSCODE_THROWITEM",

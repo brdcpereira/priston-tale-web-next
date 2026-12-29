@@ -29,6 +29,7 @@ código numérico.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from .drops import CHANCE_MAX, DropGroup
@@ -62,6 +63,13 @@ STORAGE_KEY = "아이템보관"
 WEAPON_SALES_KEY = "무기판매"
 ARMOR_SALES_KEY = "방어구판매"
 MISC_SALES_KEY = "잡화판매"
+
+SKILL_MASTER_KEY = "스킬수련"
+CHANGE_JOB_KEY = "직업전환"
+CLAN_KEY = "클랜기능"
+CHAT_KEY = "대화"
+CHAT_EN_KEY = "E_CHAT"
+LINK_KEY = "연결파일"
 
 MONSTER_KIND = "적"
 
@@ -211,6 +219,26 @@ def load_monster_inf(
     )
 
 
+def _messages(
+    entries: dict[str, list[list[str]]], key: str
+) -> tuple[str, ...]:
+    lines = (" ".join(" ".join(v).split()) for v in entries.get(key, []))
+    return tuple(line for line in lines if line)
+
+
+def _linked_messages(path: Path, link: str) -> tuple[str, ...]:
+    """Falas em inglês (``*E_CHAT``) do ``.zhoon`` ligado ao script."""
+    wanted = link.replace("\\", "/").rsplit("/", 1)[-1].casefold()
+    folder = path.parent / "name"
+    if not wanted or not folder.is_dir():
+        return ()
+    for file in folder.iterdir():
+        if file.name.casefold() == wanted:
+            entries = parse_inf_entries(decode_inf(file.read_bytes()))
+            return _messages(entries, CHAT_EN_KEY)
+    return ()
+
+
 def parse_npc_script(text: str) -> NpcDefinition:
     """Converte um script ``.npc`` em ``NpcDefinition``."""
     entries = parse_inf_entries(text)
@@ -219,12 +247,16 @@ def parse_npc_script(text: str) -> NpcDefinition:
     name = name_en or " ".join(_first(entries, NAME_KEY))
     model = _first(entries, MODEL_KEY)
     shop_items: list[int] = []
-    for key in (WEAPON_SALES_KEY, ARMOR_SALES_KEY, MISC_SALES_KEY):
+    shop_kinds: list[int] = []
+    for tab, key in enumerate(
+        (WEAPON_SALES_KEY, ARMOR_SALES_KEY, MISC_SALES_KEY), start=1
+    ):
         for values in entries.get(key, []):
             for token in values:
                 code = item_code_from_name(token)
                 if code is not None and code not in shop_items:
                     shop_items.append(code)
+                    shop_kinds.append(tab)
     return NpcDefinition(
         name=name or "NPC",
         model_name=model[0] if model else "",
@@ -232,7 +264,15 @@ def parse_npc_script(text: str) -> NpcDefinition:
         level=_integer(entries, LEVEL_KEY, 1),
         event_code=_integer(entries, EVENT_CODE_KEY, 0),
         shop_items=tuple(shop_items),
+        shop_kinds=tuple(shop_kinds),
         warehouse=bool(entries.get(STORAGE_KEY)),
+        skill_menu=(
+            _integer(entries, CHANGE_JOB_KEY, 0)
+            if SKILL_MASTER_KEY in entries
+            else -1
+        ),
+        clan_menu=CLAN_KEY in entries,
+        messages=_messages(entries, CHAT_KEY),
     )
 
 
@@ -240,4 +280,9 @@ def load_npc_script(
     path: str | Path, *, encoding: str | None = None
 ) -> NpcDefinition:
     """Lê um ``.npc`` do disco e devolve a definição do NPC."""
-    return parse_npc_script(decode_inf(Path(path).read_bytes(), encoding))
+    path = Path(path)
+    text = decode_inf(path.read_bytes(), encoding)
+    definition = parse_npc_script(text)
+    link = " ".join(_first(parse_inf_entries(text), LINK_KEY))
+    messages = _linked_messages(path, link)
+    return replace(definition, messages=messages) if messages else definition

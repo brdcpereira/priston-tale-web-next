@@ -30,7 +30,7 @@ var nextId = 0;
 function counted(res, rel, size, batch) {
 	if (!channel || !res.body || !self.TransformStream) return res.body;
 	var id = ++nextId, got = 0, last = 0;
-	channel.postMessage({ t: 'start', id: id, rel: rel, size: size || +res.headers.get('Content-Length') || 0, batch: !!batch });
+	channel.postMessage({ t: 'start', id: id, rel: rel, size: size || +(res.headers.get('X-PT-Size') || res.headers.get('Content-Length')) || 0, batch: !!batch });
 	return res.body.pipeThrough(new TransformStream({
 		transform: function (chunk, ctl) {
 			got += chunk.length;

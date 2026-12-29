@@ -160,6 +160,18 @@ def parse_warehouse_items(data: bytes) -> tuple[WarehouseItem, ...]:
     return tuple(items)
 
 
+def pack_new_warehouse_packet() -> bytes:
+    """A character with no warehouse yet: DataSize 0 makes the client start one.
+
+    It keeps money + 2023 and weight + 197 and subtracts them when drawing, so
+    a zero-filled warehouse showed negative gold and weight.
+    """
+    return _PACKET.pack(
+        WAREHOUSE_PACKET_HEADER_SIZE, SM_TRANSCODE_WAREHOUSE, 0,
+        WAREHOUSE_VERSION, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    )
+
+
 def pack_warehouse_packet(
     data: bytes,
     *,

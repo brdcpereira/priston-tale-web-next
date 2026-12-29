@@ -137,7 +137,7 @@ Module['preRun'].push(function () {
 	var startupPack = fetch(isServer ? 'data_server.pack' : 'data_startup.pack')
 		.then(function (r) {
 			if (!r.ok) return null;
-			var total = +r.headers.get('Content-Length') || 0, got = 0, chunks = [];
+			var total = +(r.headers.get('X-PT-Size') || r.headers.get('Content-Length')) || 0, got = 0, chunks = [];
 			var reader = r.body.getReader(), lastPaint = Date.now();
 			// the page's loading panel (web\progress.js) shows these figures
 			Module['ptPack'] = { got: 0, size: total, t0: Date.now() };

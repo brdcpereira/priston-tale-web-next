@@ -1309,7 +1309,7 @@ void cSKILL::LButtonUp(int x , int y)
 //		sinSkill.pLeftSkill = &sinSkill.UseSkill[SkillButtonIndex-1];
 
 	//스킬을 분배한다 
-	if(SkillButtonIndex != 1  && SkillMasterFlag == 1  ){
+	if(SkillButtonIndex > 1  && SkillMasterFlag == 1  ){
 		//4차 스킬 
 		if(SkillButtonIndex>13&& sinSkill.SkillPoint4 >0){
 			if(sinSkill.UseSkill[SkillButtonIndex-1].Flag && sinSkill.UseSkill[SkillButtonIndex-1].Use){

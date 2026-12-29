@@ -8,6 +8,7 @@ import random
 import struct
 import time
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from math import isqrt
 from pathlib import Path
 from typing import Sequence
@@ -20,6 +21,7 @@ from .protocol import (
     SM_TRANSCODE_PLAYDATA1,
     SM_TRANSCODE_PLAYDATAGROUP,
     SM_TRANSCODE_PLAYERINFO,
+    SM_TRANSCODE_TRANSPLAYDATA,
     SM_TRNAS_PLAYERINFO_SIZE,
     encode_cstr,
     pack_whisper_message,
@@ -30,6 +32,13 @@ SERIAL_BASE_NPC = 0x70000000
 MOTION_STATE_DEAD = 0x120
 MOTION_STATE_ATTACK = 0x100
 DAWN_RESPAWN_HOUR = 6
+
+GAME_DATA_ROOT = Path(__file__).resolve().parents[1] / "[project]" / "game"
+# smMODELINFO (smType.h): MotionInfo[512] follows the names and model groups;
+# each smMOTIONINFO is 172 bytes and starts with its State.
+MODEL_MOTION_OFFSET = 396
+MODEL_MOTION_SIZE = 172
+MODEL_MOTION_MAX = 512
 
 
 def next_dawn(now: int, dawn_hour: int = DAWN_RESPAWN_HOUR) -> int:
@@ -102,7 +111,11 @@ class NpcDefinition:
     spawn_offset: tuple[int, int, int] = (0, 0, 0)
     angle: tuple[int, int, int] = (0, 0, 0)
     shop_items: tuple[int, ...] = ()
+    shop_kinds: tuple[int, ...] = ()  # client tab of each shop item (1, 2 or 3)
     warehouse: bool = False
+    skill_menu: int = -1  # smTRANSCODE_SKILL_MENU mode, -1 = not a skill master
+    clan_menu: bool = False
+    messages: tuple[str, ...] = ()
     monster: bool = False
     life_max: int = 100
     attack_power: int = 0
@@ -132,7 +145,11 @@ class NpcDefinition:
             "spawn_offset": list(self.spawn_offset),
             "angle": list(self.angle),
             "shop_items": list(self.shop_items),
+            "shop_kinds": list(self.shop_kinds),
             "warehouse": self.warehouse,
+            "skill_menu": self.skill_menu,
+            "clan_menu": self.clan_menu,
+            "messages": list(self.messages),
             "monster": self.monster,
             "life_max": self.life_max,
             "attack_power": self.attack_power,
@@ -215,6 +232,23 @@ class NpcDefinition:
             raise ValueError(
                 f"npc {name}: shop_items must be a list of integers"
             )
+        shop_kinds = data.get("shop_kinds", [])
+        if (
+            not isinstance(shop_kinds, (list, tuple))
+            or any(type(value) is not int for value in shop_kinds)
+            or not set(shop_kinds) <= {1, 2, 3}
+            or len(shop_kinds) not in (0, len(shop_items))
+        ):
+            raise ValueError(
+                f"npc {name}: shop_kinds must give 1, 2 or 3 per shop item"
+            )
+        messages = data.get("messages", [])
+        if not isinstance(messages, (list, tuple)) or any(
+            not isinstance(value, str) for value in messages
+        ):
+            raise ValueError(
+                f"npc {name}: messages must be a list of strings"
+            )
         encoded_char_info = data.get("char_info_base64", "")
         if not isinstance(encoded_char_info, str):
             raise ValueError(
@@ -247,7 +281,11 @@ class NpcDefinition:
             spawn_offset=(offset[0], offset[1], offset[2]),
             angle=(angle[0], angle[1], angle[2]),
             shop_items=tuple(shop_items),
+            shop_kinds=tuple(shop_kinds),
             warehouse=flag("warehouse", False),
+            skill_menu=number("skill_menu", -1),
+            clan_menu=flag("clan_menu", False),
+            messages=tuple(messages),
             monster=flag("monster", False),
             life_max=number("life_max", 100),
             attack_power=number("attack_power", 0),
@@ -299,6 +337,7 @@ class MonsterAttack:
     damage: int
     position: tuple[int, int, int] = (0, 0, 0)
     angle: tuple[int, int, int] = (0, 0, 0)
+    life: int = 0
 
 
 @dataclass(frozen=True)
@@ -638,7 +677,9 @@ class WorldState:
             target = self._nearest_player_entry(
                 npc.position,
                 players,
-                max(256, definition.stop_distance),
+                # tick_monsters truncates each step, so a chasing monster can
+                # rest a few position units past stop_distance: allow one unit.
+                max(256, definition.stop_distance) + 256,
             )
             if target is None:
                 continue
@@ -659,6 +700,7 @@ class WorldState:
                     definition.attack_power,
                     npc.position,
                     npc.angle,
+                    npc.life,
                 )
             )
         return tuple(attacks)
@@ -882,6 +924,11 @@ class WorldState:
             self._next_serial = self._serial_base
 
 
+# smCHAR_INFO Attack_Damage[2] and Defence (smPacket.h)
+CHAR_INFO_ATTACK_DAMAGE_OFFSET = 216
+CHAR_INFO_DEFENCE_OFFSET = 236
+
+
 def _char_info_bytes(npc: WorldNpc) -> bytes:
     template = npc.definition.char_info
     if len(template) == SM_CHAR_INFO_SIZE:
@@ -891,8 +938,9 @@ def _char_info_bytes(npc: WorldNpc) -> bytes:
     info[0:32] = encode_cstr(npc.definition.name, 32)
     if npc.definition.model_name:
         info[32:96] = encode_cstr(npc.definition.model_name, 64)
-    if npc.definition.model_name2:
-        info[96:156] = encode_cstr(npc.definition.model_name2, 60)
+    # Always written: a spawn template keeps the NPC's script path here, which
+    # the C++ server clears on decode; the client would load it as a head model.
+    info[96:156] = encode_cstr(npc.definition.model_name2, 60)
     struct.pack_into("<I", info, CHAR_INFO_OBJECT_SERIAL_OFFSET, npc.serial)
     struct.pack_into("<i", info, CHAR_INFO_CLASS_CLAN_OFFSET, 0)
     struct.pack_into("<i", info, CHAR_INFO_STATE_OFFSET, npc.state)
@@ -906,6 +954,12 @@ def _char_info_bytes(npc: WorldNpc) -> bytes:
         npc.life,
         npc.definition.life_max,
     )
+    if npc.definition.monster and len(template) != SM_CHAR_INFO_SIZE:
+        power = npc.definition.attack_power
+        struct.pack_into("<2i", info, CHAR_INFO_ATTACK_DAMAGE_OFFSET, power, power)
+        struct.pack_into(
+            "<i", info, CHAR_INFO_DEFENCE_OFFSET, npc.definition.defence
+        )
     struct.pack_into("<2h", info, CHAR_INFO_MANA_OFFSET, 100, 100)
     struct.pack_into("<2h", info, CHAR_INFO_STAMINA_OFFSET, 100, 100)
     return bytes(info)
@@ -987,6 +1041,81 @@ def pack_play_data_entries(
         "<iiiI", size, SM_TRANSCODE_PLAYDATAGROUP, len(entries), send_code & 0xFFFFFFFF
     )
     return header + body + trailer
+
+
+@lru_cache(maxsize=1024)
+def attack_motions(model_name: str, root: Path = GAME_DATA_ROOT) -> tuple[int, ...]:
+    """Attack motion indices of a model's ``.inx`` (empty if unreadable)."""
+    path = root
+    parts = model_name.replace("\\", "/").split("/")
+    parts[-1] = parts[-1].rsplit(".", 1)[0] + ".inx"
+    try:
+        for part in parts:
+            path = next(
+                p for p in path.iterdir() if p.name.casefold() == part.casefold()
+            )
+        data = path.read_bytes()
+    except (OSError, StopIteration):
+        return ()
+    return tuple(
+        index
+        for index in range(1, MODEL_MOTION_MAX)
+        if data[
+            MODEL_MOTION_OFFSET + index * MODEL_MOTION_SIZE :
+        ][:4] == struct.pack("<I", MOTION_STATE_ATTACK)
+    )
+
+
+def pack_attack_motion(
+    serial: int,
+    target_serial: int,
+    position: tuple[int, int, int],
+    angle: tuple[int, int, int],
+    motion: int,
+    life: int,
+    life_max: int,
+) -> bytes:
+    """Group with one TRANSPLAYDATA that makes the client play ``motion``.
+
+    PLAYDATA1 only moves a character; the client takes the animation (and its
+    sound) from a PlayBuff. Frame 0 starts it, FRAME_NONE lets it run alone.
+    """
+    buffs = b"".join(
+        struct.pack(
+            "<i3iI4h4hI",
+            count,
+            *position,
+            frame,
+            angle[0],
+            angle[1],
+            angle[2],
+            motion,
+            -1, -1, -1, -1,
+            target_serial & 0xFFFFFFFF,
+        )
+        for count, frame in ((0, 0), (2, 0xFFFF0000 | 80))
+    )
+    head = struct.pack(
+        "<iiIIii2hI2h4s4s",
+        44 + len(buffs),
+        SM_TRANSCODE_TRANSPLAYDATA,
+        serial & 0xFFFFFFFF,
+        target_serial & 0xFFFFFFFF,
+        2,
+        0,
+        min(life, 0x7FFF),
+        min(life_max, 0x7FFF),
+        0,
+        0,
+        0,
+        b"",
+        b"",
+    )
+    body = head + buffs
+    trailer = b"\x00" * SM_TRANS_COMMAND_SIZE
+    size = SM_PLAYDATA_GROUP_HEADER_SIZE + len(body) + len(trailer)
+    group = struct.pack("<iiiI", size, SM_TRANSCODE_PLAYDATAGROUP, 1, 0x80000000)
+    return group + body + trailer
 
 
 def pack_play_data(npc: WorldNpc) -> bytes:

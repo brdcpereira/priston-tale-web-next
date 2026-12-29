@@ -18,8 +18,11 @@ import base64, hashlib, http.server, os, socket, struct, sys, threading, time, u
 HERE = os.path.dirname(os.path.abspath(__file__))
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 root = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'out')
-data = os.path.join(root, 'data') if os.path.isdir(os.path.join(root, 'data')) else \
-       os.path.join(os.path.dirname(os.path.dirname(HERE)), 'game')
+# [project]/game, when the install has it, is the complete data tree; root/data may
+# hold only a part of it (fonts), which made every other file a 404.
+data = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'game')
+if not os.path.isdir(data):
+    data = os.path.join(root, 'data')
 GAME_PORTS = set(int(p) for p in os.environ.get('PT_GAME_PORTS', '10007').split(','))
 
 # Order in which the game asks for data files (input for web\make_pack.py, which
@@ -57,6 +60,34 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             record_access(rel)
             return os.path.join(data, rel)
         return super().translate_path(path)
+
+    def send_head(self):
+        """Serve <file>.gz (made ahead of time) to browsers that accept gzip."""
+        if self.path.startswith('/data/'):
+            return super().send_head()
+        path = self.translate_path(self.path)
+        try:
+            plain, packed = os.stat(path), os.stat(path + '.gz')
+        except OSError:
+            return super().send_head()
+        if ('gzip' not in self.headers.get('Accept-Encoding', '')
+                or int(packed.st_mtime) < int(plain.st_mtime)):
+            return super().send_head()
+        modified = self.date_time_string(packed.st_mtime)
+        if self.headers.get('If-Modified-Since') == modified:
+            self.send_response(304)
+            self.end_headers()
+            return None
+        body = open(path + '.gz', 'rb')
+        self.send_response(200)
+        self.send_header('Content-type', self.guess_type(path))
+        self.send_header('Content-Encoding', 'gzip')
+        self.send_header('Vary', 'Accept-Encoding')
+        self.send_header('Content-Length', str(packed.st_size))
+        self.send_header('X-PT-Size', str(plain.st_size))   # for progress bars
+        self.send_header('Last-Modified', modified)
+        self.end_headers()
+        return body
 
     def do_GET(self):
         if urllib.parse.urlsplit(self.path).path.lower() == '/ws.ashx':

@@ -154,6 +154,39 @@ def _signed_byte(value: int) -> int:
     return value if value < 0x80 else value - 0x100
 
 
+# rsGetRefromItemCode2 (ItemForm2.h): every sITEMINFO field, in its own order.
+_FORM_RANGES = (
+    (140, 4), (144, 4), (148, 4), (152, 4), (156, 4), (160, 4), (164, 4),
+    (192, 4), (196, 4), (200, 4), (204, 4), (244, 4), (248, 220), (224, 4),
+    (228, 4), (232, 8), (220, 4), (240, 4), (60, 4), (64, 4), (120, 4),
+    (124, 4), (128, 4), (104, 4), (108, 4), (112, 4), (116, 4), (132, 4),
+    (136, 4), (76, 16), (100, 4), (188, 4), (168, 4), (172, 4), (176, 4),
+    (180, 4), (184, 4), (24, 4), (28, 32),
+)
+
+
+def item_form_key(data: bytes | bytearray) -> int:
+    """ItemHeader.dwTime as the client's CheckItemForm expects it.
+
+    Anything but gold and potions is rejected (and the client disconnects)
+    when this is wrong. Reads dwHead and dwChkSum from ``data``.
+    """
+    head = struct.unpack_from("<I", data, 4)[0]
+    checksum = struct.unpack_from("<I", data, 16)[0]
+    protect = struct.unpack_from("<2h", data, 484)
+    created = struct.unpack_from("<I", data, 492)[0]
+    code = (checksum * struct.unpack_from("<I", data, 24)[0]) & 0xF5F5
+    counter = checksum
+    for offset, length in _FORM_RANGES:
+        for index, value in enumerate(data[offset : offset + length]):
+            signed = _signed_byte(value)
+            code = (code + (signed + 1) * ((counter & 0xFCF) + 5)) & 0xFFFFFFFF
+            counter = (counter + (index + signed + 1) * 43) & 0xFFFFFFFF
+    code ^= ((protect[0] * 7) ^ (protect[1] * 9)) & 0xFFFFFFFF
+    code = (code + ((created & 0xFFFF) << 2)) & 0xFFFFFFFF
+    return (code ^ head ^ ((checksum + code) << 14)) & 0xFFFFFFFF
+
+
 def item_checksum(data: bytes | bytearray, head: int) -> int:
     code = 0
     counter = head & 0xFFFFFFFF
@@ -201,6 +234,7 @@ class ItemInfo:
         self.set(96, "<I", (checksum + struct.unpack_from("<I", self.data, 24)[0]) & 0xFFFFFFFF)
         self.set(212, "<I", head)
         self.set(216, "<I", checksum)
+        self.set(12, "<I", item_form_key(self.data))
         return checksum
 
     def to_bytes(self) -> bytes:

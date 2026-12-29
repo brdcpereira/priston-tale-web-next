@@ -109,12 +109,14 @@ from .warehouse import (
     SM_TRANSCODE_WAREHOUSE,
     WAREHOUSE_BASE_MONEY,
     empty_warehouse,
+    pack_new_warehouse_packet,
     pack_warehouse_packet,
     parse_warehouse_items,
     unpack_warehouse_packet,
     warehouse_money,
 )
 from .protocol import (
+    pack_monster_attack,
     PLAY_CHAR_MAX,
     SM_CHAR_INFO_SIZE,
     ClanWebPacket,
@@ -200,12 +202,20 @@ from .protocol import (
     pack_clan_web_parts,
     pack_clan_update,
     pack_command,
+    CHAR_EXP_HIGH_OFFSET,
+    CHAR_EXP_OFFSET,
+    CHAR_LEVEL_OFFSET,
+    CHAR_NEXT_EXP_OFFSET,
+    pack_damage_modules,
+    decode_damage_packet,
     pack_events_packet,
     pack_party_release,
     pack_party_request,
     pack_party_update,
     pack_party_playupdate,
     pack_shop_item_list,
+    SM_TRANSCODE_OPEN_CLANMENU,
+    SM_TRANSCODE_SKILL_MENU,
     pack_put_item,
     pack_play_items,
     parse_action_item,
@@ -260,6 +270,8 @@ from .world import (
     MonsterDamage,
     NpcDefinition,
     WorldState,
+    attack_motions,
+    pack_attack_motion,
     pack_npc_message,
     pack_npc_player_info,
     pack_play_data_entries,
@@ -270,6 +282,14 @@ from .world_hub import WorldHub
 LOG = logging.getLogger("priston.server.session")
 STAGE_AREA_MAX = 128
 MAX_ATTACK_DAMAGE = 10000
+CLIENT_LEVEL_MAX = 200  # CHAR_LEVEL_MAX, playsub.h
+
+
+def _exp_guard(sparam: int) -> int:
+    """EParam for ADDEXP. The client disconnects (SendSetHackUser 83) once the
+    experience received exceeds (SParam ^ EParam) + 1600000; keep that high.
+    """
+    return to_signed32((sparam ^ 0x7FE00000) & 0xFFFFFFFF)
 MAX_ATTACK_RANGE = 16384
 MONEY_MAX = CURRENCY_UNIT
 MONEY_ITEM_NAME = "GOLD"
@@ -456,6 +476,7 @@ class SessionState:
     premium_last_sync: int = 0
     last_monster_hit_time: int = 0
     last_npc_interact_time: float = float("-inf")
+    last_npc_interact_serial: int | None = None
     whisper_disabled: bool = False
     object_serial: int = 0
     in_world: bool = False
@@ -504,6 +525,7 @@ class SessionState:
     last_move_time: float = 0.0
     last_move_area: int = 0
     equipment_issues: tuple[str, ...] = ()
+    damage_coded: bool = False  # client got pack_damage_modules()
     party_update_at: int = 0
     greeted_npcs: set[int] = field(default_factory=set)
     dialogue: NpcDialogue = field(
@@ -1264,6 +1286,9 @@ class GameProtocol:
                 ",".join(f"0x{npc.serial:08x}" for npc in spawned),
             )
         replies.extend(pack_play_data_groups(npcs))
+        if not self.state.damage_coded:
+            self.state.damage_coded = True
+            replies.extend(pack_damage_modules())
         return replies
 
     def _handle_get_player_info(self, packet: bytes) -> list[bytes]:
@@ -1423,6 +1448,11 @@ class GameProtocol:
             )
             if spawned:
                 self._send_npc_groups(replies, spawned)
+        self._tick_world(replies)
+        return replies
+
+    def _tick_world(self, replies: list[bytes]) -> None:
+        """Move, respawn and let monsters attack. Every position report runs it."""
         if self.world_hub is not None and self._shadow_entry is None:
             players = self.world_hub.player_positions()
         elif self.state.object_serial:
@@ -1469,55 +1499,49 @@ class GameProtocol:
             ):
                 replies.extend(self._apply_monster_attack(attack))
         self._refresh_ground_items(replies)
-        return replies
 
     def _apply_monster_attack(
         self, attack: MonsterAttack
     ) -> list[bytes]:
         if self.state.life_max <= 0 or self.state.life <= 0:
             return []
-        shadow = self._shadow_active()
-        defence = max(0, self._equipment_stats().get("defence", 0))
-        damage = max(
-            1, min(MAX_ATTACK_DAMAGE, attack.damage - defence)
-        )
-        if shadow:
-            damage = min(damage, max(0, self.state.life - 1))
-        self.state.life = max(0, self.state.life - damage)
-        if self.world_hub is not None and self.state.object_serial:
-            self.world_hub.update_life(
-                self.state.object_serial,
-                self.state.life,
-                self.state.life_max,
-            )
-            self._maybe_party_playupdate(force=True)
-        LOG.debug(
-            "monster attack serial=0x%08x target=0x%08x damage=%d life=%d/%d",
-            attack.serial,
-            attack.target_serial,
-            damage,
-            self.state.life,
-            self.state.life_max,
+        LOG.info(
+            "monster attack serial=0x%08x target=0x%08x damage=%d",
+            attack.serial, self.state.object_serial, attack.damage,
         )
         replies: list[bytes] = []
-        motion = pack_play_data_entries(
-            [(attack.serial, attack.position, attack.angle)],
-            motion_state=MOTION_STATE_ATTACK,
-        )
+        motions = attack_motions(attack.definition.model_name)
+        if motions:
+            motion = pack_attack_motion(
+                attack.serial,
+                self.state.object_serial,
+                attack.position,
+                attack.angle,
+                self.rng.choice(motions),
+                attack.life,
+                attack.definition.life_max,
+            )
+        else:
+            motion = pack_play_data_entries(
+                [(attack.serial, attack.position, attack.angle)],
+                motion_state=MOTION_STATE_ATTACK,
+            )
         self._send_npc_group(replies, motion, attack.position)
-        if damage > 0:
+        # The client owns the player's HP; the education room takes none.
+        if not self._shadow_active():
             replies.append(
-                pack_command(
-                    SM_TRANSCODE_HEALING,
-                    wparam=-damage,
-                    eparam=self.state.object_serial,
+                pack_monster_attack(
+                    attack.serial,
+                    self.state.object_serial,
+                    self.state.world_position,
+                    max(1, min(MAX_ATTACK_DAMAGE, attack.damage)),
                 )
             )
-        if self.state.life == 0 and not shadow:
-            replies.append(pack_command(SM_TRANSCODE_DEAD_PLAYER))
         return replies
 
     def _handle_attack_damage(self, packet: bytes) -> list[bytes]:
+        if self.state.damage_coded:
+            packet = decode_damage_packet(packet)
         try:
             parsed = parse_attack_damage(packet)
         except ProtocolError as error:
@@ -1784,6 +1808,7 @@ class GameProtocol:
                 wparam=amount,
                 lparam=result.serial,
                 sparam=checksum,
+                eparam=_exp_guard(checksum),
             )
             if peer is self:
                 replies.append(packet)
@@ -2935,6 +2960,7 @@ class GameProtocol:
                         ((amount * 3 + serial * 13) * 2002)
                         & 0xFFFFFFFF
                     ),
+                    eparam=_exp_guard((amount * 3 + serial * 13) * 2002),
                 )
             ]
         return [
@@ -5049,6 +5075,8 @@ class GameProtocol:
             len(parsed.extra),
         )
         self._maybe_party_playupdate()
+        if parsed.buffs and self.state.in_world:
+            self._tick_world(replies)
         return replies
 
     def _handle_network_quality(self, packet: bytes) -> list[bytes]:
@@ -5379,7 +5407,9 @@ class GameProtocol:
         if self.item_requirements is None:
             return []
         groups: dict[int, list[bytes]] = {}
-        for code in npc.definition.shop_items:
+        shop = npc.definition
+        kinds = shop.shop_kinds or tuple(map(self._shop_item_kind, shop.shop_items))
+        for code, kind in zip(shop.shop_items, kinds):
             requirement = self.item_requirements.get(code)
             if requirement is None:
                 LOG.warning("shop item without OpenItem data code=0x%08x", code)
@@ -5387,9 +5417,9 @@ class GameProtocol:
             info = item_info_from_requirement(
                 requirement, head=self._shop_item_head(code)
             )
-            groups.setdefault(self._shop_item_kind(code), []).append(
-                info.compressed()
-            )
+            group = groups.setdefault(kind, [])
+            if len(group) < 30:  # client array size (MAX_SHOP_CLASS_ITEM)
+                group.append(info.compressed())
         return [
             pack_shop_item_list(items, kind)
             for kind, items in sorted(groups.items())
@@ -5901,10 +5931,9 @@ class GameProtocol:
     def _warehouse_packets(self) -> list[bytes]:
         if not self.state.character:
             return []
-        data = (
-            self.storage.load_warehouse(self.state.character)
-            or empty_warehouse()
-        )
+        data = self.storage.load_warehouse(self.state.character)
+        if not data:
+            return [pack_new_warehouse_packet()]
         return [pack_warehouse_packet(data)]
 
     def _warehouse_npc(self):
@@ -6899,7 +6928,46 @@ class GameProtocol:
         self.storage.save_quest_state(
             header.name, self.state.quests.to_state()
         )
-        return [self._record_result(True)]
+        return [self._record_result(True), *self._level_catch_up(bytes(payload))]
+
+    def _level_catch_up(self, record: bytes) -> list[bytes]:
+        """Turn experience the client is sitting on into levels.
+
+        The client's AddExp raises one level per call, so a big grant (/expup)
+        stays stuck. An ADDEXP of zero is one more call; the client only levels
+        while its experience still reaches the next level, so extra ones do
+        nothing. The packet must name another entity the client knows (never
+        the player), so it names a nearby one.
+        """
+        level, low, next_exp, high = (
+            struct.unpack_from("<i", record, offset)[0]
+            for offset in (
+                CHAR_LEVEL_OFFSET,
+                CHAR_EXP_OFFSET,
+                CHAR_NEXT_EXP_OFFSET,
+                CHAR_EXP_HIGH_OFFSET,
+            )
+        )
+        experience = (high << 32) | (low & 0xFFFFFFFF)
+        if not 0 < next_exp <= experience or level >= CLIENT_LEVEL_MAX:
+            return []
+        near = self._npc_world().nearby(self.state.world_position, TALK_RADIUS)
+        if not near:
+            return []
+        here = self.state.world_position
+        serial = min(
+            near,
+            key=lambda npc: sum((a - b) ** 2 for a, b in zip(npc.position, here)),
+        ).serial
+        packet = pack_command(
+            SM_TRANSCODE_ADDEXP,
+            wparam=0,
+            lparam=serial,
+            sparam=to_signed32((serial * 13 * 2002) & 0xFFFFFFFF),
+            eparam=_exp_guard(serial * 13 * 2002),
+        )
+        # ponytail: at most 50 per save; the next save continues from there.
+        return [packet] * min(50, CLIENT_LEVEL_MAX - level)
 
     @staticmethod
     def _record_weight(items: tuple[RecordItem, ...]) -> int:
@@ -7541,12 +7609,38 @@ class GameProtocol:
 
     def _interact_npc_by_attack(self, target) -> list[bytes]:
         now = self.monotonic()
-        if now - self.state.last_npc_interact_time <= 1.5:
+        # Debounce repeats on the same NPC only: a click on another one must open.
+        if (
+            target.serial == self.state.last_npc_interact_serial
+            and now - self.state.last_npc_interact_time <= 1.5
+        ):
             return []
         self.state.last_npc_interact_time = now
-        if target.definition.event_code != BEGINNER_BUFF_EVENT_CODE:
-            return []
-        return self._beginner_buff_visit(target)
+        self.state.last_npc_interact_serial = target.serial
+        npc = target.definition
+        if npc.event_code == BEGINNER_BUFF_EVENT_CODE:
+            return self._beginner_buff_visit(target)
+        # Same order as the C++ server (Svr_Damge.cpp, "NPC" branch). Mixing,
+        # aging, smelting, etc. stay closed: this server does not handle the
+        # packets those windows send, so opening them could lose items.
+        dialogue = self.state.dialogue
+        dialogue.npc_serial = target.serial
+        dialogue.shop_serial = target.serial if npc.shop_items else None
+        replies: list[bytes] = []
+        if npc.messages:
+            message = self.rng.choice(npc.messages)
+            raw = message.encode("ascii", "replace")[:255]
+            replies.append(pack_npc_message(target, raw))
+        replies.extend(self._shop_item_packets(target))
+        if npc.skill_menu >= 0:
+            replies.append(
+                pack_command(SM_TRANSCODE_SKILL_MENU, wparam=npc.skill_menu)
+            )
+        if npc.warehouse:
+            replies.append(pack_command(SM_TRANSCODE_OPEN_WAREHOUSE))
+        if npc.clan_menu:
+            replies.append(pack_command(SM_TRANSCODE_OPEN_CLANMENU))
+        return replies
 
     def _beginner_buff_visit(self, npc) -> list[bytes]:
         now = self.clock()

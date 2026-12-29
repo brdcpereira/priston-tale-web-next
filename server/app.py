@@ -37,6 +37,8 @@ from .party import PartyRegistry
 from .trade import TradeRegistry
 from .passwords import OfflinePasswordStore
 from .protocol import (
+    WRAPPED_CODES,
+    wrap_packet,
     SOCKET_BUFFER_SIZE,
     ProtocolError,
     pack_version_packet,
@@ -347,7 +349,7 @@ class PristonServer:
                             code & 0xFFFFFFFF,
                         )
                         async with write_lock:
-                            writer.write(reply)
+                            writer.write(self._wire(writer, reply))
                             await writer.drain()
                     serial = protocol.state.object_serial
                     if serial:
@@ -382,6 +384,18 @@ class PristonServer:
             except (ConnectionError, OSError):
                 pass
 
+    @staticmethod
+    def _wire(writer, packet: bytes) -> bytes:
+        """Wrap the packets the client only accepts encoded."""
+        if len(packet) < 8 or (
+            struct.unpack_from("<I", packet, 4)[0] not in WRAPPED_CODES
+        ):
+            return packet
+        # ponytail: 16-bit counter; past 65535 wrapped packets the client
+        # ignores them until it reconnects.
+        writer.pt_wrapped = getattr(writer, "pt_wrapped", 0) + 1
+        return wrap_packet(packet, writer.pt_wrapped)
+
     async def _flush_world(self) -> None:
         pending = self.world_hub.drain()
         for serial, packets in pending.items():
@@ -393,7 +407,7 @@ class PristonServer:
                 if writer.is_closing():
                     continue
                 for packet in packets:
-                    writer.write(packet)
+                    writer.write(self._wire(writer, packet))
                 await writer.drain()
 
     def tick_world(self, now: int) -> None:
