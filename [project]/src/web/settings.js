@@ -1,12 +1,12 @@
 // settings.js - the "Settings" panel under the game: image quality, shadows, draw
-// distance, weather, music and sound effects. Loaded by the page (web\shell.html) after
+// distance, music and sound effects. Loaded by the page (web\shell.html) after
 // Module is defined and before admin.js; copied next to it by web\make_site.py.
 // Kept in this browser (localStorage 'pt-settings').
 //
 // Live settings go through Module.ptOpts, which the game reads once per frame when
 // its version (v) changes (Winmain.cpp PtWeb_PollOptions): music / effects volume
-// (ptsound master volumes), view (draw distance in map cells), weather (0 = the
-// server's, 1 + weather.h PTWX_* = your own) and lang (lang\pt_lang.h PT_LANG_*,
+// (ptsound master volumes), view (draw distance in map cells), weather (always 0, the
+// server's) and lang (lang\pt_lang.h PT_LANG_*,
 // the game's built-in text). Shadow strength
 // is Module.ptShadowDark and shadow quality Module.ptShadowQuality (the shadow map's
 // size, 1024..8192), both read every frame by ptgfx_shadow.cpp.
@@ -24,9 +24,7 @@
 	if (!window.Module) return;
 	var KEY = 'pt-settings';
 	var DEF = { quality: 'max', shadows: true, shadowDark: 0.6, shadowQuality: 4096, view: 38, music: 70, musicOn: true, effects: 80, effectsOn: true,
-		wxOwn: false, wxKind: 2, lang: 0, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true };
-	// weather.h PTWX_* order
-	var WEATHER = ['Clear', 'Cloudy', 'Rain', 'Storm', 'Fog', 'Snow', 'Blizzard', 'Dust haze'];
+		lang: 0, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true };
 	// lang\pt_lang.h PT_LANG_* order, each in its own language
 	var LANGS = ['English', '한국어 (Korean)', '日本語 (Japanese)', '简体中文 (Chinese, simplified)', '繁體中文 (Chinese, traditional)',
 		'ไทย (Thai)', 'Tiếng Việt (Vietnamese)', 'Português (Brazil)', 'Español (Argentina)'];
@@ -93,7 +91,7 @@
 	function vol(v, on) { return on ? Math.pow(v/100, 2) : 0; }		// slider 0-100, felt as linear
 	function pushLive() {
 		Module.ptOpts = { v: ++version, music: vol(s.music, s.musicOn), effects: vol(s.effects, s.effectsOn),
-			view: s.view==VIEW_GAME ? 0 : s.view, weather: s.wxOwn ? 1 + (s.wxKind|0) : 0, lang: s.lang|0,
+			view: s.view==VIEW_GAME ? 0 : s.view, weather: 0, lang: s.lang|0,
 			smooth: s.smooth !== false,			// fpsfix.md: draw between game ticks (default on)
 			// these used to need a restart (fpsfix.md "Settings without a restart")
 			color16: s.quality == 'standard', shadows: !!s.shadows, cameraInvert: !!s.cameraInvert,
@@ -270,13 +268,6 @@
 			'<button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></span></div></div>' +
 		'<p class="note">Reverses the left/right camera rotation (arrow keys and drag). Changes straight away.</p>' +
 
-		'<h3>Weather</h3>' +
-		'<div class="pt-row"><label>Weather</label><div class="ctl"><span class="pt-seg" id="setWxMode">' +
-			'<button type="button" data-v="0">Server</button><button type="button" data-v="1">My own</button></span></div></div>' +
-		'<div class="pt-row"><label for="setWeather">My weather</label><div class="ctl"><select id="setWeather">' +
-			WEATHER.map(function (w, i) { return '<option value="' + i + '">' + w + '</option>'; }).join('') + '</select></div></div>' +
-		'<p class="note" id="setWeatherN"></p>' +
-
 		'<h3>Sound</h3>' +
 		'<div class="pt-row"><label for="setMusic">Music</label><div class="ctl">' +
 			'<input type="checkbox" id="setMusicOn" aria-label="Music on"><input type="range" id="setMusic" min="0" max="100" step="5"><span class="val" id="setMusicV"></span></div></div>' +
@@ -335,10 +326,6 @@
 		$('setViewV').textContent = viewText(s.view);
 		seg('setCameraInvert', s.cameraInvert ? 1 : 0);
 		seg('setSmooth', s.smooth !== false ? 1 : 0);
-		seg('setWxMode', s.wxOwn ? 1 : 0);
-		$('setWeather').value = s.wxKind;
-		$('setWeather').disabled = !s.wxOwn;
-		weatherNote();
 		$('setMusicOn').checked = s.musicOn;
 		$('setMusic').value = s.music; $('setMusic').disabled = !s.musicOn;
 		$('setMusicV').textContent = s.musicOn ? s.music + '%' : 'Off';
@@ -347,18 +334,6 @@
 		$('setEffectsV').textContent = s.effectsOn ? s.effects + '%' : 'Off';
 	}
 	function change() { save(); pushLive(); render(); }
-	// the server's weather where you are now (weather.cpp writes Module.ptWeatherNow)
-	function weatherNote() {
-		var w = Module.ptWeatherNow, now = '';
-		if (w && w.name) {
-			var left = Math.max(0, Math.round(w.secs - (Date.now() - w.at)/1000));
-			now = 'Server weather here now: ' + w.name + (w.secs ? ' (changes in ' + (left >= 60 ? Math.ceil(left/60) + ' min' : left + ' s') + ')' : '') + '. ';
-		}
-		$('setWeatherN').textContent = s.wxOwn
-			? now + 'Only you see your own weather. It shows behind the login screen too; dungeons stay dry.'
-			: (now || 'Log in to see the server weather. ') + 'Changes every few minutes, the same for everyone online. Snow in the ice fields, dust in the desert.';
-	}
-	setInterval(function () { if (!panel.hidden) weatherNote(); }, 1000);
 
 	$('setQuality').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.quality = v; change(); } });
 	$('setShadows').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.shadows = v == '1'; change(); } });
@@ -373,8 +348,6 @@
 	$('setCameraInvert').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.cameraInvert = v == '1'; change(); } });
 	slider('setMusic', function (v) { s.music = v; });
 	slider('setEffects', function (v) { s.effects = v; });
-	$('setWxMode').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.wxOwn = v == '1'; change(); } });
-	$('setWeather').addEventListener('change', function () { s.wxKind = +this.value; change(); });
 	$('setLang').addEventListener('change', function () { s.lang = +this.value; change(); });
 	$('setResolution').addEventListener('change', function () { s.resolution = this.value; change(); pushDisplay(); });
 	$('setUiLines').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v != null) { s.uiLines = +v; change(); pushDisplay(); } });

@@ -150,6 +150,13 @@ static BOOL Indoors()
 	return f->State==FIELD_STATE_DUNGEON || f->State==FIELD_STATE_ROOM || rsIsSodField(f->FieldCode);
 }
 
+static BOOL InTown()
+{
+	if ( !lpCurPlayer || lpCurPlayer->OnStageField<0 ) return FALSE;
+	sFIELD *f = StageField[lpCurPlayer->OnStageField];
+	return f && f->State==FIELD_STATE_VILLAGE;
+}
+
 // The server's weather where the player is (-1: indoors / not in the world)
 static int ServerKind()
 {
@@ -406,6 +413,9 @@ void PtWeather_Frame( BOOL bIntro )
 		Ease( s_Cur.StillCover, t.StillCover, k );
 		Ease( s_Cur.Lying, t.Lying, k );
 	}
+	// no mist in the towns: the server's weather still shows there (clouds, rain, snow),
+	// without the distance haze, fog banks and ground fog
+	if ( !bIntro && InTown() ) s_Cur.Density = s_Cur.Bank = s_Cur.Ground = s_Cur.Still = 0;
 	SunAndMoon();
 
 	// the fog drifts with the wind (turning slowly, as the rain's): banks a little even
