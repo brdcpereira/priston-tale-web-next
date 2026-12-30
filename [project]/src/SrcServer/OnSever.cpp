@@ -12187,7 +12187,8 @@ static void rsOnGamePing( rsPLAYINFO *lpPlayInfo )
 		lpPlayInfo->dwStartUser_PresentItem_Count = 1;
 		lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+3000;
 	}
-	rsOnGamePing( lpPlayInfo );
+	if ( lpPlayInfo->dwNoticeCount<rsNoticeMessage.Counter )
+		rsSendServerNoticeToUser( lpPlayInfo );
 }
 
 //공지사항을 설정한다
