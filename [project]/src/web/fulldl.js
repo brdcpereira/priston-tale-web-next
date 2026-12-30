@@ -340,8 +340,7 @@
 				draw();
 			});
 		};
-		var info = document.getElementById('saveInfo');
-		bar.insertBefore(btn, info);
+		// not put in the bar under the game (the user): draw() still keeps its state
 		draw();
 	}
 

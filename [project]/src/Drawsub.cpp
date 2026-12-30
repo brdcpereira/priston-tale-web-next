@@ -18,9 +18,11 @@ int	dsHudForce = 0;				// widescreen.md: dsHudForceScope (drawsub.h), info boxes
 // dsMenuCursorPos, in exactly the region the original Y offset applies to (below screen
 // y 400, outside the right-docked windows); drawing gets it for dsARRAY_BOTTOM pieces drawn
 // in that same region. Never change one side without the other (see widescreen.md).
+int dsHudCenterOff = 0;		// Settings > Barra do jogo: Esquerda (web\settings.js)
+
 int dsHudCenterX()
 {
-	return WinSizeX>800 ? (WinSizeX-800)/2 : 0;
+	return ( WinSizeX>800 && !dsHudCenterOff ) ? (WinSizeX-800)/2 : 0;
 }
 
 // the X shift for a dsARRAY_BOTTOM (not RIGHT) piece whose final screen top is screenY.

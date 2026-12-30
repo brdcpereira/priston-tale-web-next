@@ -61,6 +61,7 @@ static void PtWeb_PollOptions()
 	s_WebShadows = EM_ASM_INT({ var o = Module['ptOpts']; return o && typeof o.shadows=='boolean' ? (o.shadows ? 1 : 0) : -1; });
 	s_WebCamInv = EM_ASM_INT({ var o = Module['ptOpts']; return o && typeof o.cameraInvert=='boolean' ? (o.cameraInvert ? 1 : 0) : -1; });
 	s_WebAdmin = EM_ASM_INT({ var o = Module['ptOpts']; return o && typeof o.admin=='boolean' ? (o.admin ? 1 : 0) : -1; });
+	{ extern int dsHudCenterOff; dsHudCenterOff = EM_ASM_INT({ var o = Module['ptOpts']; return o && o.hudCenter===false ? 1 : 0; }); }
 	PtWeb_ApplyOptions();
 }
 #endif

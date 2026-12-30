@@ -7,6 +7,10 @@
 #define _SINBARAM_TEST   //빌드시에는 항상 꺼준다 
 
 #include "sinLinkHeader.h"
+#ifdef PT_WEB
+#include <emscripten.h>		// the Settings window talks to web\settings.js
+#endif
+extern int sinMenuBottonPosi;	// sinInterFace.cpp: what the pointer is on in the Help/Quit menu
 
 /*----------------------------------------------------------------------------*
 *					         전역 변수 
@@ -153,6 +157,13 @@ void sinMain()
 #define	NOTICE_OLDER		"< Anterior"
 #define	NOTICE_NEWER		"Mais novo >"
 
+// drawn with the game's own window art, loaded by cSINSOD2::Init (the help/SoD windows)
+extern int MatSod2Box[10];					// Help\box1..9 (a window in nine pieces) and Box_Line
+extern LPDIRECTDRAWSURFACE4 lpbltr_ButtonBox;	// the leather button, 68x23
+#define	NOTICE_BUTTON_H		23
+#define	NOTICE_TEXT_IDLE	RGB(228,216,190)	// yellow under the pointer, like the game's OK/Cancel
+#define	NOTICE_TEXT_HOVER	RGB(255,205,60)
+
 struct sinNOTICE_ROW { const char *text; int len; int y; int kind; };	// kind: 0 heading, 1 item, 2 rest of an item
 
 static char	sinNoticeText[NOTICE_LINES][200];
@@ -274,20 +285,20 @@ static void sinNoticeLayout( HDC hdc )
 		if ( y>maxY ) maxY = y;
 	}
 
-	h = 90 + maxY + 68;				// name, page row, rows, buttons
+	h = 96 + maxY + 72;				// title, page row, rows, the leather panel
 	if ( h>WinSizeY-20 ) h = WinSizeY-20;
 	x = (WinSizeX-w)/2;
 	top = (WinSizeY-h)/2;
 	SetRect( &sinNoticeWindow , x , top , x+w , top+h );
-	SetRect( &sinNoticeCross , x+w-38 , top+10 , x+w-10 , top+38 );
-	SetRect( &sinNoticeOlder , x+16 , top+52 , x+126 , top+76 );
-	SetRect( &sinNoticeNewer , x+w-126 , top+52 , x+w-16 , top+76 );
-	SetRect( &sinNoticeHelp , WinSizeX/2-170 , top+h-48 , WinSizeX/2-10 , top+h-16 );
-	SetRect( &sinNoticeButton , WinSizeX/2+10 , top+h-48 , WinSizeX/2+170 , top+h-16 );
+	SetRect( &sinNoticeCross , x+w-34 , top+11 , x+w-12 , top+33 );
+	SetRect( &sinNoticeOlder , x+20 , top+56 , x+130 , top+56+NOTICE_BUTTON_H );
+	SetRect( &sinNoticeNewer , x+w-130 , top+56 , x+w-20 , top+56+NOTICE_BUTTON_H );
+	y = top+h-35;					// on the panel of the bottom pieces
+	SetRect( &sinNoticeHelp , WinSizeX/2-170 , y , WinSizeX/2-10 , y+NOTICE_BUTTON_H );
+	SetRect( &sinNoticeButton , WinSizeX/2+10 , y , WinSizeX/2+170 , y+NOTICE_BUTTON_H );
 
-	// the closed button: top centre (the top right corner shows the targeted monster or player)
-	len = sinNoticeWidth( hdc , NOTICE_NAME , lstrlen(NOTICE_NAME) )+24;
-	SetRect( &sinNoticeCorner , (WinSizeX-len)/2 , 4 , (WinSizeX+len)/2 , 30 );
+	len = sinNoticeWidth( hdc , NOTICE_NAME , lstrlen(NOTICE_NAME) )+32;
+	SetRect( &sinNoticeCorner , (WinSizeX-len)/2 , 4 , (WinSizeX+len)/2 , 4+NOTICE_BUTTON_H );
 	sinNoticeLaidOut = WinSizeX;
 }
 
@@ -303,20 +314,38 @@ static void sinNoticeFill( DWORD Color , int x , int y , int w , int h )
 }
 
 // a box with a border around it
-static void sinNoticeBox( DWORD Color , DWORD Border , const RECT *lpRect )
+// the window: nine pieces stretched to size, as cSINSOD2::Draw puts them together
+static void sinNoticeFrame( const RECT *lpRect )
 {
-	int w = lpRect->right-lpRect->left , h = lpRect->bottom-lpRect->top;
-	sinNoticeFill( Border , lpRect->left-1 , lpRect->top-1 , w+2 , h+2 );
-	sinNoticeFill( Color , lpRect->left , lpRect->top , w , h );
+	int x = lpRect->left , y = lpRect->top;
+	int w = lpRect->right-x , h = lpRect->bottom-y;
+
+	dsDrawTexImage( MatSod2Box[0] , x , y , 64 , 32 , 255 );
+	dsDrawTexImage( MatSod2Box[1] , x+64 , y , w-128 , 32 , 255 );
+	dsDrawTexImage( MatSod2Box[2] , x+w-64 , y , 64 , 32 , 255 );
+	dsDrawTexImage( MatSod2Box[3] , x-1 , y+32 , 64 , h-96 , 255 );
+	dsDrawTexImage( MatSod2Box[4] , x+63 , y+32 , w-127 , h-96 , 255 );
+	dsDrawTexImage( MatSod2Box[5] , x+w-64 , y+32 , 64 , h-96 , 255 );
+	dsDrawTexImage( MatSod2Box[6] , x , y+h-64 , 64 , 64 , 255 );
+	dsDrawTexImage( MatSod2Box[7] , x+64 , y+h-64 , w-128 , 64 , 255 );
+	dsDrawTexImage( MatSod2Box[8] , x+w-64 , y+h-64 , 64 , 64 , 255 );
 }
 
-static void sinNoticeButtonBox( const RECT *lpRect )
+// the leather button at any width: its two ends, and its middle repeated (no stretching).
+// DrawSprite takes the source as left, top, right, bottom.
+static void sinNoticeSkin( const RECT *lpRect )
 {
-	sinNoticeBox( sinNoticeInside( lpRect ) ? RGBA_MAKE( 160,120,55,255 ) : RGBA_MAKE( 105,80,42,255 ) ,
-		RGBA_MAKE( 222,190,120,255 ) , lpRect );
+	int x , len;
+
+	DrawSprite( lpRect->left , lpRect->top , lpbltr_ButtonBox , 0 , 0 , 10 , NOTICE_BUTTON_H );
+	for( x=lpRect->left+10;x<lpRect->right-10;x+=len ) {
+		len = lpRect->right-10-x;
+		if ( len>48 ) len = 48;
+		DrawSprite( x , lpRect->top , lpbltr_ButtonBox , 10 , 0 , 10+len , NOTICE_BUTTON_H );
+	}
+	DrawSprite( lpRect->right-10 , lpRect->top , lpbltr_ButtonBox , 58 , 0 , 68 , NOTICE_BUTTON_H );
 }
 
-// text centred in a box
 static void sinNoticeLabel( HDC hdc , const RECT *lpRect , const char *text , COLORREF Color )
 {
 	SetTextColor( hdc , Color );
@@ -324,14 +353,150 @@ static void sinNoticeLabel( HDC hdc , const RECT *lpRect , const char *text , CO
 		( lpRect->top+lpRect->bottom )/2-7 , text , lstrlen(text) );
 }
 
+static void sinNoticeButtonLabel( HDC hdc , const RECT *lpRect , const char *text )
+{
+	sinNoticeLabel( hdc , lpRect , text , sinNoticeInside( lpRect ) ? NOTICE_TEXT_HOVER : NOTICE_TEXT_IDLE );
+}
+
+// ---- the Settings window, opened from the Help/Quit menu (sinInterFace.cpp) ----
+// It only draws: the options, their values and where they are saved are web\settings.js's
+// (Module.ptMenu), the same ones as the page's Settings panel.
+#define	OPTION_ROWS		12
+#define	OPTION_ROW_H	28
+
+static char	sinOptionText[1024];
+static char	*sinOptionName[OPTION_ROWS] , *sinOptionValue[OPTION_ROWS];
+static int	sinOptionCount = 0;
+static int	sinOptionOpen = 0;
+static RECT	sinOptionWindow , sinOptionCross , sinOptionOk;
+static RECT	sinOptionBack[OPTION_ROWS] , sinOptionNext[OPTION_ROWS];
+
+static void sinOptionRead()
+{
+	char *p , *tab , *end;
+
+	sinOptionText[0] = 0;
+#ifdef PT_WEB
+	EM_ASM({
+		var t = Module['ptMenu'] ? Module['ptMenu'].rows() : '';
+		var n = Math.min( t.length , $1-1 );
+		for( var i=0;i<n;i++ ) HEAPU8[$0+i] = t.charCodeAt(i) & 127;
+		HEAPU8[$0+n] = 0;
+	} , sinOptionText , (int)sizeof(sinOptionText) );
+#endif
+	sinOptionCount = 0;
+	for( p=sinOptionText;*p && sinOptionCount<OPTION_ROWS;p=end ) {
+		end = p;
+		while( *end && *end!='\n' ) end++;
+		if ( *end ) *end++ = 0;
+		tab = p;
+		while( *tab && *tab!='\t' ) tab++;
+		if ( *tab ) *tab++ = 0;
+		sinOptionName[sinOptionCount] = p;
+		sinOptionValue[sinOptionCount] = tab;
+		sinOptionCount++;
+	}
+}
+
+static void sinOptionLayout()
+{
+	int cnt , w , h , x , y;
+
+	w = 480;
+	h = 60 + sinOptionCount*OPTION_ROW_H + 56;
+	x = (WinSizeX-w)/2;
+	y = (WinSizeY-h)/2;
+	SetRect( &sinOptionWindow , x , y , x+w , y+h );
+	SetRect( &sinOptionCross , x+w-34 , y+11 , x+w-12 , y+33 );
+	for( cnt=0;cnt<sinOptionCount;cnt++ ) {
+		SetRect( &sinOptionBack[cnt] , x+w-220 , y+52+cnt*OPTION_ROW_H , x+w-192 , y+52+cnt*OPTION_ROW_H+NOTICE_BUTTON_H );
+		SetRect( &sinOptionNext[cnt] , x+w-52 , y+52+cnt*OPTION_ROW_H , x+w-24 , y+52+cnt*OPTION_ROW_H+NOTICE_BUTTON_H );
+	}
+	SetRect( &sinOptionOk , WinSizeX/2-80 , y+h-35 , WinSizeX/2+80 , y+h-35+NOTICE_BUTTON_H );
+}
+
+void sinOption_Show()
+{
+	sinOptionRead();
+	if ( !sinOptionCount ) return;
+	sinOptionLayout();
+	sinOptionOpen = 1;
+}
+
+static void sinOptionClick()
+{
+	int cnt , step;
+
+	if ( sinNoticeInside( &sinOptionOk ) || sinNoticeInside( &sinOptionCross ) ) {
+		sinOptionOpen = 0;
+		return;
+	}
+	for( cnt=0;cnt<sinOptionCount;cnt++ ) {
+		step = sinNoticeInside( &sinOptionBack[cnt] ) ? -1 : sinNoticeInside( &sinOptionNext[cnt] ) ? 1 : 0;
+		if ( !step ) continue;
+#ifdef PT_WEB
+		EM_ASM({ if ( Module['ptMenu'] ) Module['ptMenu'].step( $0 , $1 ); } , cnt , step );
+#endif
+		sinOptionRead();
+		return;
+	}
+}
+
+void sinOptionDraw()
+{
+	HDC		hdc;
+	int		cnt , left , OldArray;
+	RECT	rc;
+
+	if ( !sinOptionOpen ) return;
+	sinOptionLayout();			// the screen size can change from this very window
+	left = sinOptionWindow.left;
+
+	OldArray = dsDrawOffsetArray;
+	dsDrawOffsetArray = dsARRAY_TOP;
+	lpD3DDevice->BeginScene();
+	sinNoticeFill( RGBA_MAKE( 10,9,8,200 ) , left+8 , sinOptionWindow.top+8 , sinOptionWindow.right-left-16 , sinOptionWindow.bottom-sinOptionWindow.top-46 );
+	sinNoticeFrame( &sinOptionWindow );
+	dsDrawTexImage( MatSod2Box[9] , left+7 , sinOptionWindow.top+37 , sinOptionWindow.right-left-14 , 16 , 255 );
+	lpD3DDevice->EndScene();
+
+	for( cnt=0;cnt<sinOptionCount;cnt++ ) {
+		sinNoticeSkin( &sinOptionBack[cnt] );
+		sinNoticeSkin( &sinOptionNext[cnt] );
+	}
+	sinNoticeSkin( &sinOptionOk );
+
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	SetRect( &rc , left , sinOptionWindow.top+8 , sinOptionWindow.right , sinOptionWindow.top+38 );
+	sinNoticeLabel( hdc , &rc , "Settings" , RGB(255,220,140) );
+	for( cnt=0;cnt<sinOptionCount;cnt++ ) {
+		SetTextColor( hdc , RGB(228,228,232) );
+		dsTextLineOut( hdc , left+28 , sinOptionBack[cnt].top+4 , sinOptionName[cnt] , lstrlen(sinOptionName[cnt]) );
+		SetRect( &rc , sinOptionBack[cnt].right , sinOptionBack[cnt].top , sinOptionNext[cnt].left , sinOptionBack[cnt].bottom );
+		sinNoticeLabel( hdc , &rc , sinOptionValue[cnt] , RGB(255,240,210) );
+		sinNoticeButtonLabel( hdc , &sinOptionBack[cnt] , "<" );
+		sinNoticeButtonLabel( hdc , &sinOptionNext[cnt] , ">" );
+	}
+	sinNoticeButtonLabel( hdc , &sinOptionOk , "FECHAR" );
+	sinNoticeButtonLabel( hdc , &sinOptionCross , "X" );
+	lpDDSBack->ReleaseDC( hdc );
+	dsDrawOffsetArray = OldArray;
+}
+
 int sinNotice_Open()
 {
-	return sinNoticeCount>0 && sinNoticeOpen;
+	return sinOptionOpen || (sinNoticeCount>0 && sinNoticeOpen);
 }
 
 int sinNotice_KeyDown( int key )
 {
 	if ( !sinNotice_Open() ) return FALSE;		// open: no key reaches the game
+	if ( sinOptionOpen ) {
+		if ( key==VK_ESCAPE || key==VK_RETURN ) sinOptionOpen = 0;
+		return TRUE;
+	}
 	if ( key==VK_ESCAPE || key==VK_RETURN ) sinNoticeClose();
 	if ( key==VK_LEFT ) sinNoticeTurn( 1 );
 	if ( key==VK_RIGHT ) sinNoticeTurn( -1 );
@@ -340,6 +505,15 @@ int sinNotice_KeyDown( int key )
 
 int sinNotice_LButtonDown()
 {
+	if ( sinOptionOpen ) {		// the Settings window takes every click
+		sinOptionClick();
+		return TRUE;
+	}
+	if ( ExitButtonClick && sinMenuBottonPosi==4 ) {	// "Settings" in the Help/Quit menu
+		ExitButtonClick = 0;
+		sinOption_Show();
+		return TRUE;
+	}
 	if ( sinNoticeCount<=0 ) return FALSE;
 	if ( sinNoticeOpen ) {			// the window takes every click
 		if ( sinNoticeInside( &sinNoticeButton ) || sinNoticeInside( &sinNoticeCross ) ) sinNoticeClose();
@@ -373,39 +547,39 @@ void sinNoticeDraw()
 	}
 	left = sinNoticeWindow.left;
 	top = sinNoticeWindow.top;
-	bottom = sinNoticeButton.top-8;		// rows below this do not fit
+	bottom = sinNoticeButton.top-20;	// rows starting below this do not fit
 	older = sinNoticePage<sinNoticeCount-1;
 	newer = sinNoticePage>0;
 
-	lpD3DDevice->BeginScene();
-	if ( sinNoticeOpen ) {
-		sinNoticeFill( RGBA_MAKE( 0,0,0,150 ) , 0 , 0 , WinSizeX , WinSizeY );
-		sinNoticeBox( RGBA_MAKE( 16,16,24,245 ) , RGBA_MAKE( 222,190,120,230 ) , &sinNoticeWindow );
-		sinNoticeFill( RGBA_MAKE( 222,190,120,110 ) , left+24 , top+44 , sinNoticeWindow.right-left-48 , 1 );
-		for( cnt=0;cnt<sinNoticeRowCount;cnt++ ) {
-			row = &sinNoticeRow[cnt];
-			if ( row->kind==1 && top+90+row->y<bottom )
-				sinNoticeFill( RGBA_MAKE( 222,190,120,255 ) , left+30 , top+96+row->y , 4 , 4 );
-		}
-		if ( sinNoticeInside( &sinNoticeCross ) )
-			sinNoticeFill( RGBA_MAKE( 150,60,50,255 ) , sinNoticeCross.left , sinNoticeCross.top , 28 , 28 );
-		if ( older ) sinNoticeButtonBox( &sinNoticeOlder );
-		if ( newer ) sinNoticeButtonBox( &sinNoticeNewer );
-		sinNoticeButtonBox( &sinNoticeButton );
-		sinNoticeBox( RGBA_MAKE( 40,40,48,255 ) , RGBA_MAKE( 110,110,120,255 ) , &sinNoticeHelp );
-	}
-	else
-		sinNoticeBox( sinNoticeInside( &sinNoticeCorner ) ? RGBA_MAKE( 60,48,28,240 ) : RGBA_MAKE( 16,16,24,215 ) ,
-			RGBA_MAKE( 222,190,120,200 ) , &sinNoticeCorner );
-	lpD3DDevice->EndScene();
-
 	OldArray = dsDrawOffsetArray;
 	dsDrawOffsetArray = dsARRAY_TOP;		// plain screen coordinates
+	if ( sinNoticeOpen ) {
+		lpD3DDevice->BeginScene();
+		sinNoticeFill( RGBA_MAKE( 0,0,0,150 ) , 0 , 0 , WinSizeX , WinSizeY );
+		// the frame's inside is nearly clear: darken behind the text, down to the leather panel
+		sinNoticeFill( RGBA_MAKE( 10,9,8,200 ) , left+8 , top+8 , sinNoticeWindow.right-left-16 , sinNoticeWindow.bottom-top-46 );
+		sinNoticeFrame( &sinNoticeWindow );
+		dsDrawTexImage( MatSod2Box[9] , left+7 , top+37 , sinNoticeWindow.right-left-14 , 16 , 255 );
+		for( cnt=0;cnt<sinNoticeRowCount;cnt++ ) {
+			row = &sinNoticeRow[cnt];
+			if ( row->kind==1 && top+96+row->y<bottom )
+				sinNoticeFill( RGBA_MAKE( 222,190,120,255 ) , left+30 , top+102+row->y , 4 , 4 );
+		}
+		lpD3DDevice->EndScene();
+
+		if ( older ) sinNoticeSkin( &sinNoticeOlder );
+		if ( newer ) sinNoticeSkin( &sinNoticeNewer );
+		sinNoticeSkin( &sinNoticeHelp );
+		sinNoticeSkin( &sinNoticeButton );
+	}
+	else
+		sinNoticeSkin( &sinNoticeCorner );
+
 	lpDDSBack->GetDC( &hdc );
 	SelectObject( hdc , sinBoldFont );
 	SetBkMode( hdc , TRANSPARENT );
 	if ( sinNoticeOpen ) {
-		SetRect( &rcName , left , top+10 , sinNoticeWindow.right , top+40 );
+		SetRect( &rcName , left , top+8 , sinNoticeWindow.right , top+38 );
 		sinNoticeLabel( hdc , &rcName , NOTICE_NAME , RGB(255,220,140) );
 		SetRect( &rcPage , sinNoticeOlder.right , sinNoticeOlder.top , sinNoticeNewer.left , sinNoticeOlder.bottom );
 		wsprintf( szPage , "%s  (%d/%d)" , sinNoticeText[sinNoticeFirst[sinNoticePage]] ,
@@ -413,18 +587,18 @@ void sinNoticeDraw()
 		sinNoticeLabel( hdc , &rcPage , szPage , RGB(255,240,210) );
 		for( cnt=0;cnt<sinNoticeRowCount;cnt++ ) {
 			row = &sinNoticeRow[cnt];
-			if ( top+90+row->y>=bottom ) break;
+			if ( top+96+row->y>=bottom ) break;
 			SetTextColor( hdc , row->kind ? RGB(228,228,232) : RGB(255,205,110) );
-			dsTextLineOut( hdc , left+( row->kind ? 44 : 24 ) , top+90+row->y , row->text , row->len );
+			dsTextLineOut( hdc , left+( row->kind ? 44 : 24 ) , top+96+row->y , row->text , row->len );
 		}
-		if ( older ) sinNoticeLabel( hdc , &sinNoticeOlder , NOTICE_OLDER , RGB(255,240,210) );
-		if ( newer ) sinNoticeLabel( hdc , &sinNoticeNewer , NOTICE_NEWER , RGB(255,240,210) );
-		sinNoticeLabel( hdc , &sinNoticeButton , NOTICE_OK , RGB(255,240,210) );
-		sinNoticeLabel( hdc , &sinNoticeHelp , NOTICE_SUPPORT , RGB(150,150,160) );
-		sinNoticeLabel( hdc , &sinNoticeCross , "X" , RGB(255,220,140) );
+		if ( older ) sinNoticeButtonLabel( hdc , &sinNoticeOlder , NOTICE_OLDER );
+		if ( newer ) sinNoticeButtonLabel( hdc , &sinNoticeNewer , NOTICE_NEWER );
+		sinNoticeButtonLabel( hdc , &sinNoticeButton , NOTICE_OK );
+		sinNoticeLabel( hdc , &sinNoticeHelp , NOTICE_SUPPORT , RGB(150,135,115) );		// not yet
+		sinNoticeButtonLabel( hdc , &sinNoticeCross , "X" );
 	}
 	else
-		sinNoticeLabel( hdc , &sinNoticeCorner , NOTICE_NAME , RGB(255,220,140) );
+		sinNoticeButtonLabel( hdc , &sinNoticeCorner , NOTICE_NAME );
 	lpDDSBack->ReleaseDC( hdc );
 	dsDrawOffsetArray = OldArray;
 }
@@ -577,6 +751,7 @@ void sinDraw()
 	lpD3DDevice->EndScene();
 	cMessageBox.DrawMessageText();
 	sinNoticeDraw();
+	sinOptionDraw();
 
 	dsDrawOffsetArray = dsARRAY_TOP;
 

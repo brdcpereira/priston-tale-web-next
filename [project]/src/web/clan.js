@@ -104,16 +104,6 @@
 		else if (e.key == 'Escape' && !panel.hidden) { e.preventDefault(); e.stopImmediatePropagation(); hide(); }
 	}, true);
 
-	var bar = document.getElementById('bar');
-	if (bar) {
-		var btn = document.createElement('button');
-		btn.type = 'button';
-		btn.textContent = 'Clan';
-		btn.title = 'Your clan: members, ranks, clan mark (Alt+C, or /clan in chat)';
-		btn.addEventListener('click', toggle);
-		bar.insertBefore(btn, document.getElementById('saveInfo'));
-	}
-
 	// ---- clan mark: a picture -> 32x32 24-bit BMP (the game's clan mark format) ----
 	Module.ptClanPickMark = function () {
 		var input = document.createElement('input');

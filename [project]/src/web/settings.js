@@ -24,7 +24,7 @@
 	if (!window.Module) return;
 	var KEY = 'pt-settings';
 	var DEF = { quality: 'max', shadows: true, shadowDark: 0.6, shadowQuality: 4096, view: 38, music: 70, musicOn: true, effects: 80, effectsOn: true,
-		wxOwn: false, wxKind: 2, lang: 0, resolution: 'auto', uiLines: 768, cameraInvert: false };
+		wxOwn: false, wxKind: 2, lang: 0, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true };
 	// weather.h PTWX_* order
 	var WEATHER = ['Clear', 'Cloudy', 'Rain', 'Storm', 'Fog', 'Snow', 'Blizzard', 'Dust haze'];
 	// lang\pt_lang.h PT_LANG_* order, each in its own language
@@ -96,7 +96,8 @@
 			view: s.view==VIEW_GAME ? 0 : s.view, weather: s.wxOwn ? 1 + (s.wxKind|0) : 0, lang: s.lang|0,
 			smooth: s.smooth !== false,			// fpsfix.md: draw between game ticks (default on)
 			// these used to need a restart (fpsfix.md "Settings without a restart")
-			color16: s.quality == 'standard', shadows: !!s.shadows, cameraInvert: !!s.cameraInvert };
+			color16: s.quality == 'standard', shadows: !!s.shadows, cameraInvert: !!s.cameraInvert,
+			hudCenter: s.hudCenter !== false };
 		if (typeof Module.ptAdmin == 'boolean') Module.ptOpts.admin = Module.ptAdmin;	// admin.js
 		Module.ptShadowDark = s.shadowDark;
 		Module.ptShadowQuality = s.shadowQuality;
@@ -383,6 +384,52 @@
 	});
 	$('setMusicOn').addEventListener('change', function () { s.musicOn = this.checked; change(); });
 	$('setEffectsOn').addEventListener('change', function () { s.effectsOn = this.checked; change(); });
+
+	// ---- the in-game Settings window (sinbaram\sinMain.cpp sinOption*) ----
+	// The game only draws it: rows() gives one "name<tab>value" line per option and
+	// step() moves a row to its next or previous value, saved and applied as in this panel.
+	function item(label, key, values, names, to, from, display) {
+		return { label: label, key: key, values: values, names: names, to: to || same, from: from || same, display: display };
+	}
+	function same(v) { return v; }
+	var MENU = [
+		item('Resolucao', 'resolution', ['auto'].concat(RES_LIST.map(function (r) { return r.w + 'x' + r.h; })), null, null, null, true),
+		item('Tamanho da interface', 'uiLines', [600, 720, 768, 900, 1080, 0], ['Maior', 'Grande', 'Normal', 'Pequena', 'Menor', 'Nativa'], null, null, true),
+		item('Barra do jogo', 'hudCenter', [true, false], ['Centro', 'Esquerda']),
+		item('Qualidade de imagem', 'quality', ['standard', 'max'], ['Padrao', 'Maxima']),
+		item('Sombras', 'shadows', [false, true], ['Redonda', 'Tempo real']),
+		item('Escuridao da sombra', 'shadowDark', [20, 30, 40, 50, 60, 70, 80, 90], null,
+			function (v) { return v / 100; }, function (v) { return Math.round(v * 100); }),
+		item('Qualidade da sombra', 'shadowQuality', [1024, 2048, 4096, 8192], ['Baixa', 'Media', 'Alta', 'Ultra']),
+		item('Distancia de visao', 'view', [24, VIEW_GAME, 60, 84, VIEW_MAX], ['Perto', 'Normal', 'Longe', 'Muito longe', 'Sem limite']),
+		item('Movimento suave', 'smooth', [true, false], ['Ligado', 'Desligado']),
+		item('Inverter camera', 'cameraInvert', [false, true], ['Nao', 'Sim'])
+	];
+	function indexOfValue(m) {		// numbers: the nearest (the panel's sliders have finer steps)
+		var v = m.from(s[m.key]), best = 0;
+		for (var i = 0; i < m.values.length; i++) {
+			if (m.values[i] === v) return i;
+			if (typeof v == 'number' && Math.abs(m.values[i] - v) < Math.abs(m.values[best] - v)) best = i;
+		}
+		return best;
+	}
+	Module.ptMenu = {
+		rows: function () {
+			return MENU.map(function (m) {
+				var i = indexOfValue(m), v = m.values[i];
+				var name = m.names ? m.names[i] : m.key == 'shadowDark' ? v + '%' : v == 'auto' ? 'Auto' : String(v);
+				return m.label + '\t' + name;
+			}).join('\n');
+		},
+		step: function (row, dir) {
+			var m = MENU[row];
+			if (!m) return;
+			var n = m.values.length;
+			s[m.key] = m.to(m.values[(indexOfValue(m) + (dir < 0 ? n - 1 : 1)) % n]);
+			change();
+			if (m.display) pushDisplay();
+		}
+	};
 
 	function show(v) { panel.hidden = !v; if (v) { render(); $('setClose').focus(); } else btn.focus(); }
 	btn.addEventListener('click', function () { show(true); });

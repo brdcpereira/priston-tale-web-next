@@ -19432,6 +19432,18 @@ static int GmSetEffect( rsPLAYINFO *lpPlayInfo , int Num )
 	return TRUE;
 }
 
+// may this account be a GM at all: its ID is listed in server.ini (*DEBUG_ID)
+static int rsIsGmID( rsPLAYINFO *lpPlayInfo )
+{
+	int cnt;
+
+	if ( !lpPlayInfo || !lpPlayInfo->szID[0] ) return FALSE;
+	for( cnt=0;cnt<rsServerConfig.DebugID_Count;cnt++ ) {
+		if ( lstrcmpi( lpPlayInfo->szID , rsServerConfig.szDebugID[cnt] )==0 ) return TRUE;
+	}
+	return FALSE;
+}
+
 int RecvCommand( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 {
 	int len,cnt;
@@ -19565,12 +19577,12 @@ int RecvCommand( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 		lpBuff = szChatCommand + 2;
 		lpBuff = rsGetWord( szCmdBuff , lpBuff );	//ID 읽어옴
 
-		if ( lpPlayInfo->AdminMode && lstrcmpi( szCmdBuff , szAdminChar )==0 ) {
+		if ( rsIsGmID( lpPlayInfo ) && lstrcmpi( szCmdBuff , szAdminChar )==0 ) {
 			cnt = 0;
 			rsGetWord( szCmdBuff , lpBuff );	//ID 읽어옴
-			while(1) {
-				if ( !szAdminMessage[cnt] || !szAdminMessage[cnt][0] ) break;
-				if ( lstrcmp(szAdminMessage[cnt],szCmdBuff)==0 ) {
+			while( cnt<3 ) {
+				// only passwords set in server.ini: never the built-in ones
+				if ( rsServerConfig.szAdminPassword[cnt][0] && lstrcmp( rsServerConfig.szAdminPassword[cnt] , szCmdBuff )==0 ) {
 					lpPlayInfo->AdminMode = cnt+2;
 
 					wsprintf( TransChatMessage.szMessage , "From> %s: %s" , szAdminChar , szAdminSucess[cnt] ); 
@@ -21831,7 +21843,7 @@ int RecvCommand( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 		if ( !szCmdBuff[0] ) return FALSE;
 
 		lpPlayInfo2=FindUserFromName( szCmdBuff );
-		if ( lpPlayInfo2 ) {
+		if ( lpPlayInfo2 && rsIsGmID( lpPlayInfo2 ) ) {
 
 			lpPlayInfo2->AdminMode = lpPlayInfo->AdminMode;
 
@@ -25421,10 +25433,8 @@ pRetry:
 		//관리자 설정
 		lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
 
-		if ( !lpTransCommand->LParam ) {
-			lpPlayInfo->AdminMode = 1;
-			lpPlayInfo->HideMode = lpTransCommand->SParam;
-		}
+		// GM levels come only from /:<*ADMIN_NAME> <password> by an ID in *DEBUG_ID
+		// (RecvCommand): the client's admin mode switch grants nothing.
 
 		rsCheckAdminPlayer( lpPlayInfo );		//관리자 인지 조사
 
@@ -26808,9 +26818,8 @@ pRetry:
 			break;
 
 		// 장별 - 에이징 치트 서버로 전송
-		case smTRANSCODE_AGING_DATA: 
-			lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
-			lpPlayInfo->AdminMode = lpTransCommand->WParam;
+		case smTRANSCODE_AGING_DATA:
+			// not taken: any client could set its own GM level with it
 		break;
 
 		// 장별 - 스킬 딜레이

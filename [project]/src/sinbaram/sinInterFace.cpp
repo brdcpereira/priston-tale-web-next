@@ -591,6 +591,17 @@ void cINTERFACE::Draw()
 	}
 */ 
 	if(ExitButtonClick){    
+#ifdef PT_WEB
+		{	// a third plank above the two, from their own picture: the ends of the top one
+			// and a bare strip of its wood, so no "Help" on it, then the chains below it
+			int x = 698 , y = 473;
+			dsGetDrawOffset( &x , &y );
+			dsDrawTexImage( MatExitMenu , x    , y    , 22 , 20 , 128 , 64 , 0  , 0  , 21 , 19 , 255 );
+			dsDrawTexImage( MatExitMenu , x+22 , y    , 53 , 20 , 128 , 64 , 16 , 0  , 21 , 19 , 255 );
+			dsDrawTexImage( MatExitMenu , x+75 , y    , 53 , 20 , 128 , 64 , 75 , 0  , 127, 19 , 255 );
+			dsDrawTexImage( MatExitMenu , x    , y+20 , 128, 11 , 128 , 64 , 0  , 20 , 127, 30 , 255 );
+		}
+#endif
 		dsDrawTexImage( MatExitMenu , 698, 504, 128, 64 , 255 );     //나가기 창   
 
 		if(sinMenuBottonPosi ==1 )
@@ -1341,6 +1352,11 @@ void cINTERFACE::Main()
 		if ( 698 < pCursorPos.x  && 795 > pCursorPos.x  && 
 			 504 < pCursorPos.y  && 524 > pCursorPos.y  )
 			 sinMenuBottonPosi = 1;
+#ifdef PT_WEB
+		if ( 698 < pCursorPos.x  && 795 > pCursorPos.x  && 
+			 473 < pCursorPos.y  && 493 > pCursorPos.y  )
+			 sinMenuBottonPosi = 4;		// Settings (sinMain.cpp takes the click)
+#endif
 		
 		
 
@@ -2793,6 +2809,19 @@ void cINTERFACE::DrawInterText()
 
 	}
 
+#ifdef PT_WEB
+	if ( ExitButtonClick ) {		// the Settings plank's name
+		SIZE size;
+		int OldArray = dsDrawOffsetArray;
+		dsDrawOffsetArray = dsARRAY_BOTTOM;
+		SelectObject( hdc , sinBoldFont );
+		GetTextExtentPoint32( hdc , "Settings" , 8 , &size );
+		SetTextColor( hdc , sinMenuBottonPosi==4 ? RGB(255,255,255) : RGB(255,205,40) );
+		dsTextLineOut( hdc , 746-size.cx/2 , 476 , "Settings" , 8 );
+		SelectObject( hdc , sinFont );
+		dsDrawOffsetArray = OldArray;
+	}
+#endif
 	lpDDSBack->ReleaseDC( hdc );
 
 }
