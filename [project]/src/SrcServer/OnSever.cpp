@@ -11431,7 +11431,7 @@ int InitAll()
 	ServerNameCode = GetSpeedSum(szServerName);			//서버 이름 코드 구하기\
 
 	//공지사항 메세지 초기화
-	rsNoticeMessage.Counter = 0;
+	rsNoticeMessage.Counter = 1;
 	rsNoticeMessage.szMessage[0] = 0;
 
 	//서버관련 메모리 확보
@@ -11700,7 +11700,7 @@ int AddNewPlayInfo( smWINSOCK *lpsmSock )
 	rsPlayInfo[cnt].AdminMode = 0;
 	rsPlayInfo[cnt].HideMode = 0;
 	rsPlayInfo[cnt].CharLoadingCount = 0;
-	rsPlayInfo[cnt].dwNoticeCount = rsNoticeMessage.Counter;
+	rsPlayInfo[cnt].dwNoticeCount = 0;
 
 	rsPlayInfo[cnt].LastTransPlayUserCount = 0;
 	rsPlayInfo[cnt].LastTransAutoPlayCount = 0;
@@ -12152,22 +12152,42 @@ int IsStgArea( STG_AREA *lpStgArea )
 
 
 //설정된 공지사항을 클라이언트에 보낸다
+// Shown once per connection in the game's own message bar: the GM's "/>>" text, or else the
+// first line of notice.txt beside server.exe (read every time: editing it needs no restart).
 int	rsSendServerNoticeToUser( rsPLAYINFO *lpPlayInfo )
 {
 	TRANS_CHATMESSAGE	TransChatMessage;
+	FILE *fp;
 
-	wsprintf( TransChatMessage.szMessage , srMsg_011 , rsNoticeMessage.szMessage ); 
-	TransChatMessage.code = smTRANSCODE_WHISPERMESSAGE;
-	TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
-	TransChatMessage.dwIP = 3;
-	TransChatMessage.dwObjectSerial = 0;
-
-	if ( lpPlayInfo->lpsmSock )
-		lpPlayInfo->lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
-
+	ZeroMemory( &TransChatMessage , sizeof(TransChatMessage) );
+	if ( rsNoticeMessage.szMessage[0] ) lstrcpyn( TransChatMessage.szMessage , rsNoticeMessage.szMessage , 200 );
+	else if ( (fp = fopen( "notice.txt" , "rb" ))!=0 ) {
+		if ( !fgets( TransChatMessage.szMessage , 200 , fp ) ) TransChatMessage.szMessage[0] = 0;
+		fclose( fp );
+		TransChatMessage.szMessage[ strcspn( TransChatMessage.szMessage , "\r\n" ) ] = 0;
+	}
 	lpPlayInfo->dwNoticeCount = rsNoticeMessage.Counter;
+	if ( !TransChatMessage.szMessage[0] || !lpPlayInfo->lpsmSock ) return TRUE;
 
+	TransChatMessage.code = smTRANSCODE_MESSAGEBOX;
+	TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
+	lpPlayInfo->lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
 	return TRUE;
+}
+
+// The client sends this ping only from the running game: arm a new character's kit
+// (the mark left when it was created) and deliver the notice.
+static void rsOnGamePing( rsPLAYINFO *lpPlayInfo )
+{
+	char szKitMark[128];
+
+	if ( !lpPlayInfo->Position.x || !lpPlayInfo->smCharInfo.JOB_CODE ) return;
+	wsprintf( szKitMark , "DataServer\\kit_%s.new" , lpPlayInfo->szName );
+	if ( remove( szKitMark )==0 ) {
+		lpPlayInfo->dwStartUser_PresentItem_Count = 1;
+		lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+3000;
+	}
+	rsOnGamePing( lpPlayInfo );
 }
 
 //공지사항을 설정한다
@@ -23306,9 +23326,7 @@ pRetry:
 
 			rsSendBlessCastleClanSkill( lpPlayInfo );	//블레스 캐슬 클랜스킬 확인 적용
 
-			if ( lpPlayInfo->dwStartUser_PresentItem_Count )
-				lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+1000*10;		//10초후 아이템 기본 아이템 주기
-
+			
 		}
 		break;
 
@@ -23956,8 +23974,12 @@ pRetry:
 			lpPlayInfo->dwCode_Name = GetSpeedSum( lpPlayInfo->szName );		//고속 체크섬
 			RecordLogSql( LOG_SQL_NEWCHAR , lpPlayInfo->lpsmSock->szIPAddr , lpPlayInfo->szID , lpPlayInfo->szName ,lpPlayInfo->szGPCode ,0,0,0,0,0 );		//DB LOG 기록
 
-			if ( rsServerConfig.StartUser_PresentItem )
-				lpPlayInfo->dwStartUser_PresentItem_Count = 1;	//시작유저 아이템 선물
+			if ( rsServerConfig.StartUser_PresentItem ) {
+				char szKitMark[128];
+				wsprintf( szKitMark , "DataServer\\kit_%s.new" , lpPlayInfo->szName );
+				FILE *fpKit = fopen( szKitMark , "wb" );
+				if ( fpKit ) fclose( fpKit );
+			}
 		}
 
 		delete lpRecordBase;
@@ -25120,8 +25142,7 @@ pRetry:
 		lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
 
 		//공지 사항 문구 보냄
-		if ( lpPlayInfo->dwNoticeCount<rsNoticeMessage.Counter )
-			rsSendServerNoticeToUser( lpPlayInfo );
+		rsOnGamePing( lpPlayInfo );
 
 
 #ifndef _SERVER_MODE_OLD			//구버전 호환용
@@ -25255,8 +25276,7 @@ pRetry:
 #endif
 */
 		//공지 사항 문구 보냄
-		if ( lpPlayInfo->dwNoticeCount<rsNoticeMessage.Counter )
-			rsSendServerNoticeToUser( lpPlayInfo );
+		rsOnGamePing( lpPlayInfo );
 
 
 		if ( !lpPlayInfo->dwTime_Disconnect && rsServerConfig.SafeClientCodeCount ) {
@@ -25341,8 +25361,7 @@ pRetry:
 	case smTRANSCODE_CHECK_NETSTATE4:
 
 		//공지 사항 문구 보냄
-		if ( lpPlayInfo->dwNoticeCount<rsNoticeMessage.Counter )
-			rsSendServerNoticeToUser( lpPlayInfo );
+		rsOnGamePing( lpPlayInfo );
 
 #ifndef _SERVER_MODE_OLD			//구버전 호환용
 		//lpPlayInfo->TransInfoFlag = TRUE;
@@ -25356,8 +25375,7 @@ pRetry:
 	case smTRANSCODE_CHECK_NETSTATE5:
 
 		//공지 사항 문구 보냄
-		if ( lpPlayInfo->dwNoticeCount<rsNoticeMessage.Counter )
-			rsSendServerNoticeToUser( lpPlayInfo );
+		rsOnGamePing( lpPlayInfo );
 
 		lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
 		lpTransCommand->size = sizeof(TRANS_ATTACKDATA);	//해킹에 의한 패킷 필터링 교란
@@ -36596,112 +36614,35 @@ int	rsUpdateServerParam( rsPLAYINFO *lpPlayInfo , DWORD dwUpdateCode , int Param
 //처음시작 유저 아이템 지급
 int rsStartUser_PresentItem( rsPLAYINFO *lpPlayInfo )
 {
-	TRANS_CHATMESSAGE TransChatMessage;
-	sDEF_ITEMINFO *lpDefItem = 0;
+	static const char *szWeapon[] = { "WA101","WC101","WS101","WP101","WT101","WS201","WM101","WM101","WD101","WN101","WV101" };
+	// Terry pet 1 day, Phoenix 1h, EXP +100% 1h, Vampiric Cuspid 1h, mana recharge 1h
+	static const char *szPremium[] = { "BI169","BI177","BI180","BI181","BI182" };
+	const char *szKit[8];
+	int job = lpPlayInfo->smCharInfo.JOB_CODE;
+	int idx = lpPlayInfo->dwStartUser_PresentItem_Count-1;
+	int count = 0;
+	int cnt;
+	BOOL magic = ( job==JOBCODE_MAGICIAN || job==JOBCODE_PRIESTESS || job==JOBCODE_SHAMAN );
 
-	switch( lpPlayInfo->dwStartUser_PresentItem_Count ) {
-		case 1:
-			if ( lpPlayInfo->smCharInfo.JOB_CODE==JOBCODE_ARCHER ) 
-				lpDefItem = rsPutItem3( lpPlayInfo , (sinWS1|sin01) );	//아쳐 활
-			else if ( lpPlayInfo->smCharInfo.JOB_CODE==JOBCODE_ATALANTA ) 
-				lpDefItem = rsPutItem3( lpPlayInfo , (sinWT1|sin01) );	//아탈 던지는창
-			else if ( lpPlayInfo->smCharInfo.JOB_CODE==JOBCODE_MAGICIAN ) 
-				lpDefItem = rsPutItem3( lpPlayInfo , (sinWM1|sin01) );	//매지션 요술지팡이
-			else if ( lpPlayInfo->smCharInfo.JOB_CODE==JOBCODE_PRIESTESS ) 
-				lpDefItem = rsPutItem3( lpPlayInfo , (sinWM1|sin01) );	//프리스티스 요술지팡이
-			else {
-				//그외 전사 직업 무기들
-				switch( rand()%3 ) 
-				{
-				case 0:
-					lpDefItem = rsPutItem3( lpPlayInfo , (sinWS2|sin01) );
-					break;
-				case 1:
-					lpDefItem = rsPutItem3( lpPlayInfo , (sinWA1|sin01) );
-					break;
-				case 2:
-					lpDefItem = rsPutItem3( lpPlayInfo , (sinWH1|sin01) );
-					break;
-				}
-			}
-			break;
-		case 2:
-			if ( lpPlayInfo->smCharInfo.JOB_CODE==JOBCODE_MAGICIAN || lpPlayInfo->smCharInfo.JOB_CODE==JOBCODE_PRIESTESS )
-				lpDefItem = rsPutItem3( lpPlayInfo , (sinDA2|sin02) );
-			else
-				lpDefItem = rsPutItem3( lpPlayInfo , (sinDA1|sin02) );
-			break;
-//해외
-		case 3:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinGP1|sin01) );
-			break;
-		case 4:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinGP1|sin01) );
-			break;
-		case 5:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinGP1|sin01) );
-			break;
-#ifdef _LANGUAGE_PHILIPIN	//(해외)
-		case 6:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPL1|sin02) );
-			break;
-		case 7:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPL1|sin02) );
-			break;
-		case 8:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPL1|sin02) );
-			break;
-		case 9:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPL1|sin02) );
-			break;
-		case 10:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPL1|sin02) );
-			break;
-		case 11:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPS1|sin02) );
-			break;
-		case 12:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPS1|sin02) );
-			break;
-		case 13:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPS1|sin02) );
-			break;
-		case 14:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPS1|sin02) );
-			break;
-		case 15:
-			lpDefItem = rsPutItem3( lpPlayInfo , (sinPS1|sin02) );
-			break;
-#endif
+	if ( job>=1 && job<=11 ) szKit[count++] = szWeapon[job-1];
+	szKit[count++] = magic ? "DA202" : "DA102";
+	if ( magic ) szKit[count++] = "OM101";
+	else if ( job==JOBCODE_FIGHTER || job==JOBCODE_MECHANICIAN || job==JOBCODE_KNIGHT ) szKit[count++] = "DS101";
+	for( cnt=0;cnt<5;cnt++ ) szKit[count++] = szPremium[cnt];
+
+	if ( idx<0 || idx>=count ) {
+		lpPlayInfo->dwStartUser_PresentItem_Count = 0;
+		lpPlayInfo->dwStartUser_PresentItem_Time = 0;
+		return TRUE;
 	}
-
-
-	if ( lpDefItem ) {
-		wsprintf( TransChatMessage.szMessage , srMsg_StartUser_PresentItem , lpDefItem->Item.ItemName );
-		TransChatMessage.code = smTRANSCODE_MESSAGEBOX;
-		TransChatMessage.dwIP = 0;
-		TransChatMessage.dwObjectSerial = 0;
-		TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
-
-		lpPlayInfo->lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
-
-		smTRANS_COMMAND	smTransCommand;
-		smTransCommand.code = smTRANSCODE_NOTICE_BOX;
-		smTransCommand.size = sizeof(smTRANS_COMMAND);
-		smTransCommand.WParam = lpDefItem->Item.CODE;
-		smTransCommand.LParam = 0;
-		smTransCommand.SParam = 0;
-		smTransCommand.EParam = 0;
-		lpPlayInfo->lpsmSock->Send2( (char *)&smTransCommand , smTransCommand.size , TRUE );
+	for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
+		if ( lstrcmpi( sItem[cnt].LastCategory , szKit[idx] )==0 ) {
+			rsPutItem3( lpPlayInfo , sItem[cnt].CODE );
+			break;
+		}
 	}
-
 	lpPlayInfo->dwStartUser_PresentItem_Count++;
-#ifndef _LANGUAGE_PHILIPIN
-	lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+1000*60*1;		//일단 1 분후에 다시 준다
-#else 
-	lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+1000*3*1;		//일단 1 분후에 다시 준다
-#endif
-
+	lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+1000;
 	return TRUE;
 }
 
