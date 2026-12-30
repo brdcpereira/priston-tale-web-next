@@ -508,6 +508,17 @@
 // server -> client at login, before the character list: the server's seasonal events.
 // WParam = 1 Christmas (*ENABLE_CHRISTMAS: Christmas maps of Ricarten and Pillai, snow there)
 #define smTRANSCODE_PT_EVENTS		0x50326013
+// client <-> server: the Premium Shop (list and purchases paid in gold, struct TRANS_PT_SHOP)
+#define smTRANSCODE_PT_SHOP			0x5032601A
+#define PT_SHOP_ITEMS				12
+enum { PT_SHOP_LIST, PT_SHOP_BUY, PT_SHOP_BOUGHT, PT_SHOP_NOGOLD, PT_SHOP_GONE };
+struct TRANS_PT_SHOP {
+	int		size , code;
+	int		WParam;				// to the server: LIST or BUY (Item[0]); back: LIST, BOUGHT, NOGOLD, GONE
+	int		Paid;				// BOUGHT: the gold the server took
+	int		Count;
+	struct { DWORD dwCode; int Price; char szName[40]; } Item[PT_SHOP_ITEMS];
+};
 // server -> client: the helper NPCs' beginner buff (rsBeginnerBuff_*, OnSever.cpp).
 // WParam = seconds left (0 = none), LParam = helper | tier<<8 | exp %<<16 | drop rate %<<24,
 // SParam = HP | MP<<16, EParam = absorption | full length in minutes<<16

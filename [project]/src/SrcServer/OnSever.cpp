@@ -18541,6 +18541,94 @@ int rsCheck_ChageJob( rsPLAYINFO *lpPlayInfo , int NewCnageJob )
 
 
 //아이템 특정 유저의 인벤토리보냄
+// ---- Premium Shop (client: sinbaram\sinMain.cpp sinShop*) ----
+// premium.txt, beside server.ini: one item per line, "CODE PRICE NAME" (// comment). It is
+// read at every request, so prices and items change without a restart.
+#define	PT_SHOP_FILE	"premium.txt"
+
+static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
+{
+	FILE *fp;
+	char szLine[128] , szCode[16];
+	int price , n , len , cnt;
+	DWORD dwCode;
+
+	ZeroMemory( lpShop , sizeof(TRANS_PT_SHOP) );
+	lpShop->code = smTRANSCODE_PT_SHOP;
+	lpShop->size = sizeof(TRANS_PT_SHOP);
+
+	fp = fopen( PT_SHOP_FILE , "r" );
+	if ( !fp ) return;
+	while( lpShop->Count<PT_SHOP_ITEMS && fgets( szLine , sizeof(szLine) , fp ) ) {
+		n = 0;
+		if ( sscanf( szLine , "%15s %d %n" , szCode , &price , &n )<2 || !n || price<=0 ) continue;
+
+		for( cnt=0;cnt<MAX_ITEM;cnt++ )
+			if ( sItem[cnt].CODE && lstrcmpi( szCode , sItem[cnt].LastCategory )==0 ) break;
+		if ( cnt>=MAX_ITEM ) continue;
+		dwCode = sItem[cnt].CODE;
+
+		len = lstrlen( szLine+n );
+		while( len>0 && (szLine[n+len-1]=='\n' || szLine[n+len-1]=='\r' || szLine[n+len-1]==' ') ) szLine[n+--len] = 0;
+		if ( !len ) continue;
+
+		lpShop->Item[lpShop->Count].dwCode = dwCode;
+		lpShop->Item[lpShop->Count].Price = price;
+		lstrcpyn( lpShop->Item[lpShop->Count].szName , szLine+n , sizeof(lpShop->Item[0].szName) );
+		lpShop->Count ++;
+	}
+	fclose( fp );
+}
+
+// make the item and hand it over, recorded in the server's inventory
+static int rsPtShop_Give( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
+{
+	TRANS_ITEMINFO	TransItemInfo;
+	psITEM	psItem;
+	int cnt;
+
+	for( cnt=0;cnt<DefaultItemCount;cnt++ ) {
+		if ( DefaultItems[cnt].Item.CODE!=dwItemCode || DefaultItems[cnt].Item.UniqueItem ) continue;
+		CreateDefItem( &psItem.ItemInfo , &DefaultItems[cnt] );
+
+		TransItemInfo.code = smTRANSCODE_PUTITEM;
+		TransItemInfo.size = sizeof(TRANS_ITEMINFO);
+		memcpy( &TransItemInfo.Item , &psItem.ItemInfo , sizeof( sITEMINFO ) );
+		rsRegist_ItemSecCode( lpPlayInfo , &TransItemInfo , 1 );
+		rsAddInvenItem( lpPlayInfo , TransItemInfo.Item.CODE , TransItemInfo.Item.ItemHeader.Head , TransItemInfo.Item.ItemHeader.dwChkSum );
+		return lpPlayInfo->lpsmSock->Send2( (char *)&TransItemInfo , TransItemInfo.size , TRUE );
+	}
+	return FALSE;
+}
+
+// everything is decided here: the price comes from premium.txt, never from the client
+static void rsRecvPtShop( rsPLAYINFO *lpPlayInfo , TRANS_PT_SHOP *lpReq )
+{
+	TRANS_PT_SHOP shop;
+	int cnt;
+
+	if ( !lpPlayInfo || !lpPlayInfo->lpsmSock || !lpPlayInfo->smCharInfo.szName[0] ) return;
+	rsPtShop_Load( &shop );
+
+	if ( lpReq->WParam==PT_SHOP_BUY ) {
+		shop.WParam = PT_SHOP_GONE;		// removed or repriced since the client's list
+		for( cnt=0;cnt<shop.Count;cnt++ ) {
+			if ( shop.Item[cnt].dwCode!=lpReq->Item[0].dwCode || shop.Item[cnt].Price!=lpReq->Item[0].Price ) continue;
+			if ( lpPlayInfo->ServerMoney<shop.Item[cnt].Price )
+				shop.WParam = PT_SHOP_NOGOLD;
+			else if ( rsPtShop_Give( lpPlayInfo , shop.Item[cnt].dwCode ) ) {
+				lpPlayInfo->SubServerMoney( shop.Item[cnt].Price , WHERE_BUY_ITEM );
+				lpPlayInfo->UnsaveMoney = lpPlayInfo->ServerMoney;
+				shop.Paid = shop.Item[cnt].Price;
+				shop.WParam = PT_SHOP_BOUGHT;
+			}
+			break;
+		}
+	}
+
+	lpPlayInfo->lpsmSock->Send2( (char *)&shop , shop.size , TRUE );
+}
+
 int rsPutItem( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
 {
 	TRANS_ITEMINFO	TransItemInfo;
@@ -26697,6 +26785,10 @@ pRetry:
 		case smTRANSCODE_STARPOINT:
 			//별 포인트 정보
 			rsRecvStarPoint( lpPlayInfo ,  (smTRANS_COMMAND *)SockInfo->Buff );
+			break;
+
+		case smTRANSCODE_PT_SHOP:
+			rsRecvPtShop( lpPlayInfo , (TRANS_PT_SHOP *)SockInfo->Buff );
 			break;
 
 		case smTRANSCODE_CLANMONEY:

@@ -287,6 +287,8 @@ LPFN_CheckMem	fnChkMem2;
 //경험치와 돈 거래 금액을 토탈에 기록한다
 static int	CompWareHouseMoney = 0;
 
+void sinShop_Recv( TRANS_PT_SHOP *lpShop );		// sinbaram\sinMain.cpp
+
 #ifdef PT_WEB
 // GM mode on this client follows the server: it goes on when the server answers "Command
 // Level" to a password ("/:name password") this client has just sent, and off again at the
@@ -2611,6 +2613,10 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 				AddChatBuff( (char *)( sinGM_GodMode ? "> God mode ON: life, mana and stamina stay full" : "> God mode OFF" ) , 0 );
 				ResetEnergyGraph( 4 );
 			}
+			break;
+
+		case smTRANSCODE_PT_SHOP:
+			sinShop_Recv( (TRANS_PT_SHOP *)pData->Buff );
 			break;
 
 		case smTRANSCODE_PT_EVENTS:

@@ -1,0 +1,9 @@
+// Premium Shop: itens vendidos por ouro. Uma linha por item: CODIGO PRECO NOME
+// Vale na hora, sem reiniciar o servidor. Sem acentos nos nomes. Maximo 12 itens.
+BI180   500000     EXP +100% (1 hora)
+BI143   5000000    EXP +100% (1 dia)
+BI144   25000000   EXP +100% (7 dias)
+BI178   300000     Third Eyes - mais drop (1 hora)
+BI181   300000     Vampiric Cuspid (1 hora)
+BI182   300000     Mana Recharging (1 hora)
+BI183   300000     Mana Reduce (1 hora)

@@ -162,6 +162,7 @@ extern int MatSod2Box[10];					// Help\box1..9 (a window in nine pieces) and Box
 extern LPDIRECTDRAWSURFACE4 lpbltr_ButtonBox;	// the leather button, 68x23
 #define	NOTICE_BUTTON_H		23
 #define	NOTICE_TEXT_IDLE	RGB(228,216,190)	// yellow under the pointer, like the game's OK/Cancel
+extern int dsHudCenterX();						// Drawsub.cpp: the centred HUD's shift
 #define	NOTICE_TEXT_HOVER	RGB(255,205,60)
 
 struct sinNOTICE_ROW { const char *text; int len; int y; int kind; };	// kind: 0 heading, 1 item, 2 rest of an item
@@ -296,9 +297,6 @@ static void sinNoticeLayout( HDC hdc )
 	y = top+h-35;					// on the panel of the bottom pieces
 	SetRect( &sinNoticeHelp , WinSizeX/2-170 , y , WinSizeX/2-10 , y+NOTICE_BUTTON_H );
 	SetRect( &sinNoticeButton , WinSizeX/2+10 , y , WinSizeX/2+170 , y+NOTICE_BUTTON_H );
-
-	len = sinNoticeWidth( hdc , NOTICE_NAME , lstrlen(NOTICE_NAME) )+32;
-	SetRect( &sinNoticeCorner , (WinSizeX-len)/2 , 4 , (WinSizeX+len)/2 , 4+NOTICE_BUTTON_H );
 	sinNoticeLaidOut = WinSizeX;
 }
 
@@ -486,14 +484,251 @@ void sinOptionDraw()
 	dsDrawOffsetArray = OldArray;
 }
 
+// ---- the Premium Shop: items sold for the character's gold. The server owns the list, the
+// prices (premium.txt beside server.ini) and the sale (SrcServer\OnSever.cpp rsRecvPtShop).
+#define	SHOP_NAME		"Premium Shop"
+#define	SHOP_ROW_H		28
+
+static TRANS_PT_SHOP	sinShopList;		// as the server sent it
+static int	sinShopOpen = 0 , sinShopHave = 0 , sinShopBusy = 0;
+static int	sinShopConfirm = -1;			// the row waiting for a second click
+static char	sinShopMsg[96];
+static RECT	sinShopWindow , sinShopCross , sinShopOk , sinShopCorner , sinShopBuy[PT_SHOP_ITEMS];
+
+static void sinShopSend( int What , int Item )
+{
+	TRANS_PT_SHOP req;
+
+	ZeroMemory( &req , sizeof(req) );
+	req.code = smTRANSCODE_PT_SHOP;
+	req.size = sizeof(req);
+	req.WParam = What;
+	if ( What==PT_SHOP_BUY ) memcpy( &req.Item[0] , &sinShopList.Item[Item] , sizeof(req.Item[0]) );
+	if ( smWsockServer ) smWsockServer->Send( (char *)&req , req.size , TRUE );
+}
+
+static void sinShopShow()
+{
+	sinShopOpen = 1;
+	sinShopHave = sinShopBusy = 0;
+	sinShopConfirm = -1;
+	sinShopMsg[0] = 0;
+	sinShopSend( PT_SHOP_LIST , 0 );
+}
+
+// netplay.cpp: the list, or the answer to a purchase (the item itself comes before it)
+void sinShop_Recv( TRANS_PT_SHOP *lpShop )
+{
+	int cnt;
+
+	memcpy( &sinShopList , lpShop , sizeof(sinShopList) );
+	if ( sinShopList.Count<0 || sinShopList.Count>PT_SHOP_ITEMS ) sinShopList.Count = 0;
+	for( cnt=0;cnt<PT_SHOP_ITEMS;cnt++ )
+		sinShopList.Item[cnt].szName[sizeof(sinShopList.Item[cnt].szName)-1] = 0;
+	sinShopHave = 1;
+	sinShopBusy = 0;
+	sinShopConfirm = -1;
+
+	if ( sinShopList.WParam==PT_SHOP_BOUGHT && sinShopList.Paid>0 ) {
+		sinMinusMoney( sinShopList.Paid );	// the server has taken it already
+		SaveGameData();
+		lstrcpy( sinShopMsg , "Comprado! O item esta no inventario." );
+	}
+	if ( sinShopList.WParam==PT_SHOP_NOGOLD ) lstrcpy( sinShopMsg , "Ouro insuficiente." );
+	if ( sinShopList.WParam==PT_SHOP_GONE ) lstrcpy( sinShopMsg , "A lista mudou. Confira os precos." );
+}
+
+static int sinShopFits( DWORD Code )
+{
+	int cnt;
+	sITEM item;
+
+	for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
+		if ( sItem[cnt].CODE!=Code ) continue;
+		memcpy( &item , &sItem[cnt] , sizeof(sITEM) );
+		return cInvenTory.CheckSetEmptyArea( &item );
+	}
+	return FALSE;
+}
+
+static void sinShopNumber( char *out , int value )		// 1.234.567
+{
+	char raw[16];
+	int cnt , len , n = 0;
+
+	wsprintf( raw , "%d" , value );
+	len = lstrlen( raw );
+	for( cnt=0;cnt<len;cnt++ ) {
+		if ( cnt && (len-cnt)%3==0 && raw[cnt-1]!='-' ) out[n++] = '.';
+		out[n++] = raw[cnt];
+	}
+	out[n] = 0;
+}
+
+static void sinShopLayout()
+{
+	int cnt , w , h , x , y , rows;
+
+	rows = sinShopHave && sinShopList.Count>0 ? sinShopList.Count : 3;
+	w = 540;
+	h = 74 + rows*SHOP_ROW_H + 86;
+	x = (WinSizeX-w)/2;
+	y = (WinSizeY-h)/2;
+	SetRect( &sinShopWindow , x , y , x+w , y+h );
+	SetRect( &sinShopCross , x+w-34 , y+11 , x+w-12 , y+33 );
+	for( cnt=0;cnt<PT_SHOP_ITEMS;cnt++ )
+		SetRect( &sinShopBuy[cnt] , x+w-126 , y+74+cnt*SHOP_ROW_H , x+w-22 , y+74+cnt*SHOP_ROW_H+NOTICE_BUTTON_H );
+	SetRect( &sinShopOk , WinSizeX/2-80 , y+h-35 , WinSizeX/2+80 , y+h-35+NOTICE_BUTTON_H );
+}
+
+static void sinShopClick()
+{
+	int cnt;
+
+	sinShopLayout();
+	if ( sinNoticeInside( &sinShopOk ) || sinNoticeInside( &sinShopCross ) ) {
+		sinShopOpen = 0;
+		return;
+	}
+	if ( !sinShopHave || sinShopBusy ) return;
+	for( cnt=0;cnt<sinShopList.Count;cnt++ ) {
+		if ( !sinNoticeInside( &sinShopBuy[cnt] ) ) continue;
+		if ( sinChar->Money<sinShopList.Item[cnt].Price ) {
+			lstrcpy( sinShopMsg , "Ouro insuficiente." );
+			sinShopConfirm = -1;
+		}
+		else if ( !sinShopFits( sinShopList.Item[cnt].dwCode ) ) {
+			lstrcpy( sinShopMsg , "Sem espaco no inventario." );
+			sinShopConfirm = -1;
+		}
+		else if ( sinShopConfirm!=cnt ) {		// spending gold takes a second click
+			sinShopConfirm = cnt;
+			lstrcpy( sinShopMsg , "Clique em CONFIRMAR para comprar." );
+		}
+		else {
+			sinShopBusy = 1;
+			sinShopConfirm = -1;
+			lstrcpy( sinShopMsg , "Comprando..." );
+			sinShopSend( PT_SHOP_BUY , cnt );
+		}
+		return;
+	}
+	sinShopConfirm = -1;
+}
+
+static void sinShopDraw()
+{
+	HDC		hdc;
+	int		cnt , left , top , OldArray;
+	RECT	rc;
+	char	szGold[24] , szLine[64];
+
+	if ( !sinShopOpen ) return;
+	sinShopLayout();
+	left = sinShopWindow.left;
+	top = sinShopWindow.top;
+
+	OldArray = dsDrawOffsetArray;
+	dsDrawOffsetArray = dsARRAY_TOP;
+	lpD3DDevice->BeginScene();
+	sinNoticeFill( RGBA_MAKE( 10,9,8,210 ) , left+8 , top+8 , sinShopWindow.right-left-16 , sinShopWindow.bottom-top-46 );
+	sinNoticeFrame( &sinShopWindow );
+	dsDrawTexImage( MatSod2Box[9] , left+7 , top+37 , sinShopWindow.right-left-14 , 16 , 255 );
+	lpD3DDevice->EndScene();
+
+	if ( sinShopHave )
+		for( cnt=0;cnt<sinShopList.Count;cnt++ ) sinNoticeSkin( &sinShopBuy[cnt] );
+	sinNoticeSkin( &sinShopOk );
+
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	SetRect( &rc , left , top+8 , sinShopWindow.right , top+38 );
+	sinNoticeLabel( hdc , &rc , SHOP_NAME , RGB(255,220,140) );
+	sinShopNumber( szGold , sinChar->Money );
+	wsprintf( szLine , "Seu ouro: %s" , szGold );
+	SetRect( &rc , left , top+46 , sinShopWindow.right , top+70 );
+	sinNoticeLabel( hdc , &rc , szLine , RGB(255,205,60) );
+
+	if ( !sinShopHave || !sinShopList.Count ) {
+		SetRect( &rc , left , top+74 , sinShopWindow.right , top+74+3*SHOP_ROW_H );
+		sinNoticeLabel( hdc , &rc , sinShopHave ? "Nada a venda no momento." : "Carregando..." , RGB(228,228,232) );
+	}
+	else for( cnt=0;cnt<sinShopList.Count;cnt++ ) {
+		SetTextColor( hdc , RGB(228,228,232) );
+		dsTextLineOut( hdc , left+28 , sinShopBuy[cnt].top+4 , sinShopList.Item[cnt].szName , lstrlen(sinShopList.Item[cnt].szName) );
+		sinShopNumber( szGold , sinShopList.Item[cnt].Price );
+		SetTextColor( hdc , sinShopList.Item[cnt].Price<=sinChar->Money ? RGB(255,240,210) : RGB(190,100,90) );
+		dsTextLineOut( hdc , sinShopBuy[cnt].left-12-sinNoticeWidth( hdc , szGold , lstrlen(szGold) ) , sinShopBuy[cnt].top+4 , szGold , lstrlen(szGold) );
+		sinNoticeButtonLabel( hdc , &sinShopBuy[cnt] , sinShopConfirm==cnt ? "CONFIRMAR" : "COMPRAR" );
+	}
+
+	SetRect( &rc , left , sinShopWindow.bottom-70 , sinShopWindow.right , sinShopWindow.bottom-46 );
+	sinNoticeLabel( hdc , &rc , sinShopMsg , RGB(255,240,210) );
+	sinNoticeButtonLabel( hdc , &sinShopOk , "FECHAR" );
+	sinNoticeButtonLabel( hdc , &sinShopCross , "X" );
+	lpDDSBack->ReleaseDC( hdc );
+	dsDrawOffsetArray = OldArray;
+}
+
+// The updates and Premium Shop buttons, right after the HUD's last button (the X). Where the
+// window has no room beside the HUD they are stacked, or else sit at the top of the screen.
+static void sinCornerDraw()
+{
+	HDC		hdc;
+	int		w1 , w2 , w , x , y , room , OldArray;
+
+	if ( sinNoticeOpen || sinOptionOpen || sinShopOpen ) return;
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	w1 = sinNoticeWidth( hdc , NOTICE_NAME , lstrlen(NOTICE_NAME) )+24;
+	w2 = sinNoticeWidth( hdc , SHOP_NAME , lstrlen(SHOP_NAME) )+24;
+	lpDDSBack->ReleaseDC( hdc );
+
+	x = dsHudCenterX()+800+6;			// the HUD is laid out 800 wide
+	room = WinSizeX-x-4;
+	y = WinSizeY-38;					// level with the HUD's buttons
+	if ( room>=w1+w2+4 ) {
+		SetRect( &sinNoticeCorner , x , y , x+w1 , y+NOTICE_BUTTON_H );
+		SetRect( &sinShopCorner , x+w1+4 , y , x+w1+4+w2 , y+NOTICE_BUTTON_H );
+	}
+	else if ( room>=w1 && room>=w2 ) {
+		w = w1>w2 ? w1 : w2;
+		SetRect( &sinNoticeCorner , x , y-26 , x+w , y-26+NOTICE_BUTTON_H );
+		SetRect( &sinShopCorner , x , y , x+w , y+NOTICE_BUTTON_H );
+	}
+	else {
+		x = (WinSizeX-w1-w2-4)/2;
+		SetRect( &sinNoticeCorner , x , 4 , x+w1 , 4+NOTICE_BUTTON_H );
+		SetRect( &sinShopCorner , x+w1+4 , 4 , x+w1+4+w2 , 4+NOTICE_BUTTON_H );
+	}
+	if ( sinNoticeCount<=0 ) SetRect( &sinNoticeCorner , 0 , 0 , 0 , 0 );
+
+	OldArray = dsDrawOffsetArray;
+	dsDrawOffsetArray = dsARRAY_TOP;
+	if ( sinNoticeCount>0 ) sinNoticeSkin( &sinNoticeCorner );
+	sinNoticeSkin( &sinShopCorner );
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	if ( sinNoticeCount>0 ) sinNoticeButtonLabel( hdc , &sinNoticeCorner , NOTICE_NAME );
+	sinNoticeButtonLabel( hdc , &sinShopCorner , SHOP_NAME );
+	lpDDSBack->ReleaseDC( hdc );
+	dsDrawOffsetArray = OldArray;
+}
+
 int sinNotice_Open()
 {
-	return sinOptionOpen || (sinNoticeCount>0 && sinNoticeOpen);
+	return sinShopOpen || sinOptionOpen || (sinNoticeCount>0 && sinNoticeOpen);
 }
 
 int sinNotice_KeyDown( int key )
 {
 	if ( !sinNotice_Open() ) return FALSE;		// open: no key reaches the game
+	if ( sinShopOpen ) {
+		if ( key==VK_ESCAPE || key==VK_RETURN ) sinShopOpen = 0;
+		return TRUE;
+	}
 	if ( sinOptionOpen ) {
 		if ( key==VK_ESCAPE || key==VK_RETURN ) sinOptionOpen = 0;
 		return TRUE;
@@ -506,6 +741,10 @@ int sinNotice_KeyDown( int key )
 
 int sinNotice_LButtonDown()
 {
+	if ( sinShopOpen ) {		// the Premium Shop takes every click
+		sinShopClick();
+		return TRUE;
+	}
 	if ( sinOptionOpen ) {		// the Settings window takes every click
 		sinOptionClick();
 		return TRUE;
@@ -513,6 +752,10 @@ int sinNotice_LButtonDown()
 	if ( ExitButtonClick && sinMenuBottonPosi==4 ) {	// "Settings" in the Help/Quit menu
 		ExitButtonClick = 0;
 		sinOption_Show();
+		return TRUE;
+	}
+	if ( !sinNoticeOpen && sinNoticeInside( &sinShopCorner ) ) {
+		sinShopShow();
 		return TRUE;
 	}
 	if ( sinNoticeCount<=0 ) return FALSE;
@@ -539,7 +782,7 @@ void sinNoticeDraw()
 	sinNOTICE_ROW *row;
 
 	if ( sinNoticeCount<0 ) sinNoticeLoad();
-	if ( !sinNoticeCount ) return;
+	if ( !sinNoticeCount || !sinNoticeOpen ) return;
 	if ( sinNoticeLaidOut!=WinSizeX ) {
 		lpDDSBack->GetDC( &hdc );
 		SelectObject( hdc , sinBoldFont );
@@ -573,8 +816,6 @@ void sinNoticeDraw()
 		sinNoticeSkin( &sinNoticeHelp );
 		sinNoticeSkin( &sinNoticeButton );
 	}
-	else
-		sinNoticeSkin( &sinNoticeCorner );
 
 	lpDDSBack->GetDC( &hdc );
 	SelectObject( hdc , sinBoldFont );
@@ -598,8 +839,6 @@ void sinNoticeDraw()
 		sinNoticeLabel( hdc , &sinNoticeHelp , NOTICE_SUPPORT , RGB(150,135,115) );		// not yet
 		sinNoticeButtonLabel( hdc , &sinNoticeCross , "X" );
 	}
-	else
-		sinNoticeButtonLabel( hdc , &sinNoticeCorner , NOTICE_NAME );
 	lpDDSBack->ReleaseDC( hdc );
 	dsDrawOffsetArray = OldArray;
 }
@@ -751,8 +990,10 @@ void sinDraw()
 		cMessageBox.Draw();		
 	lpD3DDevice->EndScene();
 	cMessageBox.DrawMessageText();
+	sinCornerDraw();
 	sinNoticeDraw();
 	sinOptionDraw();
+	sinShopDraw();
 
 	dsDrawOffsetArray = dsARRAY_TOP;
 
