@@ -21,6 +21,8 @@ jobs:
           git checkout
       - name: Build server.exe
         shell: pwsh
+        env:
+          _LINK_: /MAP   # server.map, to name the function behind a crash address
         run: |
           $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
           # a bracket-free path for MSBuild
@@ -39,6 +41,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: server-exe
-          path: C:\pt\bin\ReleaseGLx64\server.exe
+          path: |
+            C:\pt\bin\ReleaseGLx64\server.exe
+            C:\pt\bin\ReleaseGLx64\server.map
           retention-days: 7
           if-no-files-found: error
