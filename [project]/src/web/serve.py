@@ -61,20 +61,35 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
     def send_head(self):
-        """Serve <file>.gz (made ahead of time) to browsers that accept gzip. Game
-        data files have theirs in a tree of their own, data-gz (web\\gzip_data.py)."""
+        """Serve <file>.br or <file>.gz (made ahead of time) to browsers that accept
+        them. Game data files have theirs in a tree of their own, data-gz
+        (web\\gzip_data.py, web\\brotli_data.js)."""
         path = self.translate_path(self.path)
         packed_path = path + '.gz'
         if self.path.startswith('/data/'):
             rel = os.path.relpath(path, data)
             record_access(rel)
             packed_path = os.path.join(root, 'data-gz', rel + '.gz')
+        accepted = [e.split(';')[0].strip() for e in self.headers.get('Accept-Encoding', '').split(',')]
         try:
-            plain, packed = os.stat(path), os.stat(packed_path)
+            plain = os.stat(path)
         except OSError:
             return super().send_head()
-        if ('gzip' not in self.headers.get('Accept-Encoding', '')
-                or int(packed.st_mtime) < int(plain.st_mtime)):
+        packed = None
+        # brotli first. Its copy carries the exact time of the file it was made from,
+        # so a file replaced (or rolled back) since then is never sent from it
+        for coding, name in (('br', packed_path[:-3] + '.br'), ('gzip', packed_path)):
+            if coding not in accepted:
+                continue
+            try:
+                st = os.stat(name)
+            except OSError:
+                continue
+            fresh = int(st.st_mtime) == int(plain.st_mtime) if coding == 'br' else int(st.st_mtime) >= int(plain.st_mtime)
+            if fresh:
+                packed, packed_path = st, name
+                break
+        if packed is None:
             return super().send_head()
         modified = self.date_time_string(packed.st_mtime)
         if self.headers.get('If-Modified-Since') == modified:
@@ -84,7 +99,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         body = open(packed_path, 'rb')
         self.send_response(200)
         self.send_header('Content-type', self.guess_type(path))
-        self.send_header('Content-Encoding', 'gzip')
+        self.send_header('Content-Encoding', coding)
         self.send_header('Vary', 'Accept-Encoding')
         self.send_header('Content-Length', str(packed.st_size))
         self.send_header('X-PT-Size', str(plain.st_size))   # for progress bars

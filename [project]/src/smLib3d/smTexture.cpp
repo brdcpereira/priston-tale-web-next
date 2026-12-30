@@ -633,7 +633,14 @@ int smTEXTURE::ReadTexture()
 
 			LeaveCriticalSection( &cTextureSection );		//크리티칼 섹션 해제
 
+#ifdef PT_WEB
+			// browser: handling messages waits for a display frame (~16 ms), and at one call per 8
+			// textures that was 0.4 s per model on the character screen: by the clock instead
+			static DWORD s_dwTurn = 0;
+			if ( GetTickCount()-s_dwTurn>100 ) { smPlayWindowMessage(); s_dwTurn = GetTickCount(); }
+#else
 			if ( (ReadCount&0x7)==0 )	smPlayWindowMessage();	//메세지 처리
+#endif
 		}
 	}
 

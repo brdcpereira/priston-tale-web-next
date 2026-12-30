@@ -1,3 +1,8 @@
+Update 1.0.4
+Correcoes
+- Criar personagem: escolher a tribo ficou bem mais rapido
+- Downloads cerca de 20% menores
+
 Update 1.0.3
 Carregamento
 - Menos dados para baixar antes do login
