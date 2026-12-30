@@ -52,14 +52,9 @@
 
 	function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 
-	// the box the canvas scales into: the whole screen in fullscreen; otherwise the full browser
-	// window (less the page's own 12px padding all round) - no extra cap, so windowed play
-	// actually fills the window instead of sitting in a small box in the middle of it
+	// the box the canvas scales into: the whole browser window (in fullscreen: the screen)
 	function viewportBox() {
-		if (isFullscreen()) return { w: window.innerWidth, h: window.innerHeight };
-		var w = Math.max(320, window.innerWidth - 24);
-		var h = Math.max(320, window.innerHeight - 24);
-		return { w: w, h: h };
+		return { w: Math.max(320, window.innerWidth), h: Math.max(320, window.innerHeight) };
 	}
 
 	function layout() {

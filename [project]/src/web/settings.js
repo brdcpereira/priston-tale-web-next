@@ -57,17 +57,24 @@
 		if (r > 2) return '21:9 ultrawide';
 		return r.toFixed(2) + ':1';
 	}
-	// "Auto": the monitor the page is on, in real pixels, so fullscreen is drawn 1:1
+	// "Auto": the browser window, in real pixels, so it is drawn 1:1 (in fullscreen: the monitor)
 	function pickAutoRes() {
 		var dpr = window.devicePixelRatio || 1;
-		var w = Math.round((screen.width || 1024) * dpr), h = Math.round((screen.height || 768) * dpr);
+		var w = Math.round((window.innerWidth || 1024) * dpr), h = Math.round((window.innerHeight || 768) * dpr);
 		if (w * h > AUTO_MAX_PIXELS) { var k = Math.sqrt(AUTO_MAX_PIXELS / (w * h)); w = Math.round(w * k); h = Math.round(h * k); }
 		if (w < GAME_MIN_W || h < GAME_MIN_H) { w = Math.max(w, GAME_MIN_W); h = Math.max(h, GAME_MIN_H); }
 		return { w: w, h: h };
 	}
 	function resolveRes(value) {
 		var m = /^(\d+)x(\d+)$/.exec(value || '');
-		return m ? { w: +m[1], h: +m[2] } : pickAutoRes();
+		return fitWindow(m ? { w: +m[1], h: +m[2] } : pickAutoRes());
+	}
+	// the picture fills the window: a resolution says how many pixels are drawn, the window
+	// gives their shape (never narrower than 4:3: the HUD needs the width)
+	function fitWindow(res) {
+		var a = Math.max(4/3, Math.min(3.6, (window.innerWidth || res.w) / (window.innerHeight || res.h)));
+		var h = Math.max(GAME_MIN_H, Math.round(Math.sqrt(res.w * res.h / a))), w = Math.round(h * a);
+		return { w: w + (w & 1), h: h + (h & 1) };
 	}
 	// the game size for a resolution and a UI size: uiLines tall (never below 800x600,
 	// never above the resolution itself), as wide as the resolution's shape; even sizes
@@ -114,6 +121,15 @@
 		Module.ptRenderSize = (game.w != res.w || game.h != res.h) ? { w: res.w, h: res.h } : null;
 		Module.ptDisplayReq = { v: ++displayV, gw: game.w, gh: game.h, pw: res.w, ph: res.h };
 	}
+	// a resized window (or fullscreen on / off) changes the picture's shape
+	var resizeTimer = 0;
+	window.addEventListener('resize', function () {
+		clearTimeout(resizeTimer);
+		resizeTimer = setTimeout(function () {
+			var res = resolveRes(s.resolution == 'auto' ? null : s.resolution), req = Module.ptDisplayReq;
+			if (!req || req.pw != res.w || req.ph != res.h) pushDisplay();
+		}, 300);
+	});
 
 	// ---- game file patches (before the game reads them) ----
 	Module.ptFilePatches = Module.ptFilePatches || [];

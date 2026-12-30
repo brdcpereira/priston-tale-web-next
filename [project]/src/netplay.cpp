@@ -286,6 +286,15 @@ LPFN_CheckMem	fnChkMem2;
 
 //경험치와 돈 거래 금액을 토탈에 기록한다
 static int	CompWareHouseMoney = 0;
+
+#ifdef PT_WEB
+// GM mode on this client follows the server: it goes on when the server answers "Command
+// Level" to a password ("/:name password") this client has just sent, and off again at the
+// next connection (the server's level ends with the connection).
+void PtGm_Set( BOOL bOn );			// Winmain.cpp
+static DWORD s_PtGmAsked = 0;		// when the password was sent (0: not waiting)
+static int s_PtGmOn = 0;
+#endif
 int	WareHouseSubMoney = 0;					//창고에서 나온 누적 금액
 int TotalSubMoney = 0;						//돈이 나간 금액
 int TotalAddMoney = 0;						//돈이 들어온 금액
@@ -2208,6 +2217,15 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 			//NPC 캐릭터가 대화를 ...
 
 			lpTransChatMessage = (TRANS_CHATMESSAGE *)pData->Buff;
+
+#ifdef PT_WEB
+			if ( s_PtGmAsked && dwPlayTime-s_PtGmAsked<10000 && lpTransChatMessage->dwIP==1 &&
+				strstr( lpTransChatMessage->szMessage , "Command Level (" ) ) {
+				s_PtGmAsked = 0;
+				s_PtGmOn = TRUE;
+				PtGm_Set( TRUE );
+			}
+#endif
 
 			lpChar = FindAutoPlayer( lpTransChatMessage->dwObjectSerial );
 			if ( lpChar && lpTransChatMessage->dwIP!=4 ) { //&& lpChar->smCharInfo.State!=smCHAR_STATE_USER ) {
@@ -4733,6 +4751,9 @@ int SendChatMessageToServer( char *szChatMessage )
 
 	if ( szChatMessage[0]=='/' && ( szChatMessage[1]==';' || szChatMessage[1]==':' ) ) WhispFlag=TRUE;
 	else WhispFlag=FALSE;
+#ifdef PT_WEB
+	if ( WhispFlag && szChatMessage[1]==':' ) s_PtGmAsked = dwPlayTime;
+#endif
 
 	if ( dwLastChatTime && dwLastChatTime>dwPlayTime ) return FALSE;
 
@@ -6312,6 +6333,12 @@ int NetWorkPlay()
 		SendPlayDataToServer();
 
 		//서버에 권한 설정
+#ifdef PT_WEB
+		if ( s_PtGmOn ) {
+			s_PtGmOn = 0;
+			PtGm_Set( FALSE );
+		}
+#endif
 		if ( smConfig.DebugMode ) SendAdminMode( TRUE );
 
 
