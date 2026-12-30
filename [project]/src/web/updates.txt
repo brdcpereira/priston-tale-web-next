@@ -1,0 +1,30 @@
+Update 1.0.3
+Carregamento
+- Menos dados para baixar antes do login
+- Vai direto do carregamento para o login, sem a imagem de abertura
+- Sons e tela de personagem carregam depois, sem segurar o login
+- O que ja veio no pacote do jogo nao e baixado de novo
+Interface
+- Botao Updates e Suporte no topo, ao centro, sem cobrir o alvo
+- Historico com os updates anteriores
+
+Update 1.0.2
+Desempenho
+- Mac: o jogo ficou bem mais fluido, perto de 60 FPS em ate 2560x1440
+Carregamento
+- O login abre direto, sem esperar a abertura
+- Menos dados para baixar antes do login
+- Tela de personagem e interface sao baixadas em segundo plano
+- Dados comprimidos e objetos dos mapas baixados em paralelo
+Correcoes
+- Excluir personagem nao trava mais o jogo
+- Sair do jogo volta para a tela de login
+Novidades
+- Esta janela: fecha com Esc ou Enter e reabre pelo botao no canto
+
+Update 1.0.1
+- Servidor original em C++: monstros, ataques, skills e pet como no jogo original
+- Personagem novo recebe um kit ao entrar: arma, defesa, pet, EXP +100%, presa vampirica
+- O jogo abre direto na tela de login
+- Distribuidor de itens ativo
+- Sem neve de Natal nos mapas

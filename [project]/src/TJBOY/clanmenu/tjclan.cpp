@@ -22,6 +22,7 @@
 #include "..\\..\\HoBaram\\HoTextFile.h"
 
 #include "tjclan.h"
+#include "..\\..\\netplay.h"	// PlayRecvMessageQue
 #include "tjscroll.h"
 #include "cE_Cmake.h"
 #include "cE_chip.h"
@@ -674,15 +675,30 @@ void clanMENU_INIT(int setN)
 
 
 //hoLogin.cpp에서 사용함.
+// The clan answer comes through this thread (with in-game clans the request is sent and the
+// reply received as window messages), so waiting has to handle them: a bare loop froze the
+// browser page on every character deletion. FALSE after 20 s.
+static BOOL ClanDeleteWait( DWORD dwStart )
+{
+	MSG msg;
+	while ( PeekMessage( &msg , 0 , 0 , 0 , PM_REMOVE ) ) {
+		TranslateMessage( &msg );
+		DispatchMessage( &msg );
+	}
+	PlayRecvMessageQue();
+	Sleep( 10 );
+	return GetCurrentTime()-dwStart < 20000;
+}
+
 int isDELETE_character(char *charName) 
 {
 	if(!bCheckHostNameandPort) return 1;		//1은 캐릭터를 지워도된다는뜻
 
 
 	int web_DB_state_FLAG_WAIT();
-	while(1) {
-		if(web_DB_state_FLAG_WAIT() == 1) 
-			break;
+	DWORD dwWaitStart = GetCurrentTime();
+	while( web_DB_state_FLAG_WAIT() != 1 ) {
+		if( !ClanDeleteWait( dwWaitStart ) ) return 103;
 	}
 
 
@@ -706,11 +722,11 @@ int isDELETE_character(char *charName)
 
 		if(cldata.myPosition != 0) 
 			break;
+		if( !ClanDeleteWait( dwWaitStart ) ) return 103;
 	}
 
-	while(1) {
-		if(web_DB_state_FLAG_WAIT() == 1) 
-			break;
+	while( web_DB_state_FLAG_WAIT() != 1 ) {
+		if( !ClanDeleteWait( dwWaitStart ) ) return 103;
 	}
 
 	/*

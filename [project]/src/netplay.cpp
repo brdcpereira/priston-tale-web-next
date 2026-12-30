@@ -2198,7 +2198,7 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 			//메세지 박스 출력 요구
 			lpTransChatMessage = (TRANS_CHATMESSAGE *)pData->Buff;
 			if ( lpTransChatMessage->dwObjectSerial==smNOTICE_LINE_MARK ) {
-				sinNoticeLine( lpTransChatMessage->dwIP&0xFFFF , lpTransChatMessage->dwIP>>16 , lpTransChatMessage->szMessage );
+				// notice.txt lines: not shown, the updates window reads updates.txt
 				break;
 			}
 			cMessageBox.ShowMessageEvent(lpTransChatMessage->szMessage);

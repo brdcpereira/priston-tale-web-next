@@ -38,6 +38,15 @@ void HoReLoad()
 	}
 }
 
+static HoLogin *NewLogin()
+{
+#ifdef _PLAY_MORYON
+	return new HoLogin(1);
+#else
+	return new HoLogin(0);
+#endif
+}
+
 int InitOpening()
 {
 	memset(CharacterName1, 0, sizeof(CharacterName1));
@@ -45,10 +54,12 @@ int InitOpening()
 	
 	InitCursor();
 
-#ifdef _PLAY_MORYON
-	lpLogin = new HoLogin(1);	
+#ifdef PT_WEB
+	// browser: the character screen (25 MB of pictures and models) is read once someone
+	// has logged in, not before the login box
+	lpLogin = WorkMode == LOGIN_MODE ? NewLogin() : NULL;
 #else
-	lpLogin = new HoLogin(0);	
+	lpLogin = NewLogin();
 #endif
 
 	lpOpening = new HoOpening();
@@ -69,7 +80,7 @@ int InitOpening()
 int DrawOpening()
 {
 	//int hoOldTime = GetCurrentTime();
-	if(lpOpening == NULL || lpLogin == NULL)
+	if(lpOpening == NULL || (WorkMode == LOGIN_MODE && lpLogin == NULL))
 		return FALSE;
 
 	if(WorkMode == OPENING_MODE)
@@ -100,13 +111,18 @@ int DrawOpening()
 static int GameErrorTimeCount = 0;
 int MainOpening()
 {
-	if(lpOpening == NULL || lpLogin == NULL)
+	if(lpOpening == NULL || (WorkMode == LOGIN_MODE && lpLogin == NULL))
 		return FALSE;
 	
 	if(WorkMode == OPENING_MODE)
 	{
 		if(lpOpening->Main() == 2)
 		{
+			if(lpLogin == NULL)
+			{
+				lpLogin = NewLogin();
+				ReadTextures();
+			}
 			lpLogin->Init();
 			WorkMode = LOGIN_MODE;
 		}

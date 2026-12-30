@@ -75,6 +75,7 @@
 				detail = mb(pack.got) + ' of ' + mb(pack.size) + speedText(pack);
 			}
 			if (frac != null && frac >= 1) show('big', 'Unpacking game data', null, 'Getting the files ready...', '');
+			else if (own && own.cached) show('big', 'Loading saved game data', frac, detail.replace(/ \u00b7.*/, ''), 'Read from this computer, not downloaded.');
 			else show('big', 'Downloading game data', frac, detail,
 				pack ? 'Only the first visit (and updates) download this. Later visits load it from your browser.' : '');
 		}
@@ -190,9 +191,15 @@
 	Module.setStatus = function (t) {
 		if (origSetStatus) origSetStatus.call(Module, t);
 		if (!starting) return;
-		if (!t || t == 'Running') { starting = false; box.hidden = true; drawPlay(); return; }
-		startText = t;
+		startText = !t || t == 'Running' ? 'Preparing' : t;
 		drawStart();
+	};
+	// after 'Running' the game still builds the login scene: the panel goes when that is drawn
+	// ('frame 60' in case a start-up skips the login screen)
+	var origPrint = Module.print;
+	Module.print = function (line) {
+		if (origPrint) origPrint(line);
+		if (starting && /^\[login\] ready|^\[ptgfx\] frame 60:/.test(String(line))) { starting = false; box.hidden = true; drawPlay(); }
 	};
 	drawStart();
 

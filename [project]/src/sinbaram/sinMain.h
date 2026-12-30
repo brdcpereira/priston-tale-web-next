@@ -95,7 +95,7 @@ extern smCHAR_INFO sinCharDisplay; //캐릭터 정보 구조체 (해킹방지용
 extern int sinbaram_Stop;
 
 // update notice: a window the first time a notice is seen, then a corner button
-void sinNoticeLine( int index , int total , const char *szLine );
 void sinNoticeDraw();
 int  sinNotice_LButtonDown();
 int  sinNotice_Open();
+int  sinNotice_KeyDown( int key );

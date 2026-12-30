@@ -19,6 +19,11 @@
 // to __pt_prefetch (smTexture.cpp ReadTextures; a request, so a sleeping service
 // worker wakes up); they download here several at once, and the game's own request
 // for a file still downloading waits for that download (one download per file).
+// Ahead of time (a second, slower queue, not shown on the download bar): the list
+// web\prefetch.txt, posted to __pt_prefetch_bg by web\update.js once the game is up
+// (character screen, interface images - files the game asks for one by one); at the
+// first map object (.smd) asked for in a Field folder, all of that folder's; and at the
+// first class model, the rest of its tribe's.
 var CACHE = 'pt-data-1';				// change to drop every stored file
 var CHECKED = ['data_startup.pack', 'data_manifest.txt'];
 var MANIFEST = 'data_manifest.txt';
@@ -59,10 +64,20 @@ self.addEventListener('fetch', function (e) {
 	var url = new URL(req.url);
 	if (url.origin != location.origin || url.search || url.pathname.indexOf(scopePath) != 0) return;
 	var rel = url.pathname.slice(scopePath.length);
-	if (rel == '__pt_prefetch' && req.method == 'POST') {
+	if ((rel == '__pt_prefetch' || rel == '__pt_prefetch_bg') && req.method == 'POST') {
 		// answered at once; the downloads keep the worker awake until they are done
 		e.respondWith(req.text().then(function (t) {
-			e.waitUntil(prefetch(t.split('\n').filter(Boolean)).catch(function () {}));
+			var list = t.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+			e.waitUntil(prefetch(list, rel == '__pt_prefetch_bg').catch(function () {}));
+			return new Response(null, { status: 204 });
+		}));
+		return;
+	}
+	if (rel == '__pt_have' && req.method == 'POST') {
+		var body = req.text();
+		packed = body.then(parsePacked);
+		e.respondWith(body.then(async function (t) {
+			await (await caches.open(CACHE)).put(req.url, new Response(t));
 			return new Response(null, { status: 204 });
 		}));
 		return;
@@ -94,6 +109,19 @@ function getVersions() {
 		.then(parseManifest)
 		.catch(function () { return new Map(); });
 	return versions;
+}
+
+// The files data_startup.pack brought (web\pre.js posts them): the game has them, so they
+// are not downloaded again ahead of time.
+var packed = null;
+function parsePacked(t) { return new Set(t.toLowerCase().split('\n').filter(Boolean)); }
+function getPacked() {
+	if (!packed) packed = caches.open(CACHE)
+		.then(function (c) { return c.match(new URL('__pt_have', self.registration.scope).href); })
+		.then(function (r) { return r ? r.text() : ''; })
+		.then(parsePacked)
+		.catch(function () { return new Set(); });
+	return packed;
 }
 
 function dataUrl(rel) {
@@ -130,6 +158,10 @@ function download(url, rel, entry, batch) {
 }
 
 async function dataFile(e, rel, quiet) {
+	var map = !quiet && /^(field\/.+\/)[^\/]+\.smd$/i.exec(rel);
+	if (map) e.waitUntil(warmMap(map[1].toLowerCase()).catch(function () {}));
+	var model = !quiet && /^char\/tmabcd\/m([1-8])\.smb$/i.exec(rel);
+	if (model) e.waitUntil(warmTribe(model[1] < '5' ? '1234' : '5678').catch(function () {}));
 	var entry = (await getVersions()).get(rel);
 	if (!entry) return fetch(e.request);			// not listed (or old manifest without hashes)
 	var cache = await caches.open(CACHE);
@@ -150,13 +182,52 @@ function pump() {
 		download(job.url, job.rel, job.entry, true).catch(function () {}).then(job.done).then(function () { running--; pump(); });
 	}
 }
-async function prefetch(rels) {
+// the slow queue leaves connections free for the files the game is waiting for
+var LOW_PARALLEL = 3;
+var lowQueue = [], lowRunning = 0;
+function pumpLow() {
+	while (lowRunning < LOW_PARALLEL && lowQueue.length) {
+		var job = lowQueue.shift();
+		lowRunning++;
+		fetchLow(job).catch(function () {}).then(job.done).then(function () { lowRunning--; pumpLow(); });
+	}
+}
+async function fetchLow(job) {
+	// waited in the queue: the game may have fetched it since
+	var hit = await (await caches.open(CACHE)).match(job.url);
+	if (hit && hit.headers.get('X-PT-Version') == job.entry.hash) return;
+	await download(job.url, job.rel, job.entry, 'quiet');
+}
+
+var warmed = new Set();
+// every listed file matching, ahead of the rest of the slow queue; once per key
+async function warm(key, matches) {
+	if (warmed.has(key)) return;
+	warmed.add(key);
+	var rels = new Set();
+	(await getVersions()).forEach(function (v) {
+		if (matches(v.rel.toLowerCase())) rels.add(v.rel);
+	});
+	await prefetch(Array.from(rels), true, true);
+}
+function warmMap(dir) {
+	return warm(dir, function (l) { return l.indexOf(dir) == 0 && l.endsWith('.smd'); });
+}
+// a class model (m1.smb .. m8.smb, some 30 MB) is asked for when a character of that class
+// is shown: the three others of the tribe are likely next (character creation)
+function warmTribe(classes) {
+	var re = new RegExp('^char/tmabcd/m[' + classes + ']\\.(smb|smd|inx)$');
+	return warm(classes, function (l) { return re.test(l); });
+}
+
+async function prefetch(rels, low, first) {
 	var man = await getVersions();
+	var have = await getPacked();
 	var cache = await caches.open(CACHE);
 	var seen = new Set(), jobs = [], size = 0;
 	async function add(name) {
 		var entry = man.get(name) || man.get(name.toLowerCase());
-		if (!entry || seen.has(entry.rel)) return;
+		if (!entry || seen.has(entry.rel) || have.has(entry.rel.toLowerCase())) return;
 		seen.add(entry.rel);
 		var url = dataUrl(entry.rel);
 		if (inflight.has(url)) return;
@@ -173,10 +244,17 @@ async function prefetch(rels) {
 		if (dot > 0) for (var k = 1; k <= 4; k++) await add(name.slice(0, dot) + '_mm' + k + name.slice(dot));
 	}
 	if (!jobs.length) return;
-	if (channel) channel.postMessage({ t: 'batch', files: jobs.length, size: size });
 	var all = jobs.map(function (j) { return new Promise(function (ok) { j.done = ok; }); });
-	queue.push.apply(queue, jobs);
-	pump();
+	if (low) {
+		if (first) lowQueue.unshift.apply(lowQueue, jobs);
+		else lowQueue.push.apply(lowQueue, jobs);
+		pumpLow();
+	}
+	else {
+		if (channel) channel.postMessage({ t: 'batch', files: jobs.length, size: size });
+		queue.push.apply(queue, jobs);
+		pump();
+	}
 	return Promise.all(all);
 }
 
@@ -191,7 +269,11 @@ async function checked(e, rel) {
 	var res;
 	try { res = await fetch(e.request.url, { cache: 'no-store', headers: cond }); }
 	catch (err) { if (hit) return hit; throw err; }		// server unreachable: use the stored copy
-	if (res.status == 304 && hit) return hit;
+	if (res.status == 304 && hit) {
+		var h = new Headers(hit.headers);
+		h.set('X-PT-Cached', '1');			// web\progress.js: read from disk, not downloaded
+		return new Response(hit.body, { status: 200, statusText: 'OK', headers: h });
+	}
 	if (res.status != 200) return res;
 	if (rel == MANIFEST) {
 		var text = res.clone().text();

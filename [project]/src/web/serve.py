@@ -57,17 +57,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             rel = os.path.normpath(p[len('/data/'):]).lstrip('\\/')
             if rel.startswith('..'):
                 return os.path.join(data, '__invalid__')
-            record_access(rel)
             return os.path.join(data, rel)
         return super().translate_path(path)
 
     def send_head(self):
-        """Serve <file>.gz (made ahead of time) to browsers that accept gzip."""
-        if self.path.startswith('/data/'):
-            return super().send_head()
+        """Serve <file>.gz (made ahead of time) to browsers that accept gzip. Game
+        data files have theirs in a tree of their own, data-gz (web\\gzip_data.py)."""
         path = self.translate_path(self.path)
+        packed_path = path + '.gz'
+        if self.path.startswith('/data/'):
+            rel = os.path.relpath(path, data)
+            record_access(rel)
+            packed_path = os.path.join(root, 'data-gz', rel + '.gz')
         try:
-            plain, packed = os.stat(path), os.stat(path + '.gz')
+            plain, packed = os.stat(path), os.stat(packed_path)
         except OSError:
             return super().send_head()
         if ('gzip' not in self.headers.get('Accept-Encoding', '')
@@ -78,7 +81,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_response(304)
             self.end_headers()
             return None
-        body = open(path + '.gz', 'rb')
+        body = open(packed_path, 'rb')
         self.send_response(200)
         self.send_header('Content-type', self.guess_type(path))
         self.send_header('Content-Encoding', 'gzip')

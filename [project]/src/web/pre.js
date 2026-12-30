@@ -140,7 +140,7 @@ Module['preRun'].push(function () {
 			var total = +(r.headers.get('X-PT-Size') || r.headers.get('Content-Length')) || 0, got = 0, chunks = [];
 			var reader = r.body.getReader(), lastPaint = Date.now();
 			// the page's loading panel (web\progress.js) shows these figures
-			Module['ptPack'] = { got: 0, size: total, t0: Date.now() };
+			Module['ptPack'] = { got: 0, size: total, t0: Date.now(), cached: !!r.headers.get('X-PT-Cached') };
 			function pump() {
 				return reader.read().then(function (res) {
 					if (res.done) return;
@@ -170,27 +170,36 @@ Module['preRun'].push(function () {
 		return [];
 	});
 
+	// the history shown by the game's "Updates e Suporte" window (sinbaram\sinMain.cpp)
+	var updates = isServer ? null : fetch('updates.txt', { cache: 'no-cache' })
+		.then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+		.catch(function () { return null; });
+
 	// In this order: start-up pack, then the saves over it, then the manifest
 	// without the files the game deleted.
 	addRunDependency('game-data');
-	Promise.all([manifest, startupPack, saves]).then(function (r) {
+	Promise.all([manifest, startupPack, saves, updates]).then(function (r) {
 		var man = r[0], buf = r[1], saved = r[2];
+		if (r[3]) FS.writeFile('/game/updates.txt', new Uint8Array(r[3]));
 
 		if (buf) {
 			try {
 				var dv = new DataView(buf.buffer), o = 8;
 				if (String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) !== 'PTPK') throw new Error('not a pack');
 				var count = dv.getUint32(4, true);
-				var dec = new TextDecoder();
+				var dec = new TextDecoder(), names = [];
 				for (var i = 0; i < count; i++) {
 					var n = dv.getUint16(o, true); o += 2;
 					var rel = dec.decode(buf.subarray(o, o + n)); o += n;
 					var size = dv.getUint32(o, true); o += 4;
 					mkdirs('/game/' + rel);
 					FS.writeFile('/game/' + rel, buf.subarray(o, o + size));
+					names.push(rel);
 					o += size;
 				}
 				console.log('[pre] start-up pack: ' + count + ' files');
+				// the service worker leaves these out of what it downloads ahead
+				if (!isServer) fetch('__pt_have', { method: 'POST', body: names.join('\n') }).catch(function () {});
 			} catch (e) { console.warn('start-up pack not used', e); }
 		}
 

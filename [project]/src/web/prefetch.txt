@@ -1,0 +1,1381 @@
+StartImage/login/CharacterSelect.wav
+cSelect/Login.smd
+cSelect/cs_01.BMP
+cSelect/se_poza03.TGA
+cSelect/new_mask03.BMP
+cSelect/line_light03.BMP
+cSelect/bg_CHECK.BMP
+cSelect/cs_ground_line.BMP
+cSelect/se_poza.BMP
+cSelect/se_roundpoza.BMP
+cSelect/opda.TGA
+cSelect/se_roundpoza01.BMP
+cSelect/op_line.BMP
+cSelect/sky_c.BMP
+cSelect/cs_ground_linetop.BMP
+cSelect/new_mask02.BMP
+cSelect/new_mask01.BMP
+cSelect/wo.bmp
+cSelect/op.BMP
+cSelect/doma_face01.TGA
+cSelect/doma_body01.BMP
+cSelect/doma_tag01.bmp
+StartImage/login/CharSelect/Bt_select.tga
+StartImage/login/CharSelect/Bt_back.tga
+StartImage/login/CharSelect/bt-Newchar.tga
+StartImage/login/CharSelect/Bt_exit.tga
+StartImage/login/CharSelect/Bt_delet.tga
+StartImage/login/UserCharacterInfo.tga
+StartImage/login/CharacterInfo.tga
+StartImage/login/CharSelect/mark_T.tga
+StartImage/login/CharSelect/T-tempscron.tga
+StartImage/login/CharSelect/mark_M.tga
+StartImage/login/CharSelect/T-Morion.tga
+StartImage/login/TmA01-01.tga
+StartImage/login/TmA01-02.tga
+StartImage/login/TmA02-01.tga
+StartImage/login/TmA02-02.tga
+StartImage/login/TmA03-01.tga
+StartImage/login/TmA03-02.tga
+StartImage/login/TmB01-01.tga
+StartImage/login/TmB01-02.tga
+StartImage/login/TmB02-01.tga
+StartImage/login/TmB02-02.tga
+StartImage/login/TmB03-01.tga
+StartImage/login/TmB03-02.tga
+StartImage/login/TmC01-01.tga
+StartImage/login/TmC01-02.tga
+StartImage/login/TmC02-01.tga
+StartImage/login/TmC02-02.tga
+StartImage/login/TmC03-01.tga
+StartImage/login/TmC03-02.tga
+StartImage/login/TfD01-01.tga
+StartImage/login/TfD01-02.tga
+StartImage/login/TfD02-01.tga
+StartImage/login/TfD02-02.tga
+StartImage/login/TfD03-01.tga
+StartImage/login/TfD03-02.tga
+StartImage/login/TfE01-a.tga
+StartImage/login/TfE01-b.tga
+StartImage/login/TfE02-a.tga
+StartImage/login/TfE02-b.tga
+StartImage/login/TfE03-a.tga
+StartImage/login/TfE03-b.tga
+StartImage/login/TfF01-a.tga
+StartImage/login/TfF01-b.tga
+StartImage/login/TfF02-a.tga
+StartImage/login/TfF02-b.tga
+StartImage/login/TfF03-a.tga
+StartImage/login/TfF03-b.tga
+StartImage/login/Moryon/MmA01-a.tga
+StartImage/login/Moryon/MmA01-b.tga
+StartImage/login/Moryon/MmA02-a.tga
+StartImage/login/Moryon/MmA02-b.tga
+StartImage/login/Moryon/MmA03-a.tga
+StartImage/login/Moryon/MmA03-b.tga
+StartImage/login/Moryon/MfB02-a.tga
+StartImage/login/Moryon/MfB02-b.tga
+StartImage/login/Moryon/MfB01-a.tga
+StartImage/login/Moryon/MfB01-b.tga
+StartImage/login/Moryon/MfB03-a.tga
+StartImage/login/Moryon/MfB03-b.tga
+StartImage/login/Moryon/MfC01-a.tga
+StartImage/login/Moryon/MfC01-b.tga
+StartImage/login/Moryon/MfC02-a.tga
+StartImage/login/Moryon/MfC02-b.tga
+StartImage/login/Moryon/MfC03-a.tga
+StartImage/login/Moryon/MfC03-b.tga
+StartImage/login/Moryon/MmD01-a.tga
+StartImage/login/Moryon/MmD01-b.tga
+StartImage/login/Moryon/MmD02-a.tga
+StartImage/login/Moryon/MmD02-b.tga
+StartImage/login/Moryon/MmD03-a.tga
+StartImage/login/Moryon/MmD03-b.tga
+StartImage/login/Moryon/MmE01-a.tga
+StartImage/login/Moryon/MmE01-b.tga
+StartImage/login/Moryon/MmE02-a.tga
+StartImage/login/Moryon/MmE02-b.tga
+StartImage/login/Moryon/MmE03-a.tga
+StartImage/login/Moryon/MmE03-b.tga
+StartImage/login/CharSelect/mainbox_L.tga
+StartImage/login/CharSelect/mainbox_T.tga
+StartImage/login/CharSelect/mainbox_R.tga
+StartImage/login/CharSelect/mainbox_D.tga
+StartImage/login/CharSelect/mainbox_CN1.tga
+StartImage/login/CharSelect/mainbox_CN2.tga
+StartImage/login/CharSelect/mainbox_CN3.tga
+StartImage/login/CharSelect/mainbox_CN4.tga
+StartImage/login/CharSelect/title-box.tga
+StartImage/login/CharSelect/title-txt30.tga
+StartImage/login/CharSelect/T-ex_tscr.tga
+StartImage/login/CharSelect/T-ex_mrin.tga
+StartImage/login/CharSelect/mark_box1.tga
+StartImage/login/CharSelect/mark_box2.tga
+StartImage/login/CharSelect/T_cls-box1.tga
+StartImage/login/CharSelect/T_cls-box2.tga
+StartImage/login/CharSelect/T_cls-meca_.tga
+StartImage/login/CharSelect/T_cls-ft_.tga
+StartImage/login/CharSelect/T_cls-pkm_.tga
+StartImage/login/CharSelect/T_cls-ac_.tga
+StartImage/login/CharSelect/T_cls-meca.tga
+StartImage/login/CharSelect/T_cls-ft.tga
+StartImage/login/CharSelect/T_cls-pkm.tga
+StartImage/login/CharSelect/T_cls-ac.tga
+StartImage/login/CharSelect/T_cls-assa_.tga
+StartImage/login/CharSelect/T_cls-assa.tga
+StartImage/login/CharSelect/T_cls-ma_.tga
+StartImage/login/CharSelect/T_cls-ma.TGA
+StartImage/login/CharSelect/T-cls-knt_.tga
+StartImage/login/CharSelect/T_cls-atlt_.tga
+StartImage/login/CharSelect/T_cls-prts_.tga
+StartImage/login/CharSelect/T_cls-mgc_.tga
+StartImage/login/CharSelect/T-cls-knt.tga
+StartImage/login/CharSelect/T_cls-atlt.tga
+StartImage/login/CharSelect/T_cls-prts.tga
+StartImage/login/CharSelect/T_cls-mgc.tga
+StartImage/login/CharSelect/T_cls-sha_.tga
+StartImage/login/CharSelect/T_cls-sha.tga
+StartImage/login/CharSelect/T_chr-meca.tga
+StartImage/login/CharSelect/T_chr-ft.tga
+StartImage/login/CharSelect/T_chr-pkm.tga
+StartImage/login/CharSelect/T_chr-ac.tga
+StartImage/login/CharSelect/T_chr-assa.tga
+StartImage/login/CharSelect/T_chr-ma.tga
+StartImage/login/CharSelect/T_chr-knt.tga
+StartImage/login/CharSelect/T_chr-atlt.tga
+StartImage/login/CharSelect/T_chr-prts.tga
+StartImage/login/CharSelect/T_chr-mgc.tga
+StartImage/login/CharSelect/T_chr-sha.tga
+StartImage/login/CharSelect/face_bigbox1.tga
+StartImage/login/CharSelect/face_bigbox2.tga
+StartImage/login/CharSelect/face_box_.tga
+StartImage/login/CharSelect/face_box.tga
+StartImage/login/CharSelect/face_box2.tga
+StartImage/login/CharSelect/New_char.tga
+wav/rain01.wav
+wav/thunder1.wav
+wav/Button.wav
+wav/New.wav
+wav/CharacterDelete.WAV
+wav/ButtonBack.wav
+wav/CharacterSelect.wav
+wav/NewChar.wav
+wav/Fire.wav
+wav/Thunder.wav
+wav/GameStart.wav
+wav/Login.wav
+wav/Effects/Player/Fighter/damage 1.wav
+wav/Effects/Player/Fighter/damage 2.wav
+wav/Effects/Player/Fighter/dead 1.wav
+wav/Effects/Player/Fighter/dead 2.wav
+wav/Effects/Player/Mechanician/damage 1.wav
+wav/Effects/Player/Mechanician/damage 2.wav
+wav/Effects/Player/Mechanician/damage 3.wav
+wav/Effects/Player/Mechanician/damage 4.wav
+wav/Effects/Player/Mechanician/dead 1.wav
+wav/Effects/Player/Mechanician/dead 2.wav
+wav/Effects/Player/Archer/damage 1.wav
+wav/Effects/Player/Archer/damage 2.wav
+wav/Effects/Player/Archer/dead 1.wav
+wav/Effects/Player/Archer/dead 2.wav
+wav/Effects/Player/Pikeman/damage 1.wav
+wav/Effects/Player/Pikeman/dead 1.wav
+wav/Effects/Player/Knight/damage 1.wav
+wav/Effects/Player/Knight/damage 2.wav
+wav/Effects/Player/Knight/dead 1.wav
+wav/Effects/Player/Knight/dead 2.wav
+wav/Effects/Player/Atalanta/damage 1.wav
+wav/Effects/Player/Atalanta/damage 2.wav
+wav/Effects/Player/Atalanta/damage 3.wav
+wav/Effects/Player/Atalanta/dead 1.wav
+wav/Effects/Player/Atalanta/dead 2.wav
+wav/Effects/Player/Priestess/damage 1.wav
+wav/Effects/Player/Priestess/damage 2.wav
+wav/Effects/Player/Priestess/dead 1.wav
+wav/Effects/Player/Magician/damage 1.wav
+wav/Effects/Player/Magician/damage 2.wav
+wav/Effects/Player/Magician/dead 1.wav
+wav/Effects/Player/Magician/dead 2.wav
+wav/Effects/Player/Magician/dead 3.wav
+wav/Effects/weapon/boomerang.wav
+wav/Effects/weapon/bow shoot 1.wav
+wav/Effects/weapon/bow shoot 2.wav
+wav/Effects/weapon/bow shoot 3.wav
+wav/Effects/weapon/critical hit 1.wav
+wav/Effects/weapon/critical hit 2.wav
+wav/Effects/weapon/heavy miss.wav
+wav/Effects/weapon/one hand casting 1.wav
+wav/Effects/weapon/one hand casting 2.wav
+wav/Effects/weapon/one hand miss.wav
+wav/Effects/weapon/one hand scratch 1.wav
+wav/Effects/weapon/one hand scratch 2.wav
+wav/Effects/weapon/one hand scratch 3.wav
+wav/Effects/weapon/one hand small swing 1.wav
+wav/Effects/weapon/one hand small swing 2.wav
+wav/Effects/weapon/one hand swing axe 1.wav
+wav/Effects/weapon/one hand swing axe 2.wav
+wav/Effects/weapon/one hand swing axe 3.wav
+wav/Effects/weapon/one hand swing blunt 1.wav
+wav/Effects/weapon/one hand swing blunt 2.wav
+wav/Effects/weapon/one hand swing blunt 3.wav
+wav/Effects/weapon/one hand swing spear 1.wav
+wav/Effects/weapon/one hand swing sword 1.wav
+wav/Effects/weapon/one hand swing sword 2.wav
+wav/Effects/weapon/one hand swing sword 3.wav
+wav/Effects/weapon/punch hit 1.wav
+wav/Effects/weapon/punch hit 2.wav
+wav/Effects/weapon/punch hit 3.wav
+wav/Effects/weapon/throwing 1.wav
+wav/Effects/weapon/throwing 2.wav
+wav/Effects/weapon/two hand casting 1.wav
+wav/Effects/weapon/two hand casting 2.wav
+wav/Effects/weapon/two hand miss.wav
+wav/Effects/weapon/two hand swing axe 1.wav
+wav/Effects/weapon/two hand swing axe 2.wav
+wav/Effects/weapon/two hand swing blunt 1.wav
+wav/Effects/weapon/two hand swing blunt 2.wav
+wav/Effects/weapon/two hand swing spear 1.wav
+wav/Effects/weapon/two hand swing spear 2.wav
+wav/Effects/weapon/two hand swing sword 1.wav
+wav/Effects/weapon/two hand swing sword 2.wav
+wav/Effects/weapon/two hand swing sword 3.wav
+wav/Effects/weapon/two hand swing sword 4.wav
+wav/Effects/FootSteps/step01.wav
+wav/Effects/FootSteps/step02.wav
+wav/Effects/FootSteps/stonerun1.wav
+wav/Effects/FootSteps/stonerun2.wav
+wav/Effects/FootSteps/stonerun3.wav
+wav/Ambient/stone-mill.wav
+wav/Effects/event/fieldstart.wav
+wav/Effects/event/level UP.wav
+wav/Effects/event/hosound.wav
+wav/Ambient/tempskron-town.wav
+wav/Effects/monster/Figon/impact 1.wav
+wav/Effects/FootSteps/stone-dun1.wav
+wav/Effects/FootSteps/stone-dun2.wav
+wav/Effects/FootSteps/stone-dun3.wav
+wav/Effects/FootSteps/inwater 1.wav
+wav/Effects/FootSteps/inwater 2.wav
+wav/Effects/FootSteps/inwater 3.wav
+wav/Sod/turn.wav
+wav/Sod/SOD-item.wav
+wav/Effects/Menu/Event/meteo 1.wav
+wav/Effects/Menu/Event/meteo 2.wav
+wav/Effects/event/sheltom_b.wav
+wav/Effects/event/firecracker01.wav
+wav/Effects/event/firecracker02.wav
+wav/Effects/event/firecracker03.wav
+wav/Effects/Skill/Learn_Skill.wav
+wav/Effects/Skill/Tempskron/Extreme_Shield 01.wav
+wav/Effects/Skill/Tempskron/Jumping_Crash 01.wav
+wav/Effects/Skill/Tempskron/Jumping_Crash 02.wav
+wav/Effects/Skill/Tempskron/Mechanic_Bomb 01.wav
+wav/Effects/Skill/Tempskron/Mechanic_Bomb 02.wav
+wav/Effects/Skill/Tempskron/Perfect Aim 01.wav
+wav/Effects/Skill/Tempskron/Physical_Absorption 01.wav
+wav/Effects/Skill/Tempskron/Physical_Absorption 02.wav
+wav/Effects/Skill/Tempskron/Physical_Absorption 03.wav
+wav/Effects/Skill/Tempskron/Pike_Wind 01.wav
+wav/Effects/Skill/Tempskron/Scout_Hawk 01.wav
+wav/Effects/Skill/Tempskron/Scout_Hawk 02.wav
+wav/Effects/Skill/Tempskron/Wind_Arrow 01.wav
+wav/Effects/Skill/bow_skill_hit 01.wav
+wav/Effects/Skill/bow_skill_hit 02.wav
+wav/Effects/Skill/Skill_Swing 01.wav
+wav/Effects/Skill/Skill_Swing 02.wav
+wav/Effects/Skill/Tempskron/Automation 01.wav
+wav/Effects/Skill/Tempskron/Automation 02.wav
+wav/Effects/Skill/Tempskron/Automation 03.wav
+wav/Effects/Skill/Tempskron/Maximize 01.wav
+wav/Effects/Skill/Tempskron/Spark 01.wav
+wav/Effects/Skill/Tempskron/Spark 02.wav
+wav/Effects/Skill/Tempskron/Spark 03.wav
+wav/Effects/Skill/Tempskron/Ground Pike 01.wav
+wav/Effects/Skill/Tempskron/Tornado 01.wav
+wav/Effects/Skill/Tempskron/Falcon 02.wav
+wav/Effects/Skill/Tempskron/Falcon Attack 01.wav
+wav/Effects/Skill/Tempskron/Falcon Attack 02.wav
+wav/Effects/Skill/Tempskron/Avalanche 01.wav
+wav/Effects/Skill/Tempskron/Avalanche 02.wav
+wav/Effects/Skill/Tempskron/Avalanche 03.wav
+wav/Effects/Skill/Tempskron/Expansion 01.wav
+wav/Effects/Skill/Tempskron/Expansion 02.wav
+wav/Effects/Skill/Tempskron/RoZ 01.wav
+wav/Effects/Skill/Tempskron/RoZ 02.wav
+wav/Effects/Skill/Tempskron/RoZ 04.wav
+wav/Effects/Skill/Tempskron/Roar 01.wav
+wav/Effects/Skill/Tempskron/Roar 02.wav
+wav/Effects/Skill/Tempskron/AofR 01.wav
+wav/Effects/Skill/Morion/Casting_M.wav
+wav/Effects/Skill/Morion/Casting_P.wav
+wav/Effects/Skill/Morion/Agony 1.wav
+wav/Effects/Skill/Morion/Farina 1.wav
+wav/Effects/Skill/Morion/FireBall 1.wav
+wav/Effects/Skill/Morion/FireBall 2.wav
+wav/Effects/Skill/Morion/Firebolt 1.wav
+wav/Effects/Skill/Morion/Firebolt 2.wav
+wav/Effects/Skill/Morion/Healing 1.wav
+wav/Effects/Skill/Morion/HolyBody 1.wav
+wav/Effects/Skill/Morion/HolyBolt 1.wav
+wav/Effects/Skill/Morion/HolyMind 1.wav
+wav/Effects/Skill/Morion/MultiSpark 1.wav
+wav/Effects/Skill/Morion/ShieldSpake 1.wav
+wav/Effects/Skill/Morion/SwordBlast 1.wav
+wav/Effects/Skill/Morion/SwordBlast 2.wav
+wav/Effects/Skill/Morion/VigorSpear 1.wav
+wav/Effects/Skill/Morion/Zenith 1.wav
+wav/Effects/Skill/Morion/HolyValor 1.wav
+wav/Effects/Skill/Morion/HolyValor 3.wav
+wav/Effects/Skill/Morion/Brandish 1.wav
+wav/Effects/Skill/Morion/Brandish 2.wav
+wav/Effects/Skill/Morion/Piercing 2.wav
+wav/Effects/Skill/Morion/DrasticSpirit 1.wav
+wav/Effects/Skill/Morion/DrasticSpirit 3.wav
+wav/Effects/Skill/Morion/Windy 1.wav
+wav/Effects/Skill/Morion/Windy 3.wav
+wav/Effects/Skill/Morion/TwistJavelin.wav
+wav/Effects/Skill/Morion/SoulSucker 2.wav
+wav/Effects/Skill/Morion/SoulSucker 3.wav
+wav/Effects/Skill/Morion/SoulSucker 4.wav
+wav/Effects/Skill/Morion/FireJavelin 1.wav
+wav/Effects/Skill/Morion/DivineLightning 1.wav
+wav/Effects/Skill/Morion/DivineLightning 2.wav
+wav/Effects/Skill/Morion/DivineLightning 3.wav
+wav/Effects/Skill/Morion/HolyReflection 1.wav
+wav/Effects/Skill/Morion/HolyReflection 2.wav
+wav/Effects/Skill/Morion/GrandHealing 1.wav
+wav/Effects/Skill/Morion/Watornado 1.wav
+wav/Effects/Skill/Morion/Watornado 2.wav
+wav/Effects/Skill/Morion/EnchantWpn_add_C 1.wav
+wav/Effects/Skill/Morion/EnchantWpn_add_C 2.wav
+wav/Effects/Skill/Morion/EnchantWpn_add_F 1.wav
+wav/Effects/Skill/Morion/EnchantWpn_add_F 2.wav
+wav/Effects/Skill/Morion/EnchantWpn_add_L 1.wav
+wav/Effects/Skill/Morion/EnchantWpn_add_L 2.wav
+wav/Effects/Skill/Morion/EnchantWpn_cast.wav
+wav/Effects/Skill/Morion/EnchantWpn_magic_L 1.wav
+wav/Effects/Skill/Morion/EnchantWpn_magic_L 2.wav
+wav/Effects/Skill/Morion/EnchantWpn_magic_C 1.wav
+wav/Effects/Skill/Morion/EnchantWpn_magic_C 2.wav
+wav/Effects/Skill/Morion/DeathRay 1.wav
+wav/Effects/Skill/Tempskron/AvengingCrash 01.wav
+wav/Effects/Skill/Tempskron/ElementalShot 01.wav
+wav/Effects/Skill/Tempskron/BombShot 01.wav
+wav/Effects/Skill/Tempskron/BombShot 02.wav
+wav/Effects/Skill/Tempskron/BoneCrash 01.wav
+wav/Effects/Skill/Tempskron/ChainLance 01.wav
+wav/Effects/Skill/Tempskron/ChainLance 02.wav
+wav/Effects/Skill/Tempskron/ChainLance 03.wav
+wav/Effects/Skill/Tempskron/Concentration 01.wav
+wav/Effects/Skill/Tempskron/Concentration 02.wav
+wav/Effects/Skill/Tempskron/GoldFalcon 02.wav
+wav/Effects/Skill/Tempskron/MetalArmor 01.wav
+wav/Effects/Skill/Tempskron/Perforation 01.wav
+wav/Effects/Skill/Tempskron/SparkShield 02.wav
+wav/Effects/Skill/Tempskron/SwiftAxe 01.wav
+wav/Effects/Skill/Tempskron/SwiftAxe 02.wav
+wav/Effects/Skill/Tempskron/VenomSpear 01.wav
+wav/Effects/Skill/Tempskron/VenomSpear 02.wav
+wav/Effects/Skill/Tempskron/vanish 01.wav
+wav/Effects/Skill/Tempskron/vanish 02.wav
+wav/Effects/Skill/Morion/DancingSword 1.wav
+wav/Effects/Skill/Morion/DancingSword_atk_1.wav
+wav/Effects/Skill/Morion/DancingSword_atk_2.wav
+wav/Effects/Skill/Morion/Diastrophism 2.wav
+wav/Effects/Skill/Morion/DivineInhalation 1.wav
+wav/Effects/Skill/Morion/EnergyShield 1.wav
+wav/Effects/Skill/Morion/Extinct 1.wav
+wav/Effects/Skill/Morion/FlameBrandish 2.wav
+wav/Effects/Skill/Morion/GrandCross 2.wav
+wav/Effects/Skill/Morion/Holy Incantation 1.wav
+wav/Effects/Skill/Morion/LightningJavelin 1.wav
+wav/Effects/Skill/Morion/LightningJavelin 2.wav
+wav/Effects/Skill/Morion/Resurrection 2.wav
+wav/Effects/Skill/Morion/SpiritElemental 1.wav
+wav/Effects/Skill/Morion/SplitJavelin 1.wav
+wav/Effects/Skill/Morion/SplitJavelin 2.wav
+wav/Effects/Skill/Morion/StormJavelin 1.wav
+wav/Effects/Skill/Morion/StormJavelin 2.wav
+wav/Effects/Skill/Morion/TriumphofValhalla 1.wav
+wav/Effects/Skill/Morion/TriumphofValhalla 3.wav
+wav/Effects/Skill/Morion/VigorBall 1.wav
+wav/Effects/Skill/Morion/VigorBall 2.wav
+wav/Effects/Skill/Morion/VirtualLife 1.wav
+wav/Effects/Skill/Tempskron/AssassinEye 01.wav
+wav/Effects/Skill/Tempskron/Berserker 01.wav
+wav/Effects/Skill/Tempskron/Charging 01.wav
+wav/Effects/Skill/Tempskron/ChargingStrike 03.wav
+wav/Effects/Skill/Tempskron/Compulsion 01.wav
+wav/Effects/Skill/Tempskron/Compulsion 05.wav
+wav/Effects/Skill/Tempskron/Compulsion 06.wav
+wav/Effects/Skill/Tempskron/CycloneStrike 01.wav
+wav/Effects/Skill/Tempskron/ForceOfNature 01.wav
+wav/Effects/Skill/Tempskron/GodsBless 01.wav
+wav/Effects/Skill/Tempskron/GodlyShield 01.wav
+wav/Effects/Skill/Tempskron/impulsion 02.wav
+wav/Effects/Skill/Tempskron/MetalGolem 01.wav
+wav/Effects/Skill/Tempskron/PhoenixShot 01.wav
+wav/Effects/Skill/Tempskron/ReCallWolverin 01.wav
+wav/Effects/Skill/Tempskron/ShadowStrike 01.wav
+wav/Effects/Skill/Tempskron/ShadowStrike 02.wav
+wav/Effects/Skill/Tempskron/ShadowStrike 03.wav
+wav/Effects/Skill/Tempskron/ShadowStrikeFinish 01.wav
+wav/Effects/Skill/Tempskron/vague 01.wav
+wav/Effects/Skill/Morion/ChainLightning 01.wav
+wav/Effects/Skill/Morion/ChainLightning 02.wav
+wav/Effects/Skill/Morion/Distortion 01.wav
+wav/Effects/Skill/Morion/DIvinePiercing 07.wav
+wav/Effects/Skill/Morion/eXtremeRage 01.wav
+wav/Effects/Skill/Morion/eXtremeRage 02.wav
+wav/Effects/Skill/Morion/eXtremeRage 03.wav
+wav/Effects/Skill/Morion/FireElemental 01.wav
+wav/Effects/Skill/Morion/FlameWave 01.wav
+wav/Effects/Skill/Morion/FlameWave 02.wav
+wav/Effects/Skill/Morion/FlameWaveA 01.wav
+wav/Effects/Skill/Morion/FrostJavelin 01.wav
+wav/Effects/Skill/Morion/GlacialSpike 01.wav
+wav/Effects/Skill/Morion/GlacialSpike 02.wav
+wav/Effects/Skill/Morion/HallOfValhalla 01.wav
+wav/Effects/Skill/Morion/Meteo 01.wav
+wav/Effects/Skill/Morion/Meteo 02.wav
+wav/Effects/Skill/Morion/Meteo 03.wav
+wav/Effects/Skill/Morion/Muspell 01.wav
+wav/Effects/Skill/Morion/Muspell 02.wav
+wav/Effects/Skill/Morion/RegenField 01.wav
+wav/Effects/Skill/Morion/RegenField 02.wav
+wav/Effects/Skill/Morion/SwordofJustice 01.wav
+wav/Effects/Skill/Morion/Vengeance 01.wav
+wav/Effects/Skill/Morion/Vengeance 02.wav
+wav/Effects/Skill/Tempskron/Stinger 01.wav
+wav/Effects/Skill/Tempskron/RunningHit 01.wav
+wav/Effects/Skill/Tempskron/Wisp 01.wav
+wav/Effects/Skill/Tempskron/VenomThorn 01.wav
+wav/Effects/Skill/Tempskron/Alas 01.wav
+wav/Effects/Skill/Tempskron/SoulShork 01.wav
+wav/Effects/Skill/Tempskron/SoreSword 01.wav
+wav/Effects/Skill/Tempskron/BeatUp 01.wav
+wav/Effects/Skill/Tempskron/Blind 01.wav
+wav/Effects/Skill/Tempskron/FrostWind 01.wav
+wav/Effects/Skill/Tempskron/Polluted 01.wav
+wav/Effects/Skill/Tempskron/FastingShadow 01.wav
+wav/Effects/Skill/Tempskron/ShadowBomb 01.wav
+wav/Effects/Skill/Tempskron/RisingSlash 01.wav
+wav/Effects/Skill/Morion/Darkbolt01.wav
+wav/Effects/Skill/Morion/Darkbolt02.wav
+wav/Effects/Skill/Morion/Darkwave01.wav
+wav/Effects/Skill/Morion/Darkwave02.wav
+wav/Effects/Skill/Morion/Curselazy01.wav
+wav/Effects/Skill/Morion/Curselazy02.wav
+wav/Effects/Skill/Morion/Rainmaker01.wav
+wav/Effects/Skill/Morion/Rainmaker02.wav
+wav/Effects/Skill/Morion/Haunt01.wav
+wav/Effects/Skill/Morion/Haunt02.wav
+wav/Effects/Skill/Morion/Scratch01.wav
+wav/Effects/Skill/Morion/Scratch02.wav
+wav/Effects/Skill/Morion/BloodyKinght01.wav
+wav/Effects/Skill/Morion/BloodyKinght02.wav
+wav/Effects/Skill/Morion/Judgement01.wav
+wav/Effects/Skill/Morion/Judgement02.wav
+wav/Effects/Skill/Morion/AMidranda01.wav
+wav/Effects/Skill/Morion/AMidranda02.wav
+wav/Effects/Skill/Morion/Creed01.wav
+wav/Effects/Skill/Tempskron/Lowkick 01.wav
+wav/Effects/Skill/Tempskron/Patriot 01.wav
+wav/Effects/Skill/Tempskron/RElbow 01.wav
+wav/Effects/Skill/Tempskron/I_Bulkup 01.wav
+wav/Effects/Skill/Tempskron/WarCry 01.wav
+wav/Effects/Skill/Tempskron/JHeelkick 01.wav
+wav/Effects/Skill/Tempskron/Combination 01.wav
+wav/Effects/Skill/Tempskron/Steelers 01.wav
+wav/Effects/Skill/Tempskron/Typhoon 01.wav
+wav/Effects/Skill/Tempskron/ViolenceStep 01.wav
+wav/Effects/Skill/Tempskron/Storm 01.wav
+wav/Effects/Skill/Morion/PODeity01.wav
+wav/Effects/Skill/Morion/GNail01.wav
+wav/Effects/Skill/Morion/GNail02.wav
+wav/Effects/Skill/Tempskron/HHawk 01.wav
+wav/Effects/Skill/Tempskron/LBreaking 01.wav
+wav/Effects/Skill/Tempskron/HTraining 01.wav
+image/clanImage/Help/ClanText.msg
+image/party/title-clan.bmp
+image/party/ButtonChatting_.bmp
+image/party/ButtonChatting.bmp
+image/party/ButtonMike_.bmp
+image/party/ButtonMike.bmp
+image/party/mike-title.bmp
+image/party/mike-line.bmp
+image/party/mike-onoffbox.bmp
+image/party/mike-onoff.bmp
+image/party/mike-updown.bmp
+image/party/mike-btdown.bmp
+image/party/mike-btup.bmp
+image/party/ButtonInfo-clan2.bmp
+image/party/ButtonInfo-chatting.bmp
+image/clanImage/chipbutton/mark-box.bmp
+image/clanImage/chipbutton/bt_help.bmp
+image/Sinimage/MessageBox/Button_Ok_Glay.bmp
+image/Sinimage/MessageBox/Button_Ok_Yellow.bmp
+image/Sinimage/MessageBox/Button_Cancel_Glay.bmp
+image/Sinimage/MessageBox/Button_Cancel_Yellow.bmp
+image/Sinimage/MessageBox/Button_Yes_Glay.bmp
+image/Sinimage/MessageBox/Button_Yes_Yellow.bmp
+image/Sinimage/MessageBox/Button_No_Glay.bmp
+image/Sinimage/MessageBox/Button_No_Yellow.bmp
+image/Sinimage/help/box-test-title.bmp
+image/clanImage/MessageBox/o.bmp
+image/clanImage/MessageBox/o1.bmp
+image/clanImage/MessageBox/c.bmp
+image/clanImage/MessageBox/c1.bmp
+image/Sinimage/help/box-test-title2.bmp
+image/clanImage/MessageBox/Button_deport_Glay.bmp
+image/clanImage/MessageBox/Button_deport_Yellow.bmp
+image/clanImage/chipbutton/scl_bar.bmp
+image/clanImage/chipbutton/msBOX.bmp
+image/clanImage/chipbutton/clan_name.bmp
+image/clanImage/chipbutton/txt_r_.bmp
+image/clanImage/chipbutton/txt_r.bmp
+image/clanImage/chipbutton/txt_cr_.bmp
+image/clanImage/chipbutton/txt_cr.bmp
+image/clanImage/chipbutton/txt_h_.bmp
+image/clanImage/chipbutton/txt_h.bmp
+image/clanImage/chipbutton/txt_out_.bmp
+image/clanImage/chipbutton/txt_out.bmp
+image/clanImage/chipbutton/txt_lc_.bmp
+image/clanImage/chipbutton/txt_lc.bmp
+image/clanImage/chipbutton/txt_sub_.bmp
+image/clanImage/chipbutton/txt_sub.bmp
+image/clanImage/Help/AutoHelp/LevelSubj.ini
+char/tmABCD/C001.inx
+char/tmABCD/M4Bip.in
+char/tmABCD/TmbC01.smd
+char/tmABCD/tmh-c02.inx
+char/tmABCD/tmh-C02.smd
+image/Sinimage/help/HelpBoxCorner.tga
+image/Sinimage/help/HelpBoxLine.tga
+image/Sinimage/help/box3.tga
+image/Sinimage/help/box4.tga
+image/Sinimage/help/box5.tga
+image/Sinimage/help/box6.tga
+image/Sinimage/help/box7.tga
+image/Sinimage/help/box8.tga
+image/Sinimage/help/box9.tga
+image/party/title-clan.tga
+image/Sinimage/help/scl_bar.tga
+image/Sinimage/help/scl_icon.tga
+image/Sinimage/help/Box_Line.tga
+char/tmABCD/TmbC03.bmp
+char/tmABCD/TmbC01.bmp
+char/tmABCD/TmhC02.bmp
+char/tmABCD/TmhC02-A.bmp
+char/tmABCD/mD001.inx
+char/tmABCD/M3Bip.in
+char/tmABCD/MmbD01.smd
+char/tmABCD/Mmh-D02.inx
+char/tmABCD/MmhD02.smd
+char/tmABCD/MmbD01.BMP
+char/tmABCD/MmbD03.BMP
+char/tmABCD/MmhD02.TGA
+char/tmABCD/B001.inx
+char/tmABCD/M1Bip.in
+char/tmABCD/tmbB01.smd
+char/tmABCD/tmh_b02b.inx
+char/tmABCD/tmh_B02b.smd
+char/tmABCD/TmbB03.bmp
+char/tmABCD/TmbB06a.bmp
+char/tmABCD/TmbB06b.bmp
+char/tmABCD/TmbB08a.bmp
+char/tmABCD/TmbB08b.bmp
+char/tmABCD/TmbB10a.bmp
+char/tmABCD/TmbB10b.bmp
+char/tmABCD/TmbB10c.bmp
+char/tmABCD/TmbB11a.bmp
+char/tmABCD/TmbB11b.bmp
+char/tmABCD/TmbB11c.bmp
+char/tmABCD/TmbB13a.bmp
+char/tmABCD/TmbB13b.bmp
+char/tmABCD/TmbB13c.bmp
+char/tmABCD/TmbB01.bmp
+char/tmABCD/TmhB01.bmp
+char/tmABCD/TmhB_03.bmp
+char/tmABCD/TmhB03.bmp
+char/tmABCD/TmhB02.bmp
+char/tmABCD/A002.inx
+char/tmABCD/tmbA04.smd
+char/tmABCD/tmh-a02.inx
+char/tmABCD/tmh-A02.smd
+char/tmABCD/TmbA01.bmp
+char/tmABCD/TmbA04.bmp
+char/tmABCD/TmbA05.bmp
+char/tmABCD/TmbA08.bmp
+char/tmABCD/TmbA10.bmp
+char/tmABCD/TmbA10-Ob.bmp
+char/tmABCD/TmbA13.bmp
+char/tmABCD/TmbA13-Ob.bmp
+char/tmABCD/TmbA11.bmp
+char/tmABCD/TmbA11-Ob.bmp
+char/tmABCD/TmbA13-ObA.bmp
+char/tmABCD/TmbA11-ObA.bmp
+char/tmABCD/TmbA10-ObA.bmp
+char/tmABCD/TmhA01.bmp
+char/tmABCD/TmhA02.tga
+char/tmABCD/TmhA03.bmp
+char/tmABCD/TmhA01-A.bmp
+char/tmABCD/TmhA03-A.tga
+char/tmABCD/TmhA02-A.bmp
+char/tmABCD/D002.inx
+char/tmABCD/M2Bip.in
+char/tmABCD/tfbD03.smd
+char/tmABCD/tfh-d02.inx
+char/tmABCD/tfh-D02.smd
+char/tmABCD/TfbD06.bmp
+char/tmABCD/TfbD01.bmp
+char/tmABCD/TfbD13.bmp
+char/tmABCD/TfbD12.bmp
+char/tmABCD/TfbD08.bmp
+char/tmABCD/TfbD03.bmp
+char/tmABCD/TfbD10.bmp
+char/tmABCD/TfhD03b.tga
+char/tmABCD/TfhD03a.bmp
+char/tmABCD/TfhD01a.bmp
+char/tmABCD/TfhD01b.tga
+char/tmABCD/TfhD02a.bmp
+char/tmABCD/TfhD02b.tga
+char/tmABCD/TfhD03b-A.tga
+char/tmABCD/TfhD03b-B.tga
+char/tmABCD/TfhD01b-A.tga
+char/tmABCD/TfhD02b-A.tga
+char/tmABCD/TfhD02b-B.BMP
+image/MotionMask.bmp
+image/ARROW.tga
+image/MapBox.tga
+image/party.tga
+image/npc.tga
+weapons/arrow.smd
+weapons/Test8.smd
+weapons/Mc3_sparkShield.smd
+weapons/Nt3_DivineI.smd
+weapons/Godly_Shield.smd
+weapons/Crown.smd
+image/party/icon_clan_.bmp
+image/party/icon_clan.bmp
+image/party/ButtonInfo-c10.bmp
+image/Sinimage/shopall/Aging/Bar.bmp
+image/Sinimage/shopall/Aging/Bar_.bmp
+image/Sinimage/shopall/Aging/Aging.bmp
+image/Sinimage/skill/skilldown.bmp
+image/Sinimage/skill/Skil24.bmp
+image/Sinimage/skill/LeftArrow.bmp
+image/Sinimage/skill/RightArrow.bmp
+image/Sinimage/skill/Gage.bmp
+image/Sinimage/skill/Gage2.bmp
+image/Sinimage/skill/Gage-2.bmp
+image/Sinimage/skill/Gage-22.bmp
+image/Sinimage/skill/Gage-3.bmp
+image/Sinimage/skill/Gage-4.bmp
+image/Sinimage/skill/Gage-5.bmp
+image/Sinimage/skill/MasteryInfo.bmp
+image/Sinimage/skill/SelectSkill.bmp
+image/Sinimage/skill/BOX4040.bmp
+image/Sinimage/skill/ShortKey/f1.bmp
+image/Sinimage/skill/ShortKey/f2.bmp
+image/Sinimage/skill/ShortKey/f3.bmp
+image/Sinimage/skill/ShortKey/f4.bmp
+image/Sinimage/skill/ShortKey/f5.bmp
+image/Sinimage/skill/ShortKey/f6.bmp
+image/Sinimage/skill/ShortKey/f7.bmp
+image/Sinimage/skill/ShortKey/f8.bmp
+image/Sinimage/skill/WeaponIcon/1.bmp
+image/Sinimage/skill/WeaponIcon/2.bmp
+image/Sinimage/skill/WeaponIcon/3.bmp
+image/Sinimage/skill/WeaponIcon/4.bmp
+image/Sinimage/skill/WeaponIcon/5.bmp
+image/Sinimage/skill/WeaponIcon/6.bmp
+image/Sinimage/skill/WeaponIcon/7.bmp
+image/Sinimage/skill/WeaponIcon/8.bmp
+image/Sinimage/skill/WeaponIcon/9.bmp
+image/Sinimage/skill/WeaponIcon/10.bmp
+image/Sinimage/Effect/InterEffect/UC-01.bmp
+image/Sinimage/Effect/InterEffect/UC-02.bmp
+image/Sinimage/Effect/InterEffect/UC-03.bmp
+image/Sinimage/Effect/InterEffect/UC-04.bmp
+image/Sinimage/indishop/indishop_icon.bmp
+image/Sinimage/Inven/InfoBox/inven-SaleT.bmp
+image/Sinimage/Inven/inven-Sale.bmp
+image/Sinimage/Inven/QuestItem_.bmp
+image/Sinimage/Inven/QuestItem.bmp
+image/Sinimage/Inven/InfoBox/Questitem.bmp
+image/Sinimage/Inven/InfoBox/close.bmp
+image/Sinimage/Inven/QuestItembox.bmp
+image/Sinimage/Inven/Inven.bmp
+image/Sinimage/Inven/LeftArrow.bmp
+image/Sinimage/Inven/RightArrow.bmp
+image/Sinimage/Inven/Costume-UI.bmp
+image/Sinimage/Inven/CArrow.bmp
+image/Sinimage/Inven/InfoBox/Costume.bmp
+image/Sinimage/Inven/CoverSmall.bmp
+image/Sinimage/Inven/CoverMiddle.bmp
+image/Sinimage/Inven/CoverLarge.bmp
+image/Sinimage/Inven/PotionBack.bmp
+image/Sinimage/Inven/InfoBox/ButtonA.bmp
+image/Sinimage/Inven/InfoBox/ButtonB.bmp
+image/Sinimage/Inven/InfoBox/ButtonExit.bmp
+image/Sinimage/Inven/InfoBox/ButtonWeight.bmp
+image/Sinimage/Inven/InfoBox/ButtonItemA.bmp
+image/Sinimage/Inven/InfoBox/ButtonItemB.bmp
+image/Sinimage/Items/Weapon_Onehand.bmp
+image/Sinimage/Items/Weapon_Twohand.bmp
+image/Sinimage/Items/Weapon_Knight.bmp
+image/Sinimage/Items/Weapon_Wizard.bmp
+image/Sinimage/Inven/NYEAR_00.bmp
+image/Sinimage/Inven/NYEAR_01.bmp
+image/Sinimage/Inven/NYEAR_02.bmp
+image/Sinimage/Status/RegiInfo/BioInfo.bmp
+image/Sinimage/Status/RegiInfo/FireInfo.bmp
+image/Sinimage/Status/RegiInfo/IceInfo.bmp
+image/Sinimage/Status/RegiInfo/PoisonInfo.bmp
+image/Sinimage/Status/RegiInfo/LightInfo.bmp
+image/Sinimage/Status/ChangeArrow.bmp
+image/Sinimage/Status/SelectArrow.bmp
+image/Sinimage/Status/SelectArrow2.bmp
+image/Sinimage/Status/StatusPoint.bmp
+image/Sinimage/Status/Status.bmp
+image/Sinimage/Inter/Chat/ChatTap_01.bmp
+image/Sinimage/Inter/Chat/ChatTap_02.bmp
+image/Sinimage/Inter/Chat/ChatTap_03.bmp
+image/Sinimage/Inter/Chat/ChatTap_04.bmp
+image/Sinimage/Inter/Chat/ChatTap_05.bmp
+image/Sinimage/Inter/Chat/ChatTap_N11.bmp
+image/Sinimage/Inter/Chat/ChatTap_N12.bmp
+image/Sinimage/Inter/Chat/ChatTap_N22.bmp
+image/Sinimage/Inter/Chat/n_line.bmp
+image/Sinimage/Inter/Bar_Life.bmp
+image/Sinimage/Inter/Bar_Mana.bmp
+image/Sinimage/Inter/Bar_Stamina.bmp
+image/Sinimage/Inter/bStatus.bmp
+image/Sinimage/Inter/bInvenTory.bmp
+image/Sinimage/Inter/bSkill.bmp
+image/Sinimage/Inter/bParty.bmp
+image/Sinimage/Inter/bQuest.bmp
+image/Sinimage/Inter/bSystem.bmp
+image/Sinimage/Inter/bStatus-1.bmp
+image/Sinimage/Inter/bInvenTory-1.bmp
+image/Sinimage/Inter/bSkill-1.bmp
+image/Sinimage/Inter/bParty-1.bmp
+image/Sinimage/Inter/bQuest-1.bmp
+image/Sinimage/Inter/bSystem-1.bmp
+image/Sinimage/Inter/ButtonInfo/StatusInfo.bmp
+image/Sinimage/Inter/ButtonInfo/InvenInfo.bmp
+image/Sinimage/Inter/ButtonInfo/SkillInfo.bmp
+image/Sinimage/Inter/ButtonInfo/PartyInfo.bmp
+image/Sinimage/Inter/ButtonInfo/QuestInfo.bmp
+image/Sinimage/Inter/ButtonInfo/SystemInfo.bmp
+image/Sinimage/Inter/Option.bmp
+image/Sinimage/Inter/Replay.bmp
+image/Sinimage/Inter/Exit.bmp
+image/Sinimage/Inter/Button/Walk.bmp
+image/Sinimage/Inter/Chat/ChatDownButton.bmp
+image/Sinimage/Inter/flash/Sun.bmp
+image/Sinimage/Inter/flash/Moon.bmp
+image/Sinimage/skill/P-skill.bmp
+image/Sinimage/skill/P-skill2.bmp
+image/Sinimage/Inter/sinGage/Bar_Anger.bmp
+image/Sinimage/Inter/sinGage/Bar_Time.bmp
+image/Sinimage/Inter/sinGage/Bar_Exp.bmp
+image/Sinimage/Inter/sinGage/Button_Anger.bmp
+image/Sinimage/Inter/ButtonInfo/Run.bmp
+image/Sinimage/Inter/ButtonInfo/Walk.bmp
+image/Sinimage/Inter/ButtonInfo/Camera_Hand.bmp
+image/Sinimage/Inter/ButtonInfo/Camera_Fix.bmp
+image/Sinimage/Inter/ButtonInfo/Camera_Auto.bmp
+image/Sinimage/Inter/ButtonInfo/MapOn.bmp
+image/Sinimage/Inter/ButtonInfo/MapOff.bmp
+image/Sinimage/Inter/Button/MapOnImage.bmp
+image/Sinimage/Inter/Button/AutoCameraImage.bmp
+image/Sinimage/Inter/Button/PixCameraImage.bmp
+image/Sinimage/Inter/Bar_LifeSpot.bmp
+image/Sinimage/Inter/Bar_StaminaSpot.bmp
+image/Sinimage/Inter/Bar_ManaSpot.bmp
+image/Sinimage/Inter/ReStart/ReStartMain.bmp
+image/Sinimage/Inter/ReStart/ReStart_Field.bmp
+image/Sinimage/Inter/ReStart/ReStart_Town.bmp
+image/Sinimage/Inter/ReStart/ReStart_Exit.bmp
+image/Sinimage/Inter/SkillIcon/G_Select_Skill.bmp
+image/Sinimage/Inter/SkillIcon/Select_Skill.bmp
+image/Sinimage/Inter/SkillIcon/G_Select_ChangeJob.bmp
+image/Sinimage/Inter/SkillIcon/Select_ChangeJob.bmp
+image/Sinimage/Inter/inter_01.bmp
+image/Sinimage/Inter/inter_02.bmp
+image/Sinimage/Inter/inter_03.bmp
+image/Sinimage/shopall/shop-1.bmp
+image/Sinimage/shopall/shop-2.bmp
+image/Sinimage/shopall/my_money.bmp
+image/Sinimage/shopall/AllRepair.bmp
+image/Sinimage/shopall/Repair.bmp
+image/Sinimage/shopall/Sell.bmp
+image/Sinimage/shopall/Buy.bmp
+image/Sinimage/shopall/DefaultAllRepair.bmp
+image/Sinimage/shopall/DefaultRepair.bmp
+image/Sinimage/shopall/Sell0.bmp
+image/Sinimage/shopall/Buy0.bmp
+image/Sinimage/shopall/RightArrow.bmp
+image/Sinimage/shopall/LeftArrow.bmp
+image/Sinimage/shopall/TabAttack.bmp
+image/Sinimage/shopall/TabDefense.bmp
+image/Sinimage/shopall/TabEtc.bmp
+image/Sinimage/shopall/TabAttack0.bmp
+image/Sinimage/shopall/TabDefense0.bmp
+image/Sinimage/shopall/ButtonExit.bmp
+image/Sinimage/shopall/Grid.bmp
+image/Sinimage/shopall/ButtonInfo/RepairAllInfo.bmp
+image/Sinimage/shopall/ButtonInfo/RepairInfo.bmp
+image/Sinimage/shopall/ButtonInfo/SellInfo.bmp
+image/Sinimage/shopall/ButtonInfo/BuyInfo.bmp
+image/Sinimage/shopall/title-shop.bmp
+image/Sinimage/shopall/title-TabEtc.bmp
+image/Sinimage/shopall/Trade.bmp
+image/Sinimage/shopall/Warehouse.bmp
+image/Sinimage/shopall/weight.bmp
+image/Sinimage/shopall/NoUseBox.bmp
+image/Sinimage/shopall/CraftItem/CraftItemMain.bmp
+image/Sinimage/shopall/CraftItem/Button.bmp
+image/Sinimage/shopall/CraftItem/ButtonInfo.bmp
+image/Sinimage/shopall/CraftItem/Title.bmp
+image/Sinimage/shopall/Aging/Aging_Title.bmp
+image/Sinimage/shopall/Aging/ButtonInfo.bmp
+image/Sinimage/shopall/SmeltingItem/SmeltingMain.bmp
+image/Sinimage/shopall/SmeltingItem/SmeltingTitle.bmp
+image/Sinimage/shopall/SmeltingItem/ButtonInfo.bmp
+image/Sinimage/shopall/Manufacture/ManufactureMain.bmp
+image/Sinimage/shopall/Manufacture/ManufactureTitle.bmp
+image/Sinimage/shopall/Manufacture/ButtonInfo.bmp
+image/Sinimage/shopall/CraftItem/MResetTitle.bmp
+image/Sinimage/shopall/CraftItem/MResetMain.bmp
+image/Sinimage/shopall/CraftItem/MResetButton.bmp
+image/Sinimage/shopall/CraftItem/MResetButtonInfo.bmp
+image/Sinimage/indishop/indishop_exp.bmp
+image/Sinimage/indishop/indishop_exp_.bmp
+image/Sinimage/indishop/indishop_expT.bmp
+image/Sinimage/indishop/indishop_nosale.bmp
+image/Sinimage/indishop/indishop_nosale_.bmp
+image/Sinimage/indishop/indishop_nosaleT.bmp
+image/Sinimage/indishop/indishop_sale.bmp
+image/Sinimage/indishop/indishop_sale_.bmp
+image/Sinimage/indishop/indishop_saleT.bmp
+image/Sinimage/indishop/indishop_title.bmp
+image/Sinimage/indishop/indishop_image.bmp
+image/Sinimage/indishop/indishop_T.bmp
+image/Sinimage/shopall/Trade_Check.bmp
+image/Sinimage/shopall/Trade_Check_Info.bmp
+image/Sinimage/shopall/TradeButton/ButtonOk.bmp
+image/Sinimage/shopall/Trade_Cancel.bmp
+image/Sinimage/shopall/Trade_CancelInfo.bmp
+image/Sinimage/shopall/Trade_Check_Glay.bmp
+image/Sinimage/shopall/Trade_0.bmp
+image/Sinimage/shopall/Aging/itos101_.bmp
+image/Sinimage/shopall/Aging/itos102_.bmp
+image/Sinimage/shopall/Aging/itos103_.bmp
+image/Sinimage/shopall/Aging/itos104_.bmp
+image/Sinimage/shopall/Aging/itos105_.bmp
+image/Sinimage/shopall/Aging/itos106_.bmp
+image/Sinimage/shopall/Aging/itos107_.bmp
+image/Sinimage/shopall/Aging/itos108_.bmp
+image/Sinimage/shopall/Aging/itos109_.bmp
+image/Sinimage/shopall/Aging/itos110_.bmp
+image/Sinimage/shopall/Aging/itos111_.bmp
+image/Sinimage/shopall/Aging/itos112_.bmp
+image/Sinimage/shopall/Aging/itos113_.bmp
+image/Sinimage/shopall/Aging/itos114_.bmp
+image/Sinimage/MessageBox/Arrow_Up.bmp
+image/Sinimage/MessageBox/Arrow_Down.bmp
+image/Sinimage/MessageBox/COUNT.bmp
+image/Sinimage/MessageBox/Star.bmp
+image/Sinimage/MessageBox/c.bmp
+image/Sinimage/MessageBox/c1.bmp
+image/mk-r.tga
+image/CW-trade0.tga
+image/mk-l.tga
+image/CW-1.tga
+image/cw.tga
+image/bshadow.bmp
+image/CW-trade1.tga
+image/Energy_Red.tga
+image/glow01.bmp
+image/Energy_Blue.tga
+image/glow02.bmp
+image/M_Nm.tga
+image/M_Mt.tga
+image/M_Un.tga
+image/M_D.tga
+image/M_mc.tga
+image/Sinimage/Items/ItemInfoBox/BoxTopLeft.tga
+image/Sinimage/Items/ItemInfoBox/BoxTopRight.tga
+image/Sinimage/Items/ItemInfoBox/BoxTopCenter.tga
+image/Sinimage/Items/ItemInfoBox/BoxBottomLeft.tga
+image/Sinimage/Items/ItemInfoBox/BoxBottomCenter.tga
+image/Sinimage/Items/ItemInfoBox/BoxBottomRight.tga
+image/Sinimage/Items/ItemInfoBox/BoxLeft.tga
+image/Sinimage/Items/ItemInfoBox/BoxRight.tga
+image/Sinimage/Items/ItemInfoBox/BoxCenter.tga
+image/Sinimage/skill/keep/Mc1_E_SHIELD.tga
+image/Sinimage/skill/keep/Mc1_P_ABSORB.tga
+image/Sinimage/skill/keep/Mc2_MAXIMIZE.tga
+image/Sinimage/skill/keep/Mc2_AUTOMATION.tga
+image/Sinimage/skill/keep/Mc3_M_ARMOR.tga
+image/Sinimage/skill/keep/Mc3_S_SHIELD.tga
+image/Sinimage/skill/keep/Mc4_COMPULSION.tga
+image/Sinimage/skill/keep/Mc4_M_SPHERE.tga
+image/Sinimage/skill/keep/Mc4_M_GOLEM.tga
+image/Sinimage/skill/keep/Ft3_CONCENTRATION.tga
+image/Sinimage/skill/keep/Ft3_S_AXE.tga
+image/Sinimage/skill/keep/Ft4_BERSERKER.tga
+image/Sinimage/skill/keep/Pk3_VANISH.tga
+image/Sinimage/skill/keep/Pk4_A_EYE.tga
+image/Sinimage/skill/keep/Pk4_VAGUE.tga
+image/Sinimage/skill/keep/Ac1_S_HAWK.tga
+image/Sinimage/skill/keep/Ac2_FALCON.tga
+image/Sinimage/skill/keep/Ac3_G_FALCON.tga
+image/Sinimage/skill/keep/Ac4_R_WOLVERIN.tga
+image/Sinimage/skill/keep/Ac4_F_O_NATURE.tga
+image/Sinimage/skill/keep/Kt1_H_BODY.tga
+image/Sinimage/skill/keep/Kt2_H_VALOR.tga
+image/Sinimage/skill/keep/Kt2_D_SPIRIT.tga
+image/Sinimage/skill/keep/Kt3_D_INHALATION.tga
+image/Sinimage/skill/keep/Kt4_G_SHIELD.tga
+image/Sinimage/skill/keep/At2_WINDY.tga
+image/Sinimage/skill/keep/Kt4_G_BLESS.tga
+image/Sinimage/skill/keep/At3_T_O_VALHALLA.tga
+image/Sinimage/skill/keep/At4_H_O_VALHALLA.tga
+image/Sinimage/skill/keep/At4_F_JAVELIN.tga
+image/Sinimage/skill/keep/Pr2_H_REFLECTION.tga
+image/Sinimage/skill/keep/Pr3_V_LIFE.tga
+image/Sinimage/skill/keep/Pr4_R_FIELD.tga
+image/Sinimage/skill/keep/Pr4_S_MUSPELL.tga
+image/Sinimage/skill/keep/Mg1_ZENITH.tga
+image/Sinimage/skill/keep/Mg2_E_WEAPON.tga
+image/Sinimage/skill/keep/Mg3_S_ELEMENTAL.tga
+image/Sinimage/skill/keep/Mg3_D_SWORD.tga
+image/Sinimage/skill/keep/Mg3_E_SHIELD.tga
+image/Sinimage/skill/keep/Mg4_F_ELEMENTAL.tga
+image/Sinimage/skill/keep/Mg4_DISTORTION.tga
+image/Sinimage/skill/keep/Me5_H_Sonic.tga
+image/Sinimage/skill/keep/Ft5_B_Berserker.tga
+image/Sinimage/skill/keep/Pk5_Amplified.tga
+image/Sinimage/skill/keep/Me5_P_Enhence.tga
+image/Sinimage/skill/keep/Kn5_H_Benedic.tga
+image/Sinimage/skill/keep/At5_Talaria.tga
+image/Sinimage/skill/keep/At5_S_Arcuda.tga
+image/Sinimage/skill/keep/Pr5_S_Ramiel.tga
+image/Sinimage/skill/keep/Pr5_B_Krishna.tga
+image/Sinimage/skill/keep/Ma5_T_Anima.tga
+image/Sinimage/skill/keep/wa1-1.tga
+image/Sinimage/skill/keep/wa1-3.tga
+image/Sinimage/skill/keep/wa1-2.tga
+image/Sinimage/skill/keep/S_Ath.tga
+image/Sinimage/skill/keep/S_Dea.tga
+image/Sinimage/skill/keep/S_Eva.tga
+image/Sinimage/skill/keep/F_C_M.tga
+image/Sinimage/skill/keep/I_C_M.tga
+image/Sinimage/skill/keep/L_C_M.tga
+image/Sinimage/skill/keep/Mc_R.tga
+image/Sinimage/skill/keep/Ft_R.tga
+image/Sinimage/skill/keep/Pk_R.tga
+image/Sinimage/skill/keep/Ac_R.tga
+image/Sinimage/skill/keep/Kt_R.tga
+image/Sinimage/skill/keep/At_R.tga
+image/Sinimage/skill/keep/Mg_R.tga
+image/Sinimage/skill/keep/Pt_R.tga
+image/Sinimage/skill/keep/Booster_01.tga
+image/Sinimage/skill/keep/Booster_02.tga
+image/Sinimage/skill/keep/Booster_03.tga
+image/Sinimage/skill/keep/GA_Mon.tga
+image/Sinimage/skill/keep/GA_.tga
+image/Sinimage/Effect/Particle/InvenPaticle0.tga
+image/Sinimage/Effect/Particle/InvenPaticle1.tga
+image/Sinimage/Effect/Particle/InvenPaticle2.tga
+image/Sinimage/Effect/Particle/InvenPaticle3.tga
+image/Sinimage/Effect/Particle/InvenPaticle4.tga
+image/Sinimage/Effect/InterEffect/UC-hall.tga
+image/Sinimage/Inter/Chat/Chatting06.tga
+image/Sinimage/Inter/mike.tga
+image/Sinimage/Inter/Menu-1.tga
+image/Sinimage/Inter/Menu-2.tga
+image/Sinimage/Inter/Chat/ChatDefault-1.tga
+image/Sinimage/Inter/Chat/ChatDefault-2.tga
+image/Sinimage/Inter/Chat/ChatSmall-1.tga
+image/Sinimage/Inter/Chat/ChatSmall-2.tga
+image/Sinimage/Inter/Chat/ChatDoc-1.tga
+image/Sinimage/Inter/Chat/ChatDoc-2.tga
+image/Sinimage/Inter/ExitMenu.tga
+image/Sinimage/Inter/Clock.tga
+image/Sinimage/Inter/ShadowLife.tga
+image/Sinimage/Inter/Compass.tga
+image/Sinimage/shopall/TradeButton/TradeButtonMain.tga
+image/Sinimage/shopall/MyShopButton.tga
+image/Sinimage/shopall/TradeButton/ButtonCancel.tga
+image/Sinimage/MessageBox/CutBox/BoxLeft.tga
+image/Sinimage/MessageBox/CutBox/BoxRight.tga
+image/Sinimage/MessageBox/CutBox/BoxCenter.tga
+image/Sinimage/MessageBox/BoxMain.tga
+image/Sinimage/Effect/Particle/Partyellow2.tga
+image/Sinimage/Effect/Particle/Partyellow1.tga
+image/Sinimage/Inven/PR_Box.tga
+image/Sinimage/Effect/Particle/Partyellow3.tga
+image/Sinimage/Effect/Particle/Partyellow4.tga
+image/Sinimage/Effect/InterEffect/par1.tga
+image/Sinimage/Effect/InterEffect/par2.tga
+image/Sinimage/Effect/InterEffect/par3.tga
+image/Sinimage/Effect/InterEffect/par4.tga
+image/Sinimage/Effect/InterEffect/Aging1.tga
+image/Sinimage/Effect/InterEffect/Aging2.tga
+image/Sinimage/Effect/InterEffect/Aging3.tga
+image/Sinimage/Effect/InterEffect/Aging4.tga
+image/Sinimage/Effect/InterEffect/Aging5.tga
+image/Sinimage/Effect/InterEffect/par-7.tga
+image/Sinimage/Effect/InterEffect/P_bok.tga
+image/Sinimage/Effect/stun/Star.tga
+image/Sinimage/Effect/IceVigo/01.tga
+image/Sinimage/Effect/IceVigo/02.tga
+image/Sinimage/Effect/IceVigo/03.tga
+image/Sinimage/Effect/IceVigo/04.tga
+image/Sinimage/Effect/IceVigo/05.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina00.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina02.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina01.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina03.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina04.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina05.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina06.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina08.tga
+image/Sinimage/Effect/SkillEffect/Farina/farina07.tga
+image/Sinimage/Effect/SkillEffect/HolyBody/H_BAP00.tga
+image/Sinimage/Effect/SkillEffect/HolyBody/H_BAP01.tga
+image/Sinimage/Effect/SkillEffect/HolyBody/H_BAP02.tga
+image/Sinimage/Effect/SkillEffect/HolyBody/H_BAP03.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark01.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark00.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark02.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark03.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark04.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark05.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark07.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark06.tga
+image/Sinimage/Effect/SkillEffect/MultiSpark/m_spark08.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony0.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony1.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony2.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony3.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony4.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony5.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony6.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony7.tga
+image/Sinimage/Effect/SkillEffect/Agony/Agony8.tga
+image/Sinimage/Effect/SkillEffect/HolyMind/H_MIND00.tga
+image/Sinimage/Effect/SkillEffect/HolyMind/H_MIND01.tga
+image/Sinimage/Effect/SkillEffect/HolyMind/H_MIND02.tga
+image/Sinimage/Effect/SkillEffect/HolyMind/H_MIND03.tga
+image/Sinimage/Effect/SkillEffect/HolyMind/H_Particle.tga
+image/Sinimage/Effect/SkillEffect/VigorSpear/v_spear00.tga
+image/Sinimage/Effect/SkillEffect/VigorSpear/v_spear02.tga
+image/Sinimage/Effect/SkillEffect/VigorSpear/v_spear01.tga
+image/Sinimage/Effect/SkillEffect/VigorSpear/v_spear04.tga
+image/Sinimage/Effect/SkillEffect/VigorSpear/v_spear03.tga
+image/Sinimage/Effect/SkillEffect/Zenith/1os.tga
+image/Sinimage/Effect/SkillEffect/VigorSpear/v_spear05.tga
+image/Sinimage/Effect/SkillEffect/VigorSpear/v_spear06.tga
+image/Sinimage/Effect/SkillEffect/Zenith/2os.tga
+image/Sinimage/Effect/SkillEffect/Zenith/3os.tga
+image/Sinimage/Effect/SkillEffect/Zenith/4os.tga
+image/Sinimage/Effect/SkillEffect/Zenith/5os.tga
+image/Sinimage/Effect/SkillEffect/FireBolt/FireBolt01.tga
+image/Sinimage/Effect/SkillEffect/FireBolt/FireBolt02.tga
+image/Sinimage/Effect/SkillEffect/FireBolt/FireBolt03.tga
+image/Sinimage/Effect/SkillEffect/Bomb/Bomb1.tga
+image/Sinimage/Effect/SkillEffect/Bomb/Bomb2.tga
+image/Sinimage/Effect/SkillEffect/Bomb/Bomb3.tga
+image/Sinimage/Effect/SkillEffect/Bomb/Bomb4.tga
+image/Sinimage/Effect/SkillEffect/Bomb/Bomb5.tga
+image/Sinimage/Effect/SkillEffect/Bomb/Bomb6.tga
+image/Sinimage/Effect/SkillEffect/HolyBody/HolyBody01.tga
+image/Sinimage/Effect/SkillEffect/HolyBody/HolyBody02.tga
+image/Sinimage/Effect/SkillEffect/SwordBlast/SwordBlast01.tga
+image/Sinimage/Effect/SkillEffect/SwordBlast/SwordBlast02.tga
+image/Sinimage/Effect/SkillEffect/ShieldStrike/sd1.tga
+image/Sinimage/Effect/SkillEffect/ShieldStrike/sd2.tga
+image/Sinimage/Effect/SkillEffect/ShieldStrike/sd3.tga
+image/Sinimage/Effect/PublicEffect/Line/Line01.tga
+image/Sinimage/Effect/PublicEffect/Light/Light02.tga
+image/Sinimage/Effect/PublicEffect/Light/Light01.tga
+image/Sinimage/Effect/PublicEffect/Light/Light05.tga
+image/Sinimage/Effect/PublicEffect/Light/Light03.tga
+image/Sinimage/Effect/PublicEffect/Light/Light04.tga
+image/Sinimage/Effect/PublicEffect/Hit/HitYellow1.tga
+image/Sinimage/Effect/PublicEffect/Hit/HitYellow2.tga
+image/Sinimage/Effect/PublicEffect/Hit/HitYellow3.tga
+image/Sinimage/Effect/MonsterEffect/Particle/MonParticle01.tga
+image/Sinimage/Effect/MonsterEffect/Particle/MonParticle02.tga
+image/Sinimage/Effect/MonsterEffect/Particle/MonParticle03.tga
+image/Sinimage/Effect/MonsterEffect/Particle/MonParticle04.tga
+image/Sinimage/Effect/MonsterEffect/Ratoo/glow1.tga
+image/Sinimage/Effect/MonsterEffect/Ratoo/glow.tga
+image/Sinimage/help/bltr_clanN.bmp
+image/Sinimage/help/bltr_clanB.bmp
+image/Sinimage/help/bltr_box.bmp
+image/Sinimage/help/bltr_bt1.bmp
+image/Sinimage/help/bltr_bt1_.bmp
+image/Sinimage/help/bltr_bt2.bmp
+image/Sinimage/help/bltr_bt2_.bmp
+image/Sinimage/help/bltr_bt3.bmp
+image/Sinimage/help/bltr_bt3_.bmp
+image/Sinimage/help/bltr_list-title.bmp
+image/Sinimage/help/bltr_list-line.bmp
+image/Sinimage/Premium/ThirdEyes_Back.bmp
+image/Sinimage/Premium/ExpUpPotion_Back.bmp
+image/Sinimage/Premium/Vampiric_back.bmp
+image/Sinimage/Premium/M_Rechar_back.bmp
+image/Sinimage/Premium/M_Might_back.bmp
+image/Sinimage/Premium/M_Reduce_back.bmp
+image/Sinimage/Premium/M_Phoenix_back.bmp
+image/Sinimage/Premium/Vampiric_back_EX.bmp
+image/Sinimage/Premium/S_Reduce_back.bmp
+image/Sinimage/Premium/grow-1_back.bmp
+image/Sinimage/Premium/grow-2_back.bmp
+image/Sinimage/Premium/grow-3_back.bmp
+image/Sinimage/Premium/xmashat_back.bmp
+image/Sinimage/help/G_help-On.bmp
+image/Sinimage/help/G_help-Off.bmp
+weapons/arrow.tga
+weapons/bang2.bmp
+weapons/Mc3_sparkShield.bmp
+weapons/Nt3_DivineI.bmp
+weapons/ds103-2x2.tga
+weapons/Godlysheild.bmp
+weapons/crown.tga
+image/Sinimage/Items/DropItem/mixS_01.bmp
+image/Sinimage/Items/DropItem/mixS_02.bmp
+image/Sinimage/Items/DropItem/mixS_03.bmp
+image/Sinimage/Items/DropItem/mixS_04.bmp
+image/Sinimage/Items/DropItem/mixS_05.bmp
+image/Sinimage/Items/DropItem/mixM_01.bmp
+image/Sinimage/Items/DropItem/mixM_02.bmp
+image/Sinimage/Items/DropItem/mixM_03.bmp
+image/Sinimage/Items/DropItem/mixM_04.bmp
+image/Sinimage/Items/DropItem/mixM_05.bmp
+image/Sinimage/help/help_icon02t.tga
+image/Sinimage/help/help_icon02.tga
+image/Sinimage/help/help_icon02_.tga
+image/Sinimage/help/help_icon01t.tga
+image/Sinimage/help/help_icon01.tga
+image/Sinimage/help/help_icon01_.tga
+image/Sinimage/help/WG_map.tga
+image/Sinimage/help/WG_icon.tga
+image/Sinimage/help/WG_slt.tga
+image/Sinimage/PetData/Pet_terry-pose.tga
+image/Sinimage/PetData/Pet_nepsys-pose.tga
+image/Sinimage/PetData/Pet_io-pose.tga
+image/Sinimage/PetData/Pet-mute-pose.tga
+image/Sinimage/help/box1.tga
+image/Sinimage/help/box2.tga
+image/Sinimage/help/bltr_paper291_145.tga
+image/Sinimage/help/bltr_paper_txt.tga
+image/Sinimage/help/bltr.tga
+image/Sinimage/help/bltr_list-title.tga
+image/Sinimage/Premium/ThirdEyes.tga
+image/Sinimage/Premium/ExpUpPotion.tga
+image/Sinimage/Premium/Vampiric.tga
+image/Sinimage/Premium/M_Rechar.tga
+image/Sinimage/Premium/M_Might.tga
+image/Sinimage/Premium/M_Reduce.tga
+image/Sinimage/Premium/M_Phoenix.TGA
+image/Sinimage/Premium/Pet_Terry-pose.tga
+image/Sinimage/Premium/Pet_nepsys-pose.tga
+image/Sinimage/Premium/Pet_Io-pose.tga
+image/Sinimage/Premium/Pet-mute-pose.tga
+image/Sinimage/Premium/Vampiric_EX.tga
+image/Sinimage/Premium/S_Reduce.tga
+image/Sinimage/Premium/grow-1.tga
+image/Sinimage/Premium/grow-2.tga
+image/Sinimage/Premium/grow-3.tga
+image/Sinimage/Premium/xmashat.tga
+image/Sinimage/help/help_icon03.tga
+image/Sinimage/help/help_icon04.tga
+image/Sinimage/help/GH-Box01.tga
+image/Sinimage/help/GH-Box02.tga
+image/Sinimage/help/GH-Box03.tga
+image/Sinimage/help/GH-Box04.tga
+image/Sinimage/help/GH-Box05.tga
+image/Sinimage/help/GH-Box06.tga
+image/Sinimage/help/GH-Box07.tga
+image/Sinimage/help/GH-Box08.tga
+image/Sinimage/help/GH-Box09.tga
+image/Sinimage/help/help_icon00.tga
+image/Sinimage/help/help_Glist.tga
+image/GuideMap/User_P.tga
+image/Bellatra/FontImage.tga
+image/Sinimage/skill/Skill_Normal.bmp
+image/Sinimage/skill/Pikeman/JobTitle/1.bmp
+image/Sinimage/skill/Pikeman/JobTitle/2.bmp
+image/Sinimage/skill/Pikeman/JobTitle/3.bmp
+image/Sinimage/skill/Pikeman/JobTitle/4.bmp
+image/Sinimage/skill/Pikeman/JobTitle/5.bmp
+image/Sinimage/skill/Pikeman/Button/TP10 P_wind.bmp
+image/Sinimage/skill/Pikeman/Button/TP10 P_wind_.bmp
+image/Sinimage/skill/Pikeman/Button/TP12 I_attribute.bmp
+image/Sinimage/skill/Pikeman/Button/TP12 I_attribute_.bmp
+image/Sinimage/skill/Pikeman/Button/TP14 Cri_hit.bmp
+image/Sinimage/skill/Pikeman/Button/TP14 Cri_hit_.bmp
+image/Sinimage/skill/Pikeman/Button/TP17 J_Crash.bmp
+image/Sinimage/skill/Pikeman/Button/TP17 J_Crash_.bmp
+image/Sinimage/skill/Pikeman/Button/TP20 G_Pike.bmp
+image/Sinimage/skill/Pikeman/Button/TP20 G_Pike_.bmp
+image/Sinimage/skill/Pikeman/Button/TP23 Tornado.bmp
+image/Sinimage/skill/Pikeman/Button/TP23 Tornado_.bmp
+image/Sinimage/skill/Pikeman/Button/TP26 W_D_Mastery.bmp
+image/Sinimage/skill/Pikeman/Button/TP26 W_D_Mastery_.bmp
+image/Sinimage/skill/Pikeman/Button/TP30 Expasion.bmp
+image/Sinimage/skill/Pikeman/Button/TP30 Expasion_.bmp
+image/Sinimage/skill/Pikeman/Button/TP40 V_Spear.bmp
+image/Sinimage/skill/Pikeman/Button/TP40 V_Spear_.bmp
+image/Sinimage/skill/Pikeman/Button/TP43 Vanish.bmp
+image/Sinimage/skill/Pikeman/Button/TP43 Vanish_.bmp
+image/Sinimage/skill/Pikeman/Button/TP46 C_Mastery.bmp
+image/Sinimage/skill/Pikeman/Button/TP46 C_Mastery_.bmp
+image/Sinimage/skill/Pikeman/Button/TP50 C_Lance.bmp
+image/Sinimage/skill/Pikeman/Button/TP50 C_Lance_.bmp
+image/Sinimage/skill/Pikeman/Button/TP60 A_Eye.bmp
+image/Sinimage/skill/Pikeman/Button/TP60 A_Eye_.bmp
+image/Sinimage/skill/Pikeman/Button/TP63 C_Strike.bmp
+image/Sinimage/skill/Pikeman/Button/TP63 C_Strike_.bmp
+image/Sinimage/skill/Pikeman/Button/TP66 Vague.bmp
+image/Sinimage/skill/Pikeman/Button/TP66 Vague_.bmp
+image/Sinimage/skill/Pikeman/Button/TP70 S_Master.bmp
+image/Sinimage/skill/Pikeman/Button/TP70 S_Master_.bmp
+image/Sinimage/skill/Pikeman/Button/TP80 D_Reaper.bmp
+image/Sinimage/skill/Pikeman/Button/TP80 D_Reaper_.bmp
+image/Sinimage/skill/Pikeman/Button/TP83 F_Spear.bmp
+image/Sinimage/skill/Pikeman/Button/TP83 F_Spear_.bmp
+image/Sinimage/skill/Pikeman/Button/TP86 Amplified.bmp
+image/Sinimage/skill/Pikeman/Button/TP86 Amplified_.bmp
+image/Sinimage/skill/Pikeman/Button/TP90 SS_Attack.bmp
+image/Sinimage/skill/Pikeman/Button/TP90 SS_Attack_.bmp
+image/Sinimage/PetData/PetMessage.txt
+char/npc/TN-011/TN-011.inx
+char/npc/TN-011/TN-011f.inx
+char/npc/TN-011/TN-011.smb
+char/npc/TN-011/TN-011f.smb
+char/npc/TN-011/TN-011.smd
+char/npc/TN-011/Npch07.bmp
+char/npc/TN-011/npc-tt.BMP
+char/npc/TN-011/Npcb07.bmp
+char/npc/TN-003/TN-003.inx
+char/npc/TN-003/TN-003f.inx
+char/npc/TN-003/TN-003.smb
+char/npc/TN-003/TN-003f.smb
+char/npc/TN-003/TN-003.smd
+char/npc/TN-003/T-npc-14-h.BMP
+char/npc/TN-003/T-npc-14-b.BMP
+char/npc/TN-003/T-npc-14-ob.BMP
+char/npc/TN-003/npc-tt.BMP
+char/npc/TN-007/TN-007.inx
+char/npc/TN-007/TN-007F.inx
+char/npc/TN-007/tn-007.smb
+char/npc/TN-007/tn-007f.smb
+char/npc/TN-007/tn-007.smd
+char/npc/TN-007/npc-tt.BMP
+char/npc/TN-007/T-npc-A01.tga
+char/npc/TN-007/T-npc.tga
+char/npc/TN-007/T-npc-C01.bmp
+char/npc/TN-007/T-npc-B01.bmp
+char/npc/Derik/derik.inx
+char/npc/Derik/Derikf.inx
+char/npc/Derik/Derik.smb
+char/npc/Derik/Derikf.smb
+char/npc/Derik/Derik.smd
+char/npc/Derik/eric_body.bmp
+char/npc/Derik/itwt002.bmp
+char/npc/Derik/eric_face.BMP
+char/npc/Derik/npc-tt.BMP
+char/npc/MN-012/MN-012.inx
+char/npc/MN-012/mMN-012.smb
+char/npc/MN-012/MN-012.smd
+char/npc/MN-012/MN-012-h.BMP
+char/npc/MN-012/MN-012-b.BMP
+char/npc/MN-012/MN-012-ob.BMP
+char/npc/Hunter/hunter.inx
+char/npc/Hunter/mHunter.smb
+char/npc/Hunter/Hunter.smd
+char/npc/Hunter/Hunterf.tga
+char/npc/Hunter/Hunter.tga
+char/npc/TN-008/TN-008.inx
+char/npc/TN-008/TN-008f.inx
+char/npc/TN-008/TN-008.smb
+char/npc/TN-008/TN-008f.smb
+char/npc/TN-008/TN-008.smd
+char/npc/TN-008/Monho01-event.BMP
+char/npc/TN-008/hobgoblin-w03.bmp
+char/npc/TN-008/hobgoblin-w02.bmp
+char/npc/TN-008/npch04.bmp
+char/npc/TN-008/npc-tt.BMP
+char/npc/TN-008/Monho02-event.BMP
+char/npc/TN-016/TN-016.inx
+char/npc/TN-016/TN-016.smb
+char/npc/TN-016/TN-016.smd
+char/npc/TN-016/t-npc-egirl01.bmp
+char/npc/TN-016/t-npc-egirl02.bmp
+char/npc/Skadi/Skadi.inx
+char/npc/Skadi/mSkadi.smb
+char/npc/Skadi/Skadi.smd
+char/npc/Skadi/Skadif.tga
+char/npc/Skadi/Skadi.tga
+char/npc/T_Messenger/T_Messenger.inx
+char/npc/T_Messenger/mT_Messenger.smb
+char/npc/T_Messenger/T_Messenger.smd
+char/npc/T_Messenger/T_Messenger.tga
+char/npc/T_Messenger/T_Messengerf.tga
+char/npc/TN-001/TN-001.inx
+char/npc/TN-001/TN-001f.inx
+char/npc/TN-001/TN-001.smb
+char/npc/TN-001/TN-001f.smb
+char/npc/TN-001/TN-001.smd
+char/npc/TN-001/Itwt102.bmp
+char/npc/TN-001/TN-001b.BMP
+char/npc/TN-001/TN-001a.BMP
+char/npc/TN-001/npc-tt.BMP
+char/npc/Nadia/Nadia.inx
+char/npc/Nadia/mNadia.smb
+char/npc/Nadia/Nadia.smd
+char/npc/Nadia/Nadia_body.bmp
+char/npc/Nadia/Nadia_head.bmp
+char/npc/TN-014/TN-014.inx
+char/npc/TN-014/TN-014f.inx
+char/npc/TN-014/TN-014.smb
+char/npc/TN-014/TN-014f.smb
+char/npc/TN-014/TN-014.smd
+char/npc/TN-014/T-npc14-h.tga
+char/npc/TN-014/T-npc14-a.BMP
+char/npc/TN-014/T-npc14-b.BMP
+image/Sinimage/Sound/interface-on.wav
+image/Sinimage/Sound/Axes.wav
+image/Sinimage/Sound/Claws.wav
+image/Sinimage/Sound/Hammer.wav
+image/Sinimage/Sound/Magicial_Stuffs.wav
+image/Sinimage/Sound/Poles.wav
+image/Sinimage/Sound/Shooters.wav
+image/Sinimage/Sound/Swords.wav
+image/Sinimage/Sound/Throwing.wav
+image/Sinimage/Sound/Armor.wav
+image/Sinimage/Sound/Boots.wav
+image/Sinimage/Sound/Gloves.wav
+image/Sinimage/Sound/Shields.wav
+image/Sinimage/Sound/Amulet.wav
+image/Sinimage/Sound/Armlet.wav
+image/Sinimage/Sound/Ring.wav
+image/Sinimage/Sound/Sheltom.wav
+image/Sinimage/Sound/Potion.wav
+image/Sinimage/Sound/Coin.wav
+image/Sinimage/Sound/Magicial_weapon.wav
+image/Sinimage/Sound/drink1.wav
+image/Sinimage/Sound/interface.wav
+image/Sinimage/Sound/repair.wav
+image/Sinimage/Sound/sheltom-failure.wav
+image/Sinimage/Sound/Armor-w.wav
+image/Sinimage/Sound/drink2.wav

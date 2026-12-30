@@ -212,6 +212,19 @@ int HoOpening::Init()
 	startAccountAddX = 230;
 	startAccountAddY = 290;
 
+#ifdef PT_WEB
+	// Straight to the login box. The page used to skip the intro by pressing keys for 10 s,
+	// which a slow load missed: the box then came only after the whole intro.
+	if ( HoCommandLineFlag == FALSE ) {
+		LogoBlendValue = 255;
+		LoginBlendValue = 255;
+		ScreenBlendValue = 0;
+		FadeCurrentState = FADE_IN;
+		CurrentWorkState = STATE_LOGIN_INPUT;
+		NextWorkState = STATE_LOGIN_INPUT;
+	}
+#endif
+
 	return TRUE;
 }
 
@@ -534,6 +547,14 @@ extern int Client_Version;
 
 int HoOpening::Draw()
 {
+#ifdef PT_WEB
+	// the first picture of the login screen: web\update.js starts its background downloads
+	static int s_Told = FALSE;
+	if ( !s_Told && CurrentWorkState == STATE_LOGIN_INPUT ) {
+		s_Told = TRUE;
+		printf( "[login] ready\n" );
+	}
+#endif
 	FastFade();
 	//CaAngle.y += 1;
 	//Event 처리...

@@ -1037,6 +1037,11 @@ BOOL InitDX_Wav2(HWND g_hwnd)  //초기화
         for(i=1; i<NUM_SOUNDS; i++)
         {
             if( sangJuWav[i-1] != NULL && sangJuWav[i-1][0] ) {
+#ifdef PT_WEB
+				// browser: each sound is read when it first plays (chk_load_sangJuWav),
+				// not all 16 MB of them before the login screen
+				sangJuWav_F[i-1] = 0;
+#endif
 				if(  sangJuWav_F[i-1 ] == 0 ) 
 					continue;
 

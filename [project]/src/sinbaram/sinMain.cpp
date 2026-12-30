@@ -137,21 +137,56 @@ void sinMain()
 /*----------------------------------------------------------------------------*
 *							 이미지를 그린다 								  *
 *-----------------------------------------------------------------------------*/
-// The update notice. Lines come from the server (notice.txt); the first one is its title.
-static char	sinNoticeText[smNOTICE_LINES][200];
-static int	sinNoticeCount = 0;
-static int	sinNoticeOpen = 0;
+// The "Updates e Suporte" window. Its text is updates.txt (web\pre.js fetches it from
+// beside the page): one block per update, newest first, blocks separated by an empty line.
+// A block's first line is its title, a line starting with "- " is an item, any other one a
+// section heading. It opens by itself when the newest title was not yet closed here.
+#define	NOTICE_FILE			"updates.txt"
 #define	NOTICE_SEEN_FILE	"notice_seen.txt"
+#define	NOTICE_LINES		256
+#define	NOTICE_UPDATES		32
+#define	NOTICE_ROWS			64
+#define	NOTICE_ROW_H		19
+#define	NOTICE_NAME			"Updates e Suporte"
+#define	NOTICE_SUPPORT		"Suporte (Beta)"		// nothing behind it yet
+#define	NOTICE_OK			"ENTENDI"
+#define	NOTICE_OLDER		"< Anterior"
+#define	NOTICE_NEWER		"Mais novo >"
 
-void sinNoticeLine( int index , int total , const char *szLine )
+struct sinNOTICE_ROW { const char *text; int len; int y; int kind; };	// kind: 0 heading, 1 item, 2 rest of an item
+
+static char	sinNoticeText[NOTICE_LINES][200];
+static int	sinNoticeFirst[NOTICE_UPDATES+1];	// first line of each update; [count] is the end
+static int	sinNoticeCount = -1;				// updates; -1: the file was not read yet
+static int	sinNoticePage = 0;					// the one shown, 0 the newest
+static int	sinNoticeOpen = 0;
+static sinNOTICE_ROW sinNoticeRow[NOTICE_ROWS];
+static int	sinNoticeRowCount = 0;
+static int	sinNoticeLaidOut = 0;				// screen width the rows below were laid out for
+static RECT	sinNoticeWindow , sinNoticeButton , sinNoticeHelp , sinNoticeCross , sinNoticeCorner;
+static RECT	sinNoticeOlder , sinNoticeNewer;
+
+static void sinNoticeLoad()
 {
-	char	szSeen[200];
+	char	szLine[200] , szSeen[200];
+	int		lines = 0 , inBlock = 0;
 	FILE	*fp;
 
-	if ( index<0 || index>=smNOTICE_LINES ) return;
-	lstrcpyn( sinNoticeText[index] , szLine , sizeof(sinNoticeText[0]) );
-	if ( index+1<total ) return;		// wait for the last line
-	sinNoticeCount = index+1;
+	sinNoticeCount = 0;
+	if ( (fp = fopen( NOTICE_FILE , "rb" ))==0 ) return;
+	while( lines<NOTICE_LINES && fgets( szLine , sizeof(szLine) , fp ) ) {
+		szLine[ strcspn( szLine , "\r\n" ) ] = 0;
+		if ( !szLine[0] ) { inBlock = 0; continue; }
+		if ( !inBlock ) {
+			if ( sinNoticeCount>=NOTICE_UPDATES ) break;
+			sinNoticeFirst[sinNoticeCount++] = lines;
+			inBlock = 1;
+		}
+		lstrcpy( sinNoticeText[lines++] , szLine );
+	}
+	sinNoticeFirst[sinNoticeCount] = lines;
+	fclose( fp );
+	if ( !sinNoticeCount ) return;
 
 	ZeroMemory( szSeen , sizeof(szSeen) );
 	fp = fopen( NOTICE_SEEN_FILE , "rb" );
@@ -172,15 +207,88 @@ static void sinNoticeClose()
 	sinNoticeOpen = 0;
 }
 
-// the window, its close button and the corner button, in screen coordinates
-static void sinNoticeRects( RECT *lpWindow , RECT *lpClose , RECT *lpCorner )
+static void sinNoticeTurn( int step )
 {
-	int w = WinSizeX-80;
-	int h = WinSizeY-80;
-	if ( w>760 ) w = 760;
-	SetRect( lpWindow , (WinSizeX-w)/2 , 40 , (WinSizeX+w)/2 , 40+h );
-	SetRect( lpClose , WinSizeX/2-70 , 40+h-44 , WinSizeX/2+70 , 40+h-14 );
-	SetRect( lpCorner , WinSizeX-190 , 40 , WinSizeX-10 , 66 );
+	int page = sinNoticePage+step;
+	if ( page<0 || page>=sinNoticeCount ) return;
+	sinNoticePage = page;
+	sinNoticeLaidOut = 0;
+}
+
+static int sinNoticeWidth( HDC hdc , const char *text , int len )
+{
+	SIZE size = { 0 , 0 };
+	GetTextExtentPoint32( hdc , text , len , &size );
+	return size.cx;
+}
+
+// how much of text goes on a row maxW wide: whole words, or cut when one word is too long
+static int sinNoticeFit( HDC hdc , const char *text , int maxW )
+{
+	int len = lstrlen( text );
+	int cut = len;
+
+	while( cut>1 && sinNoticeWidth( hdc , text , cut )>maxW ) {
+		int space = cut-1;
+		while( space>0 && text[space]!=' ' ) space--;
+		cut = space>0 ? space : cut-1;
+	}
+	return cut;
+}
+
+static void sinNoticeLayout( HDC hdc )
+{
+	int w , h , x , y , top , cnt , len , kind , page , rows , maxY;
+	const char *text;
+
+	w = WinSizeX-40;
+	if ( w>600 ) w = 600;
+
+	// every update is measured, so the window keeps one size while turning pages
+	maxY = 0;
+	sinNoticeRowCount = 0;
+	for( page=0;page<sinNoticeCount;page++ ) {
+		y = 0;
+		rows = 0;
+		for( cnt=sinNoticeFirst[page]+1;cnt<sinNoticeFirst[page+1];cnt++ ) {
+			text = sinNoticeText[cnt];
+			kind = ( text[0]=='-' && text[1]==' ' ) ? 1 : 0;
+			if ( kind ) text += 2;
+			else if ( rows ) y += 10;		// room above a heading
+			while( *text && rows<NOTICE_ROWS ) {
+				len = sinNoticeFit( hdc , text , kind ? w-72 : w-48 );
+				if ( page==sinNoticePage ) {
+					sinNoticeRow[rows].text = text;
+					sinNoticeRow[rows].len = len;
+					sinNoticeRow[rows].y = y;
+					sinNoticeRow[rows].kind = kind;
+					sinNoticeRowCount = rows+1;
+				}
+				rows++;
+				y += NOTICE_ROW_H;
+				text += len;
+				while( *text==' ' ) text++;
+				if ( kind ) kind = 2;
+			}
+		}
+		if ( y>maxY ) maxY = y;
+	}
+
+	h = 90 + maxY + 68;				// name, page row, rows, buttons
+	if ( h>WinSizeY-20 ) h = WinSizeY-20;
+	x = (WinSizeX-w)/2;
+	top = (WinSizeY-h)/2;
+	SetRect( &sinNoticeWindow , x , top , x+w , top+h );
+	SetRect( &sinNoticeCross , x+w-38 , top+10 , x+w-10 , top+38 );
+	SetRect( &sinNoticeOlder , x+16 , top+52 , x+126 , top+76 );
+	SetRect( &sinNoticeNewer , x+w-126 , top+52 , x+w-16 , top+76 );
+	SetRect( &sinNoticeHelp , WinSizeX/2-170 , top+h-48 , WinSizeX/2-10 , top+h-16 );
+	SetRect( &sinNoticeButton , WinSizeX/2+10 , top+h-48 , WinSizeX/2+170 , top+h-16 );
+
+	// the closed button: top centre (the top right corner shows the targeted monster or player)
+	len = sinNoticeWidth( hdc , NOTICE_NAME , lstrlen(NOTICE_NAME) )+24;
+	SetRect( &sinNoticeCorner , (WinSizeX-len)/2 , 4 , (WinSizeX+len)/2 , 30 );
+	sinNoticeLaidOut = WinSizeX;
 }
 
 static int sinNoticeInside( const RECT *lpRect )
@@ -189,49 +297,106 @@ static int sinNoticeInside( const RECT *lpRect )
 		pCursorPos.y>=lpRect->top && pCursorPos.y<lpRect->bottom;
 }
 
-static void sinNoticeBox( DWORD Color , const RECT *lpRect )
+static void sinNoticeFill( DWORD Color , int x , int y , int w , int h )
 {
-	dsDrawColorBoxFloat( Color , (float)lpRect->left , (float)lpRect->top ,
-		(float)(lpRect->right-lpRect->left) , (float)(lpRect->bottom-lpRect->top) );
+	dsDrawColorBoxFloat( Color , (float)x , (float)y , (float)w , (float)h );
+}
+
+// a box with a border around it
+static void sinNoticeBox( DWORD Color , DWORD Border , const RECT *lpRect )
+{
+	int w = lpRect->right-lpRect->left , h = lpRect->bottom-lpRect->top;
+	sinNoticeFill( Border , lpRect->left-1 , lpRect->top-1 , w+2 , h+2 );
+	sinNoticeFill( Color , lpRect->left , lpRect->top , w , h );
+}
+
+static void sinNoticeButtonBox( const RECT *lpRect )
+{
+	sinNoticeBox( sinNoticeInside( lpRect ) ? RGBA_MAKE( 160,120,55,255 ) : RGBA_MAKE( 105,80,42,255 ) ,
+		RGBA_MAKE( 222,190,120,255 ) , lpRect );
+}
+
+// text centred in a box
+static void sinNoticeLabel( HDC hdc , const RECT *lpRect , const char *text , COLORREF Color )
+{
+	SetTextColor( hdc , Color );
+	dsTextLineOut( hdc , ( lpRect->left+lpRect->right-sinNoticeWidth( hdc , text , lstrlen(text) ) )/2 ,
+		( lpRect->top+lpRect->bottom )/2-7 , text , lstrlen(text) );
 }
 
 int sinNotice_Open()
 {
-	return sinNoticeCount && sinNoticeOpen;
+	return sinNoticeCount>0 && sinNoticeOpen;
+}
+
+int sinNotice_KeyDown( int key )
+{
+	if ( !sinNotice_Open() ) return FALSE;		// open: no key reaches the game
+	if ( key==VK_ESCAPE || key==VK_RETURN ) sinNoticeClose();
+	if ( key==VK_LEFT ) sinNoticeTurn( 1 );
+	if ( key==VK_RIGHT ) sinNoticeTurn( -1 );
+	return TRUE;
 }
 
 int sinNotice_LButtonDown()
 {
-	RECT rcWindow , rcClose , rcCorner;
-
-	if ( !sinNoticeCount ) return FALSE;
-	sinNoticeRects( &rcWindow , &rcClose , &rcCorner );
+	if ( sinNoticeCount<=0 ) return FALSE;
 	if ( sinNoticeOpen ) {			// the window takes every click
-		if ( sinNoticeInside( &rcClose ) ) sinNoticeClose();
+		if ( sinNoticeInside( &sinNoticeButton ) || sinNoticeInside( &sinNoticeCross ) ) sinNoticeClose();
+		else if ( sinNoticeInside( &sinNoticeOlder ) ) sinNoticeTurn( 1 );
+		else if ( sinNoticeInside( &sinNoticeNewer ) ) sinNoticeTurn( -1 );
 		return TRUE;
 	}
-	if ( !sinNoticeInside( &rcCorner ) ) return FALSE;
+	if ( !sinNoticeInside( &sinNoticeCorner ) ) return FALSE;
 	sinNoticeOpen = 1;
+	sinNoticePage = 0;
+	sinNoticeLaidOut = 0;
 	return TRUE;
 }
 
 void sinNoticeDraw()
 {
-	RECT	rcWindow , rcClose , rcCorner , rcBorder;
 	HDC		hdc;
-	int		cnt;
+	int		cnt , left , top , bottom , older , newer;
 	int		OldArray;
+	RECT	rcName , rcPage;
+	char	szPage[240];
+	sinNOTICE_ROW *row;
 
+	if ( sinNoticeCount<0 ) sinNoticeLoad();
 	if ( !sinNoticeCount ) return;
-	sinNoticeRects( &rcWindow , &rcClose , &rcCorner );
-	rcBorder = sinNoticeOpen ? rcWindow : rcCorner;
-	InflateRect( &rcBorder , 2 , 2 );
+	if ( sinNoticeLaidOut!=WinSizeX ) {
+		lpDDSBack->GetDC( &hdc );
+		SelectObject( hdc , sinBoldFont );
+		sinNoticeLayout( hdc );
+		lpDDSBack->ReleaseDC( hdc );
+	}
+	left = sinNoticeWindow.left;
+	top = sinNoticeWindow.top;
+	bottom = sinNoticeButton.top-8;		// rows below this do not fit
+	older = sinNoticePage<sinNoticeCount-1;
+	newer = sinNoticePage>0;
 
 	lpD3DDevice->BeginScene();
-		sinNoticeBox( RGBA_MAKE( 222,190,120,230 ) , &rcBorder );
-		sinNoticeBox( RGBA_MAKE( 12,12,18,235 ) , sinNoticeOpen ? &rcWindow : &rcCorner );
-		if ( sinNoticeOpen )
-			sinNoticeBox( sinNoticeInside( &rcClose ) ? RGBA_MAKE( 150,110,50,255 ) : RGBA_MAKE( 90,70,40,255 ) , &rcClose );
+	if ( sinNoticeOpen ) {
+		sinNoticeFill( RGBA_MAKE( 0,0,0,150 ) , 0 , 0 , WinSizeX , WinSizeY );
+		sinNoticeBox( RGBA_MAKE( 16,16,24,245 ) , RGBA_MAKE( 222,190,120,230 ) , &sinNoticeWindow );
+		sinNoticeFill( RGBA_MAKE( 222,190,120,110 ) , left+24 , top+44 , sinNoticeWindow.right-left-48 , 1 );
+		for( cnt=0;cnt<sinNoticeRowCount;cnt++ ) {
+			row = &sinNoticeRow[cnt];
+			if ( row->kind==1 && top+90+row->y<bottom )
+				sinNoticeFill( RGBA_MAKE( 222,190,120,255 ) , left+30 , top+96+row->y , 4 , 4 );
+		}
+		if ( sinNoticeInside( &sinNoticeCross ) )
+			sinNoticeFill( RGBA_MAKE( 150,60,50,255 ) , sinNoticeCross.left , sinNoticeCross.top , 28 , 28 );
+		if ( older ) sinNoticeButtonBox( &sinNoticeOlder );
+		if ( newer ) sinNoticeButtonBox( &sinNoticeNewer );
+		sinNoticeButtonBox( &sinNoticeButton );
+		sinNoticeBox( RGBA_MAKE( 40,40,48,255 ) , RGBA_MAKE( 110,110,120,255 ) , &sinNoticeHelp );
+	}
+	else
+		sinNoticeBox( sinNoticeInside( &sinNoticeCorner ) ? RGBA_MAKE( 60,48,28,240 ) : RGBA_MAKE( 16,16,24,215 ) ,
+			RGBA_MAKE( 222,190,120,200 ) , &sinNoticeCorner );
 	lpD3DDevice->EndScene();
 
 	OldArray = dsDrawOffsetArray;
@@ -239,16 +404,27 @@ void sinNoticeDraw()
 	lpDDSBack->GetDC( &hdc );
 	SelectObject( hdc , sinBoldFont );
 	SetBkMode( hdc , TRANSPARENT );
-	SetTextColor( hdc , RGB(255,220,140) );
 	if ( sinNoticeOpen ) {
-		dsTextLineOut( hdc , rcWindow.left+30 , rcWindow.top+24 , sinNoticeText[0] , lstrlen(sinNoticeText[0]) );
-		SetTextColor( hdc , RGB(235,235,235) );
-		for( cnt=1;cnt<sinNoticeCount;cnt++ )
-			dsTextLineOut( hdc , rcWindow.left+30 , rcWindow.top+40+cnt*22 , sinNoticeText[cnt] , lstrlen(sinNoticeText[cnt]) );
-		dsTextLineOut( hdc , rcClose.left+48 , rcClose.top+8 , "FECHAR" , 6 );
+		SetRect( &rcName , left , top+10 , sinNoticeWindow.right , top+40 );
+		sinNoticeLabel( hdc , &rcName , NOTICE_NAME , RGB(255,220,140) );
+		SetRect( &rcPage , sinNoticeOlder.right , sinNoticeOlder.top , sinNoticeNewer.left , sinNoticeOlder.bottom );
+		wsprintf( szPage , "%s  (%d/%d)" , sinNoticeText[sinNoticeFirst[sinNoticePage]] ,
+			sinNoticeCount-sinNoticePage , sinNoticeCount );
+		sinNoticeLabel( hdc , &rcPage , szPage , RGB(255,240,210) );
+		for( cnt=0;cnt<sinNoticeRowCount;cnt++ ) {
+			row = &sinNoticeRow[cnt];
+			if ( top+90+row->y>=bottom ) break;
+			SetTextColor( hdc , row->kind ? RGB(228,228,232) : RGB(255,205,110) );
+			dsTextLineOut( hdc , left+( row->kind ? 44 : 24 ) , top+90+row->y , row->text , row->len );
+		}
+		if ( older ) sinNoticeLabel( hdc , &sinNoticeOlder , NOTICE_OLDER , RGB(255,240,210) );
+		if ( newer ) sinNoticeLabel( hdc , &sinNoticeNewer , NOTICE_NEWER , RGB(255,240,210) );
+		sinNoticeLabel( hdc , &sinNoticeButton , NOTICE_OK , RGB(255,240,210) );
+		sinNoticeLabel( hdc , &sinNoticeHelp , NOTICE_SUPPORT , RGB(150,150,160) );
+		sinNoticeLabel( hdc , &sinNoticeCross , "X" , RGB(255,220,140) );
 	}
 	else
-		dsTextLineOut( hdc , rcCorner.left+12 , rcCorner.top+6 , sinNoticeText[0] , lstrlen(sinNoticeText[0]) );
+		sinNoticeLabel( hdc , &sinNoticeCorner , NOTICE_NAME , RGB(255,220,140) );
 	lpDDSBack->ReleaseDC( hdc );
 	dsDrawOffsetArray = OldArray;
 }
