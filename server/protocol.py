@@ -130,12 +130,19 @@ SM_TRANSCODE_SKILL_MENU = 0x48470045
 SM_TRANSCODE_OPEN_CLANMENU = 0x48478A00
 SM_TRANSCODE_PLAYITEM = 0x48470050
 SM_TRANSCODE_PUTITEM = 0x48470052
+SM_TRANSCODE_ITEM_EXPRESS = 0x48478A80
 SM_TRANSCODE_THROWITEM = 0x48470053
+SM_TRANSCODE_SAVETHROWITEM2 = 0x48470057
 SM_TRANSCODE_GETITEM = 0x4847005A
 SM_TRANSCODE_SAVETHROWMONEY = 0x48470056
 SM_TRANSCODE_SHOPTITEM = 0x50320210
 SM_TRANSCODE_SHOP_SELLITEM = 0x50320212
 SM_TRANSCODE_ATTACK_DAMAGE = 0x50322000
+SM_TRANSCODE_RANGE_DAMAGE = 0x50322010
+SM_TRANSCODE_PROCESS_SKILL2 = 0x50320A30
+SKILL_PLAY_ENERGY_SHIELD = 0x89
+TRANS_RANGE_DAMAGE_HEAD = 96  # TRANS_SKIL_ATTACKDATA2 before its serials
+SKILL_ATTACK_CHAR_MAX = 42
 SM_TRANSCODE_DAMAGE_ENCODE_MEM = 0x50322F00
 SM_TRANSCODE_DAMAGE_ENCODE_MEM2 = 0x50322EC0
 SM_TRANSCODE_TRADEITEMS = 0x48470041
@@ -1167,6 +1174,49 @@ class AttackDamage:
     attack_count: int
     weapon_code: int
     area: int
+    power2_low: int = 0
+    power2_high: int = 0
+    motion_event: int = 0
+
+
+@dataclass(frozen=True)
+class RangeDamage:
+    attacker: int
+    skill_code: int
+    attack_time: int
+    attack_count: int
+    spirit: int
+    power_low: int
+    power_high: int
+    power2_low: int
+    power2_high: int
+    main_target: int
+    targets: tuple[int, ...]
+    critical: int = 0
+
+
+def parse_range_damage(data: bytes) -> RangeDamage:
+    """Parse TRANS_SKIL_ATTACKDATA2 (smTRANSCODE_RANGE_DAMAGE)."""
+    if len(data) < TRANS_RANGE_DAMAGE_HEAD:
+        raise ProtocolError("TRANS_SKIL_ATTACKDATA2 too short")
+    size, code = struct.unpack_from("<2i", data, 0)
+    if size != len(data) or code != SM_TRANSCODE_RANGE_DAMAGE:
+        raise ProtocolError("TRANS_SKIL_ATTACKDATA2 invalid header")
+    count = struct.unpack_from("<i", data, 92)[0]
+    if not 0 <= count <= SKILL_ATTACK_CHAR_MAX or (
+        TRANS_RANGE_DAMAGE_HEAD + 4 * count > size
+    ):
+        raise ProtocolError("TRANS_SKIL_ATTACKDATA2 invalid target count")
+    attacker = struct.unpack_from("<I", data, 8)[0]
+    power = struct.unpack_from("<4h", data, 36)
+    critical, spirit = struct.unpack_from("<2h", data, 44)
+    skill, time_, serial = struct.unpack_from("<iIi", data, 48)
+    main = struct.unpack_from("<I", data, 88)[0]
+    targets = struct.unpack_from(f"<{count}I", data, TRANS_RANGE_DAMAGE_HEAD)
+    return RangeDamage(
+        attacker, skill, time_, serial, spirit, *power, main, targets,
+        critical,
+    )
 
 
 def pack_damage_modules() -> list[bytes]:
@@ -1288,6 +1338,7 @@ def parse_attack_damage(data: bytes) -> AttackDamage:
     )
     weapon_code = struct.unpack_from("<I", data, 68)[0]
     area = struct.unpack_from("<h", data, 72)[0]
+    power2_low, power2_high = struct.unpack_from("<2h", data, 44)
     return AttackDamage(
         size,
         code,
@@ -1308,6 +1359,9 @@ def parse_attack_damage(data: bytes) -> AttackDamage:
         attack_count,
         weapon_code,
         area,
+        power2_low,
+        power2_high,
+        struct.unpack_from("<h", data, 64)[0],
     )
 
 
@@ -1610,6 +1664,28 @@ def pack_sell_shop_item(
         + item
         + struct.pack("<3i", item_count, money, 0)
         + b"\x00" * 16
+    )
+
+
+def pack_post_item(
+    name: str,
+    code: int,
+    weight: int,
+    message: str = "",
+    item: bytes = b"",
+    value: int = 0,
+) -> bytes:
+    """TRANS_POST_ITEM: an offer, or the delivery when ``item`` is given."""
+    size = 200 + len(item)
+    return (
+        struct.pack(
+            "<2i32s128s2I4I Ii",
+            size, SM_TRANSCODE_ITEM_EXPRESS,
+            name.encode("ascii", "replace")[:31],
+            message.encode("ascii", "replace")[:127],
+            0 if item else code, value, 0, 0, 0, 0, 1 if item else 0, weight,
+        )
+        + item
     )
 
 

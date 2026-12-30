@@ -218,8 +218,9 @@ class WorldHubTests(unittest.TestCase):
     def test_broadcast_near_only_in_range(self):
         hub = WorldHub()
         hub.register(1, "A", char_info("A", 1), (0, 0, 0))
-        hub.register(2, "B", char_info("B", 2), (1000, 0, 0))
-        hub.register(3, "C", char_info("C", 3), (100000, 0, 0))
+        # 100 map units away (fixed point x256): a monster's attack range
+        hub.register(2, "B", char_info("B", 2), (100 << 8, 9 << 20, 0))
+        hub.register(3, "C", char_info("C", 3), (2000 << 8, 0, 0))
         hub.drain()
         self.assertEqual(hub.broadcast_near((0, 0, 0), b"x"), 2)
         pending = hub.drain()

@@ -753,6 +753,13 @@ class WorldHub:
                 sent += len(packets)
         return sent
 
+    def area_occupied(self, area: int, except_serial: int) -> bool:
+        with self._lock:
+            return any(
+                player.area == area and serial != except_serial
+                for serial, player in self._players.items()
+            )
+
     def send_to(self, serial: int, packet: bytes) -> bool:
         with self._lock:
             player = self._players.get(serial & 0xFFFFFFFF)
@@ -768,16 +775,16 @@ class WorldHub:
         radius_sq: int = DEFAULT_VIEW_DISTANCE_SQ,
         area: int | None = None,
     ) -> int:
-        x, y, z = position
+        x, _, z = position
         sent = 0
         with self._lock:
             for player in self._players.values():
                 if area is not None and player.area not in (0, area):
                     continue
-                dx = player.position[0] - x
-                dy = player.position[1] - y
-                dz = player.position[2] - z
-                if dx * dx + dy * dy + dz * dz <= radius_sq:
+                # positions are fixed point, radius_sq is in map units
+                dx = (player.position[0] - x) >> self._position_shift
+                dz = (player.position[2] - z) >> self._position_shift
+                if dx * dx + dz * dz <= radius_sq:
                     player.outbox.append(packet)
                     sent += 1
         return sent

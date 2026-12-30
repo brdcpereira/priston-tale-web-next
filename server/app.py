@@ -203,6 +203,7 @@ class PristonServer:
                 server_dir=storage.data_root.parent,
             )
         )
+        self._flushes: set[asyncio.Task[None]] = set()
         self._clients: dict[
             int, tuple[asyncio.StreamWriter, asyncio.Lock]
         ] = {}
@@ -395,6 +396,23 @@ class PristonServer:
         # ignores them until it reconnects.
         writer.pt_wrapped = getattr(writer, "pt_wrapped", 0) + 1
         return wrap_packet(packet, writer.pt_wrapped)
+
+    def send_later(
+        self,
+        serial: int,
+        delay: float,
+        make_packet: Callable[[], bytes | None],
+    ) -> None:
+        """Send make_packet() to one player after delay seconds, unless None."""
+
+        def fire() -> None:
+            packet = make_packet()
+            if packet is not None and self.world_hub.send_to(serial, packet):
+                task = asyncio.ensure_future(self._flush_world())
+                self._flushes.add(task)
+                task.add_done_callback(self._flushes.discard)
+
+        asyncio.get_running_loop().call_later(delay, fire)
 
     async def _flush_world(self) -> None:
         pending = self.world_hub.drain()

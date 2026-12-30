@@ -30,7 +30,9 @@ from .protocol import (
 SM_TRANS_COMMAND_SIZE = 24
 SERIAL_BASE_NPC = 0x70000000
 MOTION_STATE_DEAD = 0x120
+MOTION_STATE_DAMAGE = 0x110
 MOTION_STATE_ATTACK = 0x100
+MOTION_STATE_SKILL = 0x150
 DAWN_RESPAWN_HOUR = 6
 CHAR_STATE_ENEMY = 1  # smCHAR_STATE_ENEMY (smPacket.h)
 
@@ -40,6 +42,8 @@ GAME_DATA_ROOT = Path(__file__).resolve().parents[1] / "[project]" / "game"
 MODEL_MOTION_OFFSET = 396
 MODEL_MOTION_SIZE = 172
 MODEL_MOTION_MAX = 512
+MODEL_MOTION_EVENT_OFFSET = 20  # first EventFrame: when the swing lands
+CLIENT_TICKS_PER_SECOND = 80 * 70  # a remote character advances 80 a tick
 
 
 def next_dawn(now: int, dawn_hour: int = DAWN_RESPAWN_HOUR) -> int:
@@ -107,6 +111,12 @@ class NpcDefinition:
     model_name2: str = ""
     level: int = 1
     sound_code: int = 0
+    stun_percent: int = 100
+    absorption: int = 0
+    attack_power_min: int = 0
+    resist_fire: int = 0
+    resist_ice: int = 0
+    resist_lightning: int = 0
     job_code: int = 0
     event_code: int = 0
     spawn_offset: tuple[int, int, int] = (0, 0, 0)
@@ -141,6 +151,12 @@ class NpcDefinition:
             "model_name2": self.model_name2,
             "level": self.level,
             "sound_code": self.sound_code,
+            "stun_percent": self.stun_percent,
+            "absorption": self.absorption,
+            "attack_power_min": self.attack_power_min,
+            "resist_fire": self.resist_fire,
+            "resist_ice": self.resist_ice,
+            "resist_lightning": self.resist_lightning,
             "job_code": self.job_code,
             "event_code": self.event_code,
             "spawn_offset": list(self.spawn_offset),
@@ -277,6 +293,12 @@ class NpcDefinition:
             model_name2=model_name2,
             level=number("level", 1),
             sound_code=number("sound_code", 0),
+            stun_percent=number("stun_percent", 100),
+            absorption=number("absorption", 0),
+            attack_power_min=number("attack_power_min", 0),
+            resist_fire=number("resist_fire", 0),
+            resist_ice=number("resist_ice", 0),
+            resist_lightning=number("resist_lightning", 0),
             job_code=number("job_code", 0),
             event_code=number("event_code", 0),
             spawn_offset=(offset[0], offset[1], offset[2]),
@@ -505,6 +527,7 @@ class WorldState:
         self._pending_respawns: dict[int, PendingRespawn] = {}
         self._last_tick: dict[int, int] = {}
         self._last_monster_attack: dict[tuple[int, int], int] = {}
+        self._staggers: dict[int, int] = {}
         self._spawned_keys: set[tuple[int, int | None]] = set()
         self.spawner: WorldSpawner | None = None
         self._next_spawn = 0
@@ -684,7 +707,7 @@ class WorldState:
             )
             if target is None:
                 continue
-            target_serial, _ = target
+            target_serial, target_position = target
             key = (serial, target_serial)
             last = self._last_monster_attack.get(key)
             if (
@@ -693,6 +716,8 @@ class WorldState:
             ):
                 continue
             self._last_monster_attack[key] = now
+            npc = replace(npc, angle=facing(npc.position, target_position))
+            self._npcs[serial] = npc
             attacks.append(
                 MonsterAttack(
                     serial,
@@ -759,6 +784,7 @@ class WorldState:
             step = min(definition.move_speed * elapsed, distance - stop)
             updated = replace(
                 npc,
+                angle=facing(npc.position, target),
                 position=(
                     npc.position[0] + dx * step // distance,
                     npc.position[1] + dy * step // distance,
@@ -771,6 +797,13 @@ class WorldState:
 
     def get(self, serial: int) -> WorldNpc | None:
         return self._npcs.get(serial & 0xFFFFFFFF)
+
+    def stagger(self, serial: int) -> None:
+        """A hit reaction cuts the monster's swing short."""
+        self._staggers[serial] = self._staggers.get(serial, 0) + 1
+
+    def staggers(self, serial: int) -> int:
+        return self._staggers.get(serial, 0)
 
     def _forget_attack_history(self, serial: int) -> None:
         for key in [
@@ -1049,9 +1082,8 @@ def pack_play_data_entries(
     return header + body + trailer
 
 
-@lru_cache(maxsize=1024)
-def attack_motions(model_name: str, root: Path = GAME_DATA_ROOT) -> tuple[int, ...]:
-    """Attack motion indices of a model's ``.inx`` (empty if unreadable)."""
+def _model_motions(model_name: str, root: Path) -> bytes:
+    """Bytes of a model's ``.inx`` (empty if unreadable)."""
     path = root
     parts = model_name.replace("\\", "/").split("/")
     parts[-1] = parts[-1].rsplit(".", 1)[0] + ".inx"
@@ -1060,16 +1092,73 @@ def attack_motions(model_name: str, root: Path = GAME_DATA_ROOT) -> tuple[int, .
             path = next(
                 p for p in path.iterdir() if p.name.casefold() == part.casefold()
             )
-        data = path.read_bytes()
+        return path.read_bytes()
     except (OSError, StopIteration):
-        return ()
+        return b""
+
+
+@lru_cache(maxsize=1024)
+def attack_motions(
+    model_name: str,
+    root: Path = GAME_DATA_ROOT,
+    state: int = MOTION_STATE_ATTACK,
+) -> tuple[int, ...]:
+    """Motion indices of one state in a model's ``.inx`` (empty if none)."""
+    data = _model_motions(model_name, root)
     return tuple(
         index
         for index in range(1, MODEL_MOTION_MAX)
         if data[
             MODEL_MOTION_OFFSET + index * MODEL_MOTION_SIZE :
-        ][:4] == struct.pack("<I", MOTION_STATE_ATTACK)
+        ][:4] == struct.pack("<I", state)
     )
+
+
+@lru_cache(maxsize=1024)
+def monster_motions(
+    model_name: str, state: int, root: Path = GAME_DATA_ROOT
+) -> tuple[tuple[int, int], ...]:
+    """(motion index, first frame) pairs of one state of a model.
+
+    Some models keep a state in a second file named in the ``.inx`` header;
+    the client picks that file from the top byte of the frame number.
+    """
+    motions = attack_motions(model_name, root, state)
+    if motions:
+        return tuple((index, 0) for index in motions)
+    link = _linked_model(model_name, root)
+    if not link:
+        return ()
+    motions = attack_motions(link, root, state)
+    return tuple((index, 1 << 24) for index in motions)
+
+
+def _linked_model(model_name: str, root: Path) -> str:
+    link = _model_motions(model_name, root)[128:192].split(b"\0")[0]
+    return link.decode("ascii", "replace")
+
+
+def motion_hit_delay(
+    model_name: str, index: int, first_frame: int, root: Path = GAME_DATA_ROOT
+) -> float:
+    """Seconds from the start of a monster motion until its blow lands."""
+    if first_frame:
+        model_name = _linked_model(model_name, root)
+    data = _model_motions(model_name, root)
+    at = MODEL_MOTION_OFFSET + index * MODEL_MOTION_SIZE
+    at += MODEL_MOTION_EVENT_OFFSET
+    if len(data) < at + 4:
+        return 0.0
+    ticks = struct.unpack_from("<I", data, at)[0]
+    return min(ticks / CLIENT_TICKS_PER_SECOND, 2.0)
+
+
+def facing(
+    source: tuple[int, int, int], target: tuple[int, int, int]
+) -> tuple[int, int, int]:
+    """Angle turning source to target (0 is +z, 1024 is +x), as GetRadian2D."""
+    turn = math.atan2(target[0] - source[0], target[2] - source[2])
+    return (0, round(turn * 2048 / math.pi) & 4095, 0)
 
 
 def pack_attack_motion(
@@ -1186,6 +1275,7 @@ __all__ = [
     "DEFAULT_WORLD_CATALOG",
     "MOTION_STATE_ATTACK",
     "MOTION_STATE_DEAD",
+    "death_motion",
     "MonsterAttack",
     "MonsterDamage",
     "PLAY_DATA_GROUP_LIMIT",

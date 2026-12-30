@@ -1309,7 +1309,7 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
         )
         self.assertEqual(
             self.protocol.handle_packet(
-                attack_damage_packet(78, 6, 5, 9)
+                attack_damage_packet(78, 6, 5, 5)
             ),
             [],
         )
@@ -1328,7 +1328,7 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
             ),
             [],
         )
-        hit = self.protocol.handle_packet(attack_damage_packet(77, 6, 5, 9))
+        hit = self.protocol.handle_packet(attack_damage_packet(77, 6, 5, 5))
         self.assertEqual(len(hit), 1)  # the monster's new HP
         stored = self.protocol.state.world.get(6)
         assert stored is not None
@@ -1888,7 +1888,7 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
             (0, 0, 0),
             serial=6,
         )
-        packet = attack_damage_packet(77, 6, 5, 9)
+        packet = attack_damage_packet(77, 6, 5, 5)
         self.assertEqual(len(self.protocol.handle_packet(packet)), 1)
         stored = self.protocol.state.world.get(6)
         assert stored is not None
@@ -1908,7 +1908,7 @@ class InGamePacketHandlerTests(GameProtocolTestBase):
         for count in (1, 2):
             self.protocol.handle_packet(
                 attack_damage_packet(
-                    77, 6, 5, 9, attack_count=count, attack_time=1
+                    77, 6, 5, 5, attack_count=count, attack_time=1
                 )
             )
         stored = self.protocol.state.world.get(6)

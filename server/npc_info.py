@@ -72,6 +72,10 @@ CHAT_EN_KEY = "E_CHAT"
 LINK_KEY = "연결파일"
 
 MONSTER_KIND = "적"
+STUN_KEYS = ("스턴율", "스턴률")
+BOSS_KEY = "두목"
+ABSORB_KEY = "흡수율"
+RESIST_KEYS = {"resist_fire": "불", "resist_ice": "얼음", "resist_lightning": "번개"}
 
 
 def tokenize_inf_line(line: str) -> list[str]:
@@ -123,7 +127,7 @@ def _integers(tokens: list[str]) -> list[int]:
     numbers: list[int] = []
     for token in tokens:
         try:
-            numbers.append(int(token))
+            numbers.append(int(token.rstrip("%")))  # "5%"
         except ValueError:
             continue
     return numbers
@@ -169,6 +173,16 @@ def _drop_groups(
     return tuple(groups)
 
 
+def _stun_percent(entries: dict[str, list[list[str]]]) -> int:
+    """Chance of a hit reaction: bosses none, unstated 100 as the game does."""
+    if BOSS_KEY in entries:
+        return 0
+    for key in STUN_KEYS:
+        if key in entries:
+            return _integer(entries, key, 100)
+    return 100
+
+
 def parse_monster_inf(text: str) -> NpcDefinition:
     """Converte o texto de um ``.inf`` de monstro em ``NpcDefinition``."""
     entries = parse_inf_entries(text)
@@ -197,6 +211,13 @@ def parse_monster_inf(text: str) -> NpcDefinition:
         event_code=_integer(entries, EVENT_CODE_KEY, 0),
         respawn_seconds=respawn_seconds,
         drop_groups=_drop_groups(entries),
+        stun_percent=_stun_percent(entries),
+        absorption=_integer(entries, ABSORB_KEY, 0),
+        attack_power_min=min(attacks, default=0),
+        **{
+            name: _integer(entries, key, 0)
+            for name, key in RESIST_KEYS.items()
+        },
     )
 
 

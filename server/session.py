@@ -54,6 +54,7 @@ from .clan import (
 )
 from .drops import DropLedger, DropRecord
 from .force_orb import ForceOrbLedger, FORCE_ORB_DURATION_SECONDS
+from . import postbox
 from .gm_items import (
     GM_SET_EFFECTS,
     PREMIUM_ITEM_NAMES,
@@ -115,6 +116,21 @@ from .warehouse import (
     unpack_warehouse_packet,
     warehouse_money,
 )
+from .skill_damage import (
+    Strike,
+    attack_skill,
+    buffed,
+    cast_buff,
+    critical_hit,
+    monster_takes,
+    range_critical,
+    resist_part,
+    resisted,
+    skill_allowed,
+    skill_damage,
+    skill_element,
+    VANISH as SKILL_PLAY_VANISH,
+)
 from .protocol import (
     pack_monster_attack,
     PLAY_CHAR_MAX,
@@ -153,6 +169,9 @@ from .protocol import (
     SM_TRANSCODE_SHOPTITEM,
     SM_TRANSCODE_SHOP_SELLITEM,
     SM_TRANSCODE_ATTACK_DAMAGE,
+    SM_TRANSCODE_PROCESS_SKILL2,
+    SM_TRANSCODE_RANGE_DAMAGE,
+    SKILL_PLAY_ENERGY_SHIELD,
     SM_TRANSCODE_SAVETHROWMONEY,
     SM_TRANSCODE_TRADEITEMS,
     SM_TRANSCODE_TRADE_REQUST,
@@ -180,7 +199,9 @@ from .protocol import (
     SM_TRANSCODE_GETRECORDDATA,
     SM_TRANSCODE_GETITEM,
     SM_TRANSCODE_PUTITEM,
+    SM_TRANSCODE_ITEM_EXPRESS,
     SM_TRANSCODE_THROWITEM,
+    SM_TRANSCODE_SAVETHROWITEM2,
     SM_TRANSCODE_ID_GETUSERINFO,
     SM_TRANSCODE_INSRECORDDATA,
     SM_TRANSCODE_ISRECORDDATA,
@@ -217,6 +238,7 @@ from .protocol import (
     SM_TRANSCODE_OPEN_CLANMENU,
     SM_TRANSCODE_SKILL_MENU,
     pack_put_item,
+    pack_post_item,
     pack_play_items,
     parse_action_item,
     parse_throw_item,
@@ -234,6 +256,7 @@ from .protocol import (
     parse_clan_mark,
     parse_clan_web,
     parse_attack_damage,
+    parse_range_damage,
     parse_play_position,
     parse_play_data,
     parse_total_exp_money,
@@ -256,6 +279,7 @@ from .protocol import (
     unpack_char_command,
     unpack_char_command2,
     unpack_command,
+    unpack_command_ex,
     unpack_record_chunk,
 )
 from .storage import (
@@ -265,12 +289,16 @@ from .storage import (
 )
 from .world import (
     MOTION_STATE_ATTACK,
+    MOTION_STATE_DAMAGE,
     MOTION_STATE_DEAD,
+    MOTION_STATE_SKILL,
     MonsterAttack,
     MonsterDamage,
     NpcDefinition,
     WorldState,
-    attack_motions,
+    facing,
+    monster_motions,
+    motion_hit_delay,
     pack_attack_motion,
     pack_npc_message,
     pack_npc_player_info,
@@ -279,6 +307,7 @@ from .world import (
 )
 from .world_hub import WorldHub
 
+ITEM_DISTRIBUTOR_NAME = "Item Distributor"  # world.json has no event flag for it
 LOG = logging.getLogger("priston.server.session")
 STAGE_AREA_MAX = 128
 MAX_ATTACK_DAMAGE = 10000
@@ -298,6 +327,17 @@ GROUND_REFRESH_SECONDS = 5.0
 GROUND_VISIBLE_RANGE = 4096
 GROUND_PICKUP_RANGE = 4096
 PARTY_SHARE_DISTANCE = 1152
+# DecDamage and Time of the Magician's Energy Shield, levels 1 to 10
+ENERGY_SHIELD_PERCENT = (10, 13, 16, 19, 21, 24, 26, 28, 29, 30)
+ENERGY_SHIELD_SECONDS = (90, 110, 130, 150, 170, 190, 210, 230, 250, 270)
+
+
+def level_gap_exp(exp: int, gap: int) -> int:
+    """srGetTotalExp: less for monsters far from the player's level."""
+    gap = abs(gap)
+    if gap <= 10:
+        return exp
+    return exp * (85 if gap <= 20 else 70 if gap <= 30 else 55) // 100
 SHADOW_SERIAL_BASE = 0x71000000
 SHADOW_DUMMY = NpcDefinition(
     name="Training Buma",
@@ -486,6 +526,8 @@ class SessionState:
     world_state: int = 0
     character_level: int = 0
     character_job: int = 0
+    # running buffs the damage formulas read: code -> (until, value)
+    skill_buffs: dict = field(default_factory=dict)
     character_stats: dict[str, int] = field(default_factory=dict)
     prestige: PrestigeState = field(default_factory=PrestigeState)
     skill_issues: tuple[str, ...] = ()
@@ -526,6 +568,8 @@ class SessionState:
     last_move_area: int = 0
     equipment_issues: tuple[str, ...] = ()
     damage_coded: bool = False  # client got pack_damage_modules()
+    energy_shield_percent: int = 0
+    energy_shield_until: float = 0.0
     party_update_at: int = 0
     greeted_npcs: set[int] = field(default_factory=set)
     dialogue: NpcDialogue = field(
@@ -588,6 +632,7 @@ class SessionState:
         self.world_state = 0
         self.character_level = 0
         self.character_job = 0
+        self.skill_buffs.clear()
         self.character_stats.clear()
         self.process_ip = 0
         self.process_check_sum = 0
@@ -686,6 +731,7 @@ class GameProtocol:
         self.config = config
         self.storage = storage
         self.server = server
+        self._item_dropped = False
         self.password_store = password_store or OfflinePasswordStore(
             storage.data_root
         )
@@ -1104,6 +1150,10 @@ class GameProtocol:
             return self._handle_sell_shop_item(packet)
         if code == SM_TRANSCODE_ATTACK_DAMAGE:
             return self._handle_attack_damage(packet)
+        if code == SM_TRANSCODE_RANGE_DAMAGE:
+            return self._handle_range_damage(packet)
+        if code == SM_TRANSCODE_PROCESS_SKILL2:
+            return self._handle_buff_skill(packet)
         if code == SM_TRANSCODE_OPEN_WAREHOUSE:
             return self._handle_open_warehouse(packet)
         if code == SM_TRANSCODE_WAREHOUSE:
@@ -1112,8 +1162,12 @@ class GameProtocol:
             return self._handle_save_money(packet)
         if code == SM_TRANSCODE_GETITEM:
             return self._handle_get_item(packet)
+        if code == SM_TRANSCODE_ITEM_EXPRESS:
+            return self._handle_item_express(packet)
         if code == SM_TRANSCODE_PUTITEM:
             return self._handle_pickup_item(packet)
+        if code == SM_TRANSCODE_SAVETHROWITEM2:
+            return self._handle_save_throw_item(packet)
         if code == SM_TRANSCODE_THROWITEM:
             return self._handle_throw_item(packet)
         if code == SM_TRANSCODE_CLAN_WEBREQ:
@@ -1442,7 +1496,7 @@ class GameProtocol:
         replies = []
         if parsed.area != previous_area and self.state.in_world:
             npc_world = self._npc_world()
-            npc_world.forget_area(previous_area)
+            self._leave_area(npc_world, previous_area)
             spawned = npc_world.ensure_catalog(
                 self.state.world_position, area=parsed.area
             )
@@ -1450,6 +1504,12 @@ class GameProtocol:
                 self._send_npc_groups(replies, spawned)
         self._tick_world(replies)
         return replies
+
+    def _leave_area(self, npc_world, area: int) -> None:
+        if self.world_hub is None or not self.world_hub.area_occupied(
+            area, self.state.object_serial
+        ):
+            npc_world.forget_area(area)
 
     def _tick_world(self, replies: list[bytes]) -> None:
         """Move, respawn and let monsters attack. Every position report runs it."""
@@ -1510,16 +1570,24 @@ class GameProtocol:
             attack.serial, self.state.object_serial, attack.damage,
         )
         replies: list[bytes] = []
-        motions = attack_motions(attack.definition.model_name)
+        model = attack.definition.model_name
+        # a few monsters (Mystic, Seal Crasher) only attack with a skill
+        motions = monster_motions(
+            model, MOTION_STATE_ATTACK
+        ) or monster_motions(model, MOTION_STATE_SKILL)
+        delay = 0.0
         if motions:
+            index, frame = self.rng.choice(motions)
+            delay = motion_hit_delay(model, index, frame)
             motion = pack_attack_motion(
                 attack.serial,
                 self.state.object_serial,
                 attack.position,
                 attack.angle,
-                self.rng.choice(motions),
+                index,
                 attack.life,
                 attack.definition.life_max,
+                frames=((0, frame), (70, 0xFFFF0000 | 80)),
             )
         else:
             motion = pack_play_data_entries(
@@ -1528,15 +1596,43 @@ class GameProtocol:
             )
         self._send_npc_group(replies, motion, attack.position)
         # The client owns the player's HP; the education room takes none.
-        if not self._shadow_active():
-            replies.append(
-                pack_monster_attack(
-                    attack.serial,
-                    self.state.object_serial,
-                    self.state.world_position,
-                    max(1, min(MAX_ATTACK_DAMAGE, attack.damage)),
-                )
+        if self._shadow_active():
+            return replies
+        world = self._npc_world()
+        staggers = world.staggers(attack.serial)
+
+        def blow() -> bytes:
+            power = attack.damage
+            low = attack.definition.attack_power_min
+            if 0 < low < power:
+                power = self.rng.randint(low, power)
+            if self.monotonic() < self.state.energy_shield_until:
+                # ponytail: the original also drains mana for what it absorbs,
+                # in AttackState bits that make the client queue the hit
+                power -= power * self.state.energy_shield_percent // 100
+            return pack_monster_attack(
+                attack.serial,
+                self.state.object_serial,
+                self.state.world_position,
+                max(1, min(MAX_ATTACK_DAMAGE, power)),
             )
+
+        def landed() -> bytes | None:
+            # no damage if either side died or the swing was cut meanwhile
+            if (
+                self.state.life <= 0
+                or world.get(attack.serial) is None
+                or world.staggers(attack.serial) != staggers
+            ):
+                return None
+            return blow()
+
+        # the client takes the HP as the packet arrives: send it on the hit
+        send_later = getattr(self.server, "send_later", None)
+        if send_later is not None and delay > 0:
+            send_later(self.state.object_serial, delay, landed)
+        else:
+            replies.append(blow())
         return replies
 
     def _handle_attack_damage(self, packet: bytes) -> list[bytes]:
@@ -1576,8 +1672,6 @@ class GameProtocol:
                 parsed.power_high,
             )
             return []
-        base_damage = min(parsed.power_low, MAX_ATTACK_DAMAGE)
-        damage = self._apply_attack_bonuses(base_damage)
         target = self._npc_world().get(parsed.target)
         if target is None:
             LOG.warning(
@@ -1598,13 +1692,177 @@ class GameProtocol:
         if not target.definition.monster:
             return self._interact_npc_by_attack(target)
         self._check_rate("attack", self._attack_rate)
-        result = self._npc_world().damage_monster(
-            parsed.target, damage, self.clock()
+        strike = Strike(
+            self.rng.randint(parsed.power_low, parsed.power_high),
+            parsed.critical_low,
         )
+        if parsed.skill_code:
+            if not skill_allowed(parsed.skill_code, self.state.character_level):
+                return []
+            strike = attack_skill(
+                parsed.skill_code,
+                strike.power,
+                strike.critical,
+                attack=(max(0, parsed.power_low), parsed.power_high),
+                weapon=(max(0, parsed.power2_low), max(0, parsed.power2_high)),
+                spirit=max(0, parsed.critical_high),
+                character_level=self.state.character_level,
+                rng=self.rng,
+                job=self.state.character_job,
+                motion=parsed.motion_event,
+                monster_life=target.life,
+                boss=target.definition.stun_percent == 0,
+                buffs=self.state.skill_buffs,
+                now=self.monotonic(),
+            )
+            if strike is None:
+                return []
+        strike = buffed(
+            strike,
+            self.state.skill_buffs,
+            parsed.skill_code,
+            self.state.character_job,
+            self.monotonic(),
+        )
+        damage = critical_hit(
+            self._apply_attack_bonuses(min(strike.power, MAX_ATTACK_DAMAGE)),
+            strike.critical,
+            self.state.character_level,
+            target.definition.level,
+            self.rng,
+        )
+        element = strike.element
+        if strike.part is not None:
+            damage = resisted(damage, target.definition, element, strike.part)
+            element = None
+        return self._strike_monster(parsed.target, damage, element)
+
+    def _skill_damage(self, parsed) -> tuple[int, int] | None:
+        """(damage around, damage to the aimed one) of an area skill."""
+        if not skill_allowed(parsed.skill_code, self.state.character_level):
+            return None
+        return skill_damage(
+            parsed.skill_code,
+            max(0, parsed.spirit),
+            (max(0, parsed.power2_low), max(0, parsed.power2_high)),
+            self.state.character_level,
+            self.rng,
+            attack=(max(0, parsed.power_low), max(0, parsed.power_high)),
+            job=self.state.character_job,
+            targets=len(parsed.targets),
+            buffs=self.state.skill_buffs,
+            now=self.monotonic(),
+        )
+
+    def _handle_buff_skill(self, packet: bytes) -> list[bytes]:
+        """A support skill cast: Energy Shield and the buffs damage reads."""
+        if self.state.damage_coded:
+            packet = decode_damage_packet(packet)
+        try:
+            cast = unpack_command(packet)
+        except ProtocolError as error:
+            LOG.warning("invalid skill packet: %s", error)
+            return []
+        skill, level = cast.wparam & 0xFF, (cast.wparam >> 8) & 0xF
+        if skill == SKILL_PLAY_ENERGY_SHIELD and 1 <= level <= 10:
+            self.state.energy_shield_percent = ENERGY_SHIELD_PERCENT[level - 1]
+            self.state.energy_shield_until = (
+                self.monotonic() + ENERGY_SHIELD_SECONDS[level - 1]
+            )
+        elif skill_allowed(cast.wparam, self.state.character_level):
+            cast_buff(
+                self.state.skill_buffs,
+                cast.wparam,
+                cast.sparam,
+                self.state.character_job,
+                self.monotonic(),
+            )
+        return []
+
+    def _handle_range_damage(self, packet: bytes) -> list[bytes]:
+        """An area skill: the aimed monster and every one listed around it."""
+        if self.state.damage_coded:
+            packet = decode_damage_packet(packet)
+        try:
+            parsed = parse_range_damage(packet)
+        except ProtocolError as error:
+            LOG.warning("invalid range attack packet: %s", error)
+            return []
+        if (
+            not self.state.object_serial
+            or parsed.attacker != self.state.object_serial
+        ):
+            LOG.warning("attack from unowned serial=0x%08x", parsed.attacker)
+            return []
+        if (
+            parsed.attack_count <= self.state.attack_count
+            or parsed.attack_time < self.state.attack_time
+        ):
+            LOG.warning("range attack replay count=%d", parsed.attack_count)
+            return []
+        self.state.attack_count = parsed.attack_count
+        self.state.attack_time = parsed.attack_time
+        skill = self._skill_damage(parsed)
+        # any area skill gives the hidden one away (and spends Vanish)
+        self.state.skill_buffs.pop(SKILL_PLAY_VANISH, None)
+        if skill is None:
+            return []
+        splash, main = skill
+        self._check_rate("attack", self._attack_rate)
+        hits = [(parsed.main_target, main, False)] if main else []
+        hits += [(serial, splash, True) for serial in dict.fromkeys(parsed.targets)]
+        replies: list[bytes] = []
+        for serial, amount, around in hits:
+            target = self._npc_world().get(serial)
+            if target is None or not target.definition.monster or amount <= 0:
+                continue
+            away = sum(
+                (a - b) ** 2
+                for a, b in zip(target.position, self.state.world_position)
+            )
+            # ponytail: a spell lands up to its cast range plus its area away
+            if away > (2 * MAX_ATTACK_RANGE) ** 2:
+                continue
+            damage = self._apply_attack_bonuses(min(amount, MAX_ATTACK_DAMAGE))
+            if range_critical(parsed.skill_code, around):
+                damage = critical_hit(
+                    damage,
+                    parsed.critical,
+                    self.state.character_level,
+                    target.definition.level,
+                    self.rng,
+                )
+            element = skill_element(parsed.skill_code, around)
+            part = resist_part(parsed.skill_code, damage) if around else None
+            if part is not None:
+                damage = resisted(damage, target.definition, element, part)
+                element = None
+            replies.extend(self._strike_monster(serial, damage, element))
+        LOG.info(
+            "range attack skill=0x%x targets=%d damage=%d/%d",
+            parsed.skill_code, len(hits), splash, main,
+        )
+        return replies
+
+    def _strike_monster(
+        self, serial: int, damage: int, element: str | None = None
+    ) -> list[bytes]:
+        target = self._npc_world().get(serial)
+        if target is not None and target.definition.monster:
+            damage = monster_takes(
+                damage,
+                target.definition,
+                self.state.character_level,
+                element,
+                self.rng,
+            )
+            if damage <= 0:
+                return []
+        result = self._npc_world().damage_monster(serial, damage, self.clock())
         if result is None:
             LOG.warning(
                 "attack target is not a monster serial=0x%08x",
-                parsed.target,
+                serial,
             )
             return []
         LOG.debug(
@@ -1617,17 +1875,33 @@ class GameProtocol:
         buff_packets = self._register_monster_hit(self.clock())
         if not result.killed:
             # without this the client's HP bar for the monster never moves
+            definition = result.definition
+            # original rule: only a blow worth a fifth of its life (a tenth up
+            # to level 14) can stagger it, at the monster's own stun chance
+            share = 5 if definition.level > 14 else 10
+            hurt = (
+                monster_motions(definition.model_name, MOTION_STATE_DAMAGE)
+                if result.damage * share >= definition.life_max
+                and self.rng.randrange(100) < definition.stun_percent
+                else ()
+            )
+            index, angle, frames = 0, result.angle, ((0, 0),)
+            if hurt:
+                index, frame = self.rng.choice(hurt)
+                angle = facing(result.position, self.state.world_position)
+                frames = ((0, frame), (70, 0xFFFF0000 | 80))
+                self._npc_world().stagger(result.serial)
             self._send_npc_group(
                 buff_packets,
                 pack_attack_motion(
                     result.serial,
                     self.state.object_serial,
                     result.position,
-                    result.angle,
-                    0,
+                    angle,
+                    index,
                     result.life,
-                    result.definition.life_max,
-                    frames=((0, 0),),
+                    definition.life_max,
+                    frames=frames,
                 ),
                 result.position,
             )
@@ -1642,67 +1916,29 @@ class GameProtocol:
         if not shadow:
             self._award_monster_exp(result, replies)
             self._award_monster_drops(result, replies)
-        packet = pack_play_data_entries(
-            [(result.serial, result.position, result.angle)],
-            motion_state=MOTION_STATE_DEAD,
+        death = monster_motions(
+            result.definition.model_name, MOTION_STATE_DEAD
         )
+        if death:
+            index, frame = death[0]
+            # the client only takes a motion from a PlayBuff, never PLAYDATA1
+            packet = pack_attack_motion(
+                result.serial,
+                self.state.object_serial,
+                result.position,
+                result.angle,
+                index,
+                0,
+                result.definition.life_max,
+                frames=((0, frame), (70, 0xFFFF0000 | 80)),
+            )
+        else:
+            packet = pack_play_data_entries(
+                [(result.serial, result.position, result.angle)],
+                motion_state=MOTION_STATE_DEAD,
+            )
         self._send_npc_group(replies, packet, result.position)
         return replies
-
-    def _deliver_drop(
-        self, code: int, count: int, serial: int, checksum: int
-    ) -> bool:
-        requirement = (
-            self.item_requirements.get(code)
-            if self.item_requirements is not None
-            else None
-        )
-        if requirement is None:
-            return False
-        weight = requirement.weight * count
-        if item_category(code) == "potion":
-            if self.state.potion_space > 0:
-                owned = (
-                    self.state.shop_ledger.count(code)
-                    + self._record_item_count(code)
-                )
-                if owned + count > self.state.potion_space:
-                    return False
-            if (
-                self.state.shop_ledger.add(
-                    code,
-                    count,
-                    requirement.price,
-                    head=serial,
-                    checksum=checksum,
-                )
-                is None
-            ):
-                return False
-        else:
-            max_weight = self._max_weight()
-            if (
-                max_weight > 0
-                and self.state.weight + weight > max_weight
-            ):
-                return False
-            self.state.record_items += (
-                RecordItem(
-                    item_count=count,
-                    x=0,
-                    y=0,
-                    position=0,
-                    info=b"",
-                    code=code,
-                    head=serial,
-                    checksum=checksum,
-                    price=requirement.price,
-                    weight=requirement.weight,
-                    name=requirement.name,
-                ),
-            )
-        self.state.weight += weight
-        return True
 
     def _audit_provenance(
         self,
@@ -1769,7 +2005,8 @@ class GameProtocol:
         if party is None:
             return [self]
         recipients: list[GameProtocol] = [self]
-        limit = PARTY_SHARE_DISTANCE**2
+        shift = self.world_hub._position_shift
+        limit = (PARTY_SHARE_DISTANCE << shift) ** 2
         for serial in party.members:
             if serial == self.state.object_serial:
                 continue
@@ -1804,6 +2041,9 @@ class GameProtocol:
         now = self.clock()
         for peer in recipients:
             amount = share + (remainder if peer is self else 0)
+            level = peer.state.character_level
+            if level > 0:
+                amount = level_gap_exp(amount, result.definition.level - level)
             if amount <= 0:
                 continue
             bonus = peer._premium_exp_bonus(now)
@@ -1866,6 +2106,9 @@ class GameProtocol:
             and self.rng.randrange(10000) < XMAS_HAT_DROP_CHANCE
         ):
             self._drop_santa_hat(result, replies)
+        if self._item_dropped:
+            self._item_dropped = False
+            self._refresh_ground_items(replies, force=True)
 
     def _grant_money_drop(
         self,
@@ -1935,42 +2178,44 @@ class GameProtocol:
         count: int,
         recipients: list[GameProtocol],
     ) -> None:
+        """Leave the drop on the ground; picking it up gives the item."""
         assert self.drop_ledger is not None
-        serial = self.drop_ledger.new_serial()
-        checksum = (serial ^ code) & 0xFFFFFFFF
-        order = list(recipients)
-        if len(order) > 1:
-            start = self.rng.randrange(len(order))
-            order = order[start:] + order[:start]
-        receiver = None
-        for peer in order:
-            if peer._deliver_drop(code, count, serial, checksum):
-                receiver = peer
-                break
-        target = receiver or self
+        receiver = recipients[self.rng.randrange(len(recipients))]
         requirement = (
-            target.item_requirements.get(code)
-            if target.item_requirements is not None
+            receiver.item_requirements.get(code)
+            if receiver.item_requirements is not None
             else None
         )
-        target._audit_provenance(
-            source="drop",
-            item_code=code,
-            item_name=(
-                requirement.name if requirement is not None else ""
-            ),
-            item_head=serial,
-            count=count,
-            value=(
-                requirement.price * count
-                if requirement is not None
-                else 0
-            ),
-            delivered=receiver is not None,
-            mob_name=result.definition.name,
-            mob_serial=result.serial,
-            spot=result.position,
-        )
+        # ponytail: a stack of potions lands as at most four bottles
+        for _ in range(min(count, 4) if requirement is not None else 1):
+            serial = self.drop_ledger.new_serial()
+            if requirement is not None:
+                info = item_info_from_requirement(
+                    requirement, head=serial, rng=self.rng
+                )
+                info.seal(serial)
+                receiver.ground_items.add(
+                    info.to_bytes(),
+                    code,
+                    requirement.name or requirement.code_name,
+                    *result.position,
+                    owner=receiver.state.character or "",
+                )
+                self._item_dropped = True
+            receiver._audit_provenance(
+                source="drop",
+                item_code=code,
+                item_name=(
+                    requirement.name if requirement is not None else ""
+                ),
+                item_head=serial,
+                count=1,
+                value=requirement.price if requirement is not None else 0,
+                delivered=requirement is not None,
+                mob_name=result.definition.name,
+                mob_serial=result.serial,
+                spot=result.position,
+            )
 
     def _party_members(self, party) -> list:
         if self.world_hub is None:
@@ -5071,7 +5316,7 @@ class GameProtocol:
             )
         if area_changed and self.state.in_world:
             npc_world = self._npc_world()
-            npc_world.forget_area(previous_area)
+            self._leave_area(npc_world, previous_area)
             spawned = npc_world.ensure_catalog(
                 self.state.world_position, area=self.state.world_area
             )
@@ -5672,6 +5917,38 @@ class GameProtocol:
             LOG.debug("money sync=%d", command.wparam)
         return []
 
+    def _own_picked_item(self, item: bytes) -> None:
+        head, checksum, code = (
+            struct.unpack_from("<I", item, at)[0] for at in (4, 16, 24)
+        )
+        requirement = (
+            self.item_requirements.get(code)
+            if self.item_requirements is not None
+            else None
+        )
+        if (
+            requirement is None
+            or item_category(code) == "potion"
+            or self._record_item_index(code, head, checksum) is not None
+        ):
+            return
+        self.state.record_items += (
+            RecordItem(
+                item_count=1,
+                x=0,
+                y=0,
+                position=0,
+                info=item,
+                code=code,
+                head=head,
+                checksum=checksum,
+                price=requirement.price,
+                weight=requirement.weight,
+                name=requirement.name,
+            ),
+        )
+        self.state.weight += requirement.weight
+
     def _register_item_offer(self, item: bytes) -> tuple[int, int, int]:
         if len(item) != ItemInfo.size:
             raise ValueError("invalid sITEMINFO size")
@@ -5689,6 +5966,96 @@ class GameProtocol:
     ) -> bytes:
         self._register_item_offer(item)
         return pack_put_item(item, x, y, z)
+
+    def _posts(self):
+        """Postbox lines for this character: (post, code, name, weight)."""
+        if not self.state.account or not self.state.character:
+            return
+        for post in postbox.pending(
+            self.storage.data_root, self.state.account, self.state.character
+        ):
+            if post.item.upper() == "MONEY":
+                if post.job > 0:
+                    yield post, MONEY_ITEM_CODE, MONEY_ITEM_NAME, 0
+                continue
+            requirement = self.item_requirements.find(post.item)
+            if requirement is not None:
+                name = requirement.name or post.item
+                yield post, requirement.code, name, requirement.weight
+
+    def _post_offer(self) -> list[bytes]:
+        """Ask the client to accept the next item waiting in the postbox."""
+        for post, code, name, weight in self._posts():
+            amount = post.job if code == MONEY_ITEM_CODE else 0
+            return [
+                pack_post_item(name, code, weight, post.message, value=amount)
+            ]
+        return []
+
+    def _handle_item_express(self, packet: bytes) -> list[bytes]:
+        """The player accepted an offer: create the item and hand it over."""
+        wanted = unpack_command(packet).wparam & 0xFFFFFFFF
+        for post, code, name, weight in self._posts():
+            if code == wanted:
+                break
+        else:
+            LOG.warning("item express without pending item code=0x%08x", wanted)
+            return []
+        max_weight = self._max_weight()
+        if max_weight > 0 and weight and self.state.weight + weight > max_weight:
+            LOG.warning("item express over weight code=0x%08x", wanted)
+            return []
+        head = self._next_shop_item_head()
+        amount = 0
+        if code == MONEY_ITEM_CODE:
+            amount = post.job
+            info = ItemInfo()
+            info.set_code(code)
+            info.set_name(str(amount))
+            info.set(ITEM_INFO_MONEY_OFFSET, "<i", amount)
+            info.seal(head)
+        else:
+            info = item_info_from_requirement(
+                self.item_requirements.find(post.item),
+                head=head,
+                rng=self.rng,
+                job_code=post.job & 0xFFFF,
+                created_at=self._gm_item_created_at(
+                    self.item_requirements.find(post.item)
+                ),
+            )
+        postbox.take(self.storage.data_root, self.state.account, post)
+        if code != MONEY_ITEM_CODE:
+            # owned from now on, so it can be dropped before the next save
+            self.state.record_items += (
+                RecordItem(
+                    item_count=1,
+                    x=0,
+                    y=0,
+                    position=0,
+                    info=info.to_bytes(),
+                    code=code,
+                    head=head,
+                    checksum=struct.unpack_from("<I", info.data, 16)[0],
+                    price=0,
+                    weight=weight,
+                    name=name,
+                ),
+            )
+        self.state.weight += weight
+        self._add_money(amount)
+        self._audit_provenance(
+            source="postbox",
+            item_code=code,
+            item_name=name,
+            item_head=head,
+            count=1,
+            value=amount,
+        )
+        delivery = pack_post_item(
+            name, code, weight, post.message, info.to_bytes(), amount
+        )
+        return [delivery, *self._post_offer()]
 
     def _handle_get_item(self, packet: bytes) -> list[bytes]:
         try:
@@ -5728,6 +6095,7 @@ class GameProtocol:
                 command.head,
             )
             return []
+        self._own_picked_item(offered)
         LOG.debug(
             "item accepted code=0x%08x head=%d",
             command.code,
@@ -5863,9 +6231,31 @@ class GameProtocol:
         self._refresh_ground_items(replies, force=True)
         return replies
 
-    def _remove_record_item(
+    def _handle_save_throw_item(self, packet: bytes) -> list[bytes]:
+        """The client asks before dropping and waits for the echo.
+
+        No echo for an item we don't know: the client would delete it and the
+        THROWITEM that follows would be refused.
+        """
+        try:
+            command = unpack_command_ex(packet)
+        except ProtocolError as error:
+            LOG.warning("invalid save throw item: %s", error)
+            return []
+        if self._record_item_index(
+            command.wparam, command.lparam, command.sparam
+        ) is None:
+            LOG.warning(
+                "save throw of item not owned code=0x%08x",
+                command.wparam & 0xFFFFFFFF,
+            )
+            return []
+        # the four words after EParam come back as the item's security codes
+        return [packet[:24] + bytes(16)]
+
+    def _record_item_index(
         self, code: int, head: int, checksum: int
-    ) -> bool:
+    ) -> int | None:
         code &= 0xFFFFFFFF
         head &= 0xFFFFFFFF
         checksum &= 0xFFFFFFFF
@@ -5876,6 +6266,15 @@ class GameProtocol:
                 continue
             if item.checksum and item.checksum != checksum:
                 continue
+            return index
+        return None
+
+    def _remove_record_item(
+        self, code: int, head: int, checksum: int
+    ) -> bool:
+        index = self._record_item_index(code, head, checksum)
+        if index is not None:
+            item = self.state.record_items[index]
             weight = item.weight
             if item.item_count > 1:
                 self.state.record_items = (
@@ -7647,6 +8046,8 @@ class GameProtocol:
             raw = message.encode("ascii", "replace")[:255]
             replies.append(pack_npc_message(target, raw))
         replies.extend(self._shop_item_packets(target))
+        if npc.name == ITEM_DISTRIBUTOR_NAME:
+            replies.extend(self._post_offer())
         if npc.skill_menu >= 0:
             replies.append(
                 pack_command(SM_TRANSCODE_SKILL_MENU, wparam=npc.skill_menu)
