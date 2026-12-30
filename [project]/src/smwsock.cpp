@@ -1221,6 +1221,11 @@ int smWINSOCK::mesAccept( WPARAM wParam , LPARAM lParam )
 
 		setsockopt( sock , SOL_SOCKET , SO_RCVBUF , (char *)&sockBufferSize , sizeof(sockBufferSize));
 		setsockopt( sock , SOL_SOCKET , SO_SNDBUF , (char *)&sockBufferSize , sizeof(sockBufferSize));
+#ifndef PT_WEB
+		// small game packets go out at once, without waiting for the ACK of the one before (Nagle)
+		BOOL bNoDelay = TRUE;
+		setsockopt( sock , IPPROTO_TCP , TCP_NODELAY , (char *)&bNoDelay , sizeof(bNoDelay));
+#endif
 
 		return TRUE;
 

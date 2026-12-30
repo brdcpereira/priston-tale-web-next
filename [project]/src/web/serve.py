@@ -91,6 +91,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'          # keep connections open: the game fetches thousands of files
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.wasm': 'application/wasm', '.js': 'text/javascript'}
     timeout = 120                          # idle or stalled connections are closed (not the WebSockets)
+    disable_nagle_algorithm = True         # game packets are small: send each at once
     pt_hash = None
 
     def __init__(self, *args, **kwargs):
@@ -224,6 +225,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         try:
             tcp = socket.create_connection(('127.0.0.1', game_port), timeout=5)
             tcp.settimeout(None)
+            tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         except OSError:
             self.send_error(502, 'game server not running'); return
         accept = base64.b64encode(hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest()).decode()
