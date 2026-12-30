@@ -41,5 +41,29 @@
 	{	"Celestial"		,"Celestial"		,JOB_CODE_CELESTIAL	,	8	,BROOD_CODE_MORAYION },
 	{	"ArchMage"		,"Mago Arcano"		,JOB_CODE_ARCHMAGE	,	7	,BROOD_CODE_MORAYION },
 
-	{	"","",0,0,0 }
+		{	"Metal Rage"	,"F\372ria de Metal"	,JOB_CODE_HEAVYMETAL	,	2	,BROOD_CODE_TEMPSKRON },  // Fúria de Metal
+	{	"Warlord"	,"Senhor da Guerra"	,JOB_CODE_IMMORTALWARRIOR	,	1	,BROOD_CODE_TEMPSKRON },
+	{	"Bayiolunt"	,"Bayiolunt"	,JOB_CODE_LANCELOT	,	4	,BROOD_CODE_TEMPSKRON },
+	{	"Iskar"	,"Iskar"	,JOB_CODE_SAGITTARION	,	3	,BROOD_CODE_TEMPSKRON },
+	{	"Valiant"	,"Valente"	,JOB_CODE_SAINTKNIGHT	,	6	,BROOD_CODE_MORAYION },
+	{	"Queen of Valhalla"	,"Rainha de Valhalla"	,JOB_CODE_VALHALLA	,	5	,BROOD_CODE_MORAYION },
+	{	"Arc Angel"	,"Arcanjo"	,JOB_CODE_CELESTIAL	,	8	,BROOD_CODE_MORAYION },
+	{	"Elemental Master"	,"Mestre Elemental"	,JOB_CODE_ARCHMAGE	,	7	,BROOD_CODE_MORAYION },
+	{	"Assassin"	,"Assassina"	,0x00000010	,	9	,BROOD_CODE_TEMPSKRON },
+	{	"Rogue"	,"Ladina"	,0x00000010	,	9	,BROOD_CODE_TEMPSKRON },
+	{	"Shadow"	,"Sombra"	,0x00000010	,	9	,BROOD_CODE_TEMPSKRON },
+	{	"Shadow Walker"	,"Andarilha Sombria"	,0x00000010	,	9	,BROOD_CODE_TEMPSKRON },
+	{	"Shadow Master"	,"Mestra Sombria"	,0x00000010	,	9	,BROOD_CODE_TEMPSKRON },
+	{	"Shaman"	,"Xam\343"	,0x00100000	,	10	,BROOD_CODE_MORAYION },  // Xamã
+	{	"Summoner"	,"Invocador"	,0x00100000	,	10	,BROOD_CODE_MORAYION },
+	{	"High Summoner"	,"Alto Invocador"	,0x00100000	,	10	,BROOD_CODE_MORAYION },
+	{	"Soul Catcher"	,"Ca\347ador de Almas"	,0x00100000	,	10	,BROOD_CODE_MORAYION },  // Caçador de Almas
+	{	"Soul Master"	,"Mestre das Almas"	,0x00100000	,	10	,BROOD_CODE_MORAYION },
+	{	"MartialArtist"	,"Artista Marcial"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
+	{	"Striker"	,"Striker"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
+	{	"Trick Artist"	,"Acrobata"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
+	{	"Master"	,"Mestra"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
+	{	"Grand Master"	,"Gr\343-Mestra"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },  // Grã-Mestra
+
+{	"","",0,0,0 }
 };

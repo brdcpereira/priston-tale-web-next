@@ -24,7 +24,7 @@
 	if (!window.Module) return;
 	var KEY = 'pt-settings';
 	var DEF = { quality: 'max', shadows: true, shadowDark: 0.6, shadowQuality: 4096, view: 38, music: 70, musicOn: true, effects: 80, effectsOn: true,
-		lang: 0, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true };
+		lang: 7, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true };
 	// lang\pt_lang.h PT_LANG_* order, each in its own language
 	var LANGS = ['English', '한국어 (Korean)', '日本語 (Japanese)', '简体中文 (Chinese, simplified)', '繁體中文 (Chinese, traditional)',
 		'ไทย (Thai)', 'Tiếng Việt (Vietnamese)', 'Português (Brazil)', 'Español (Argentina)'];
@@ -90,6 +90,8 @@
 	var s = {};
 	try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
 	for (var k in DEF) if (!(k in s)) s[k] = DEF[k];
+	// every save stores lang, so a 0 the player never picked is just the old default
+	if (!s.langSet && !s.lang) s.lang = DEF.lang;
 	// a size saved by an earlier version that is no longer offered: Normal
 	if (!UI_SIZES.some(function (u) { return u.v === s.uiLines; })) s.uiLines = DEF.uiLines;
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -365,7 +367,7 @@
 	$('setCameraInvert').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.cameraInvert = v == '1'; change(); } });
 	slider('setMusic', function (v) { s.music = v; });
 	slider('setEffects', function (v) { s.effects = v; });
-	$('setLang').addEventListener('change', function () { s.lang = +this.value; change(); });
+	$('setLang').addEventListener('change', function () { s.lang = +this.value; s.langSet = true; change(); });
 	$('setResolution').addEventListener('change', function () { s.resolution = this.value; change(); pushDisplay(); });
 	$('setUiLines').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v != null) { s.uiLines = +v; change(); pushDisplay(); } });
 	$('setScaleMode').addEventListener('click', function (e) {

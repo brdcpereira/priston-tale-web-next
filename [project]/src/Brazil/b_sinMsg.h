@@ -200,7 +200,7 @@ char *sinAbilityName[50] = {"Poder de Ataque:  \r","Vel. da Arma:\r","Alcance:  
 					"Absor\347\343o:  \r","Bloqueio:  \r","Velocidade:  \r","Integridade:\r","Regen de MP:  \r","Regen de HP :  \r",  // Absorção:  \r
 					"Regen de RES:  \r","Res. Org\342nica:  \r","Nature Type:  \r","Res. a Fogo:  \r","Res. a Gelo:  \r","Res. a Raio:  \r","Res. a Veneno: \r",  // Res. Orgânica:  \r
 					"Water Type:  \r","Wind Type:  \r","HP Regen:  \r","MP Regen: \r","STM Regen: \r","Add. HP: \r",
-					"MP Adicional:  \r","RES Adicional:  \r","Limite de Po\347\365es:  \r","N\355vel Necess\341rio:  \r","For\347a Necess\341ria:  \r","Intelig\352ncia Necess\341ria:  \r",  // Limite de Poções:  \r | Nível Necessário:  \r | Força Necessária:  \r | Inteligência Necessária:  \r
+					"MP Adicional:  \r","RES Adicional:  \r","Limite de Po\347\365es:  \r","N\355vel Necess\341rio:  \r","For\347a Necess\341ria:  \r","Esp\355rito Necess\341rio:  \r",  // Limite de Poções:  \r | Nível Necessário:  \r | Força Necessária:  \r | Espírito Necessário:  \r
 					"Talento Necess\341rio:  \r","Agilidade Necess\341ria:  \r","Vitalidade Necess\341ria:  \r"};  // Talento Necessário:  \r | Agilidade Necessária:  \r | Vitalidade Necessária:  \r
 
 

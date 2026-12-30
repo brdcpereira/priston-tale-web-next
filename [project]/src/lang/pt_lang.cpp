@@ -61,6 +61,7 @@ static void CopyEntry( const PtLangEntry &d, const PtLangEntry &s )
 		if ( s.kind!=d.kind ) break;
 		for ( i=0; i<n; i++ ) {
 			sMESSAGEBOX *dm = (sMESSAGEBOX *)d.addr + i, *sm = (sMESSAGEBOX *)s.addr + i;
+			if ( !sm->MessageDoc[0] && !sm->MessageDoc2[0] ) continue;
 			CopyChars( dm->MessageDoc, sizeof(dm->MessageDoc), sm->MessageDoc );
 			CopyChars( dm->MessageDoc2, sizeof(dm->MessageDoc2), sm->MessageDoc2 );
 		}
@@ -69,6 +70,7 @@ static void CopyEntry( const PtLangEntry &d, const PtLangEntry &s )
 		if ( s.kind!=d.kind ) break;
 		for ( i=0; i<n; i++ ) {
 			sMESSAGEBOX2 *dm = (sMESSAGEBOX2 *)d.addr + i, *sm = (sMESSAGEBOX2 *)s.addr + i;
+			if ( !sm->MessageDoc1[0] && !sm->MessageDoc2[0] ) continue;
 			CopyChars( dm->MessageDoc1, sizeof(dm->MessageDoc1), sm->MessageDoc1 );
 			CopyChars( dm->MessageDoc2, sizeof(dm->MessageDoc2), sm->MessageDoc2 );
 		}
@@ -77,6 +79,7 @@ static void CopyEntry( const PtLangEntry &d, const PtLangEntry &s )
 		if ( s.kind!=d.kind ) break;
 		for ( i=0; i<n; i++ ) {
 			sMESSAGEBOX3 *dm = (sMESSAGEBOX3 *)d.addr + i, *sm = (sMESSAGEBOX3 *)s.addr + i;
+			if ( !sm->MessageDoc1[0] && !sm->MessageDoc2[0] ) continue;
 			CopyChars( dm->MessageDoc1, sizeof(dm->MessageDoc1), sm->MessageDoc1 );
 			CopyChars( dm->MessageDoc2, sizeof(dm->MessageDoc2), sm->MessageDoc2 );
 		}
@@ -114,16 +117,22 @@ static void CopyCrafts( sCRAFTITEM_INFO *d, const sCRAFTITEM_INFO *s )
 	}
 }
 
-// Class names as shown (szName2), matched by class code. szName stays English: the
-// game data names classes in English and fileread.cpp matches against szName.
+// Class names as shown (szName2), matched by class code and name. szName stays English:
+// the game data names classes in English and fileread.cpp matches against szName.
+// Languages that spell szName differently match by code alone, but only for the first
+// rank with that code: a later rank sharing it keeps its own name.
 static void CopyJobs( JOB_DATA_CODE *d, const JOB_DATA_CODE *s )
 {
 	for ( int i=0; d[i].szName && d[i].szName[0]; i++ ) {
+		int first = 0;
+		while ( d[first].JobCode!=d[i].JobCode || d[first].JobBitCode!=d[i].JobBitCode ) first++;
+		const JOB_DATA_CODE *m = NULL;
 		for ( int j=0; s[j].szName && s[j].szName[0]; j++ ) {
 			if ( s[j].JobCode!=d[i].JobCode || s[j].JobBitCode!=d[i].JobBitCode ) continue;
-			if ( s[j].szName2 && s[j].szName2[0] ) d[i].szName2 = s[j].szName2;
-			break;
+			if ( !strcmp( s[j].szName, d[i].szName ) ) { m = &s[j]; break; }
+			if ( !m && first==i ) m = &s[j];
 		}
+		if ( m && m->szName2 && m->szName2[0] ) d[i].szName2 = m->szName2;
 	}
 }
 

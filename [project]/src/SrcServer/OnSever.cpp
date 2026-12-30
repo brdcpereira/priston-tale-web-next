@@ -18544,10 +18544,13 @@ int rsCheck_ChageJob( rsPLAYINFO *lpPlayInfo , int NewCnageJob )
 // ---- Premium Shop (client: sinbaram\sinMain.cpp sinShop*) ----
 // premium.txt, beside server.ini: one item per line, "CODE PRICE NAME" (// comment). It is
 // read at every request, so prices and items change without a restart.
+int GetPostBoxFile( char *szID , char *szFileName );		// record.cpp
+
 #define	PT_SHOP_FILE	"premium.txt"
 
 static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
 {
+	char	szGroup[16] = "Itens";
 	FILE *fp;
 	char szLine[128] , szCode[16];
 	int price , n , len , cnt;
@@ -18560,6 +18563,11 @@ static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
 	fp = fopen( PT_SHOP_FILE , "r" );
 	if ( !fp ) return;
 	while( lpShop->Count<PT_SHOP_ITEMS && fgets( szLine , sizeof(szLine) , fp ) ) {
+		if ( szLine[0]=='[' ) {					// [Category]: the items below it
+			char *end = strchr( szLine , ']' );
+			if ( end ) { *end = 0; lstrcpyn( szGroup , szLine+1 , sizeof(szGroup) ); }
+			continue;
+		}
 		n = 0;
 		if ( sscanf( szLine , "%15s %d %n" , szCode , &price , &n )<2 || !n || price<=0 ) continue;
 
@@ -18575,33 +18583,55 @@ static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
 		lpShop->Item[lpShop->Count].dwCode = dwCode;
 		lpShop->Item[lpShop->Count].Price = price;
 		lstrcpyn( lpShop->Item[lpShop->Count].szName , szLine+n , sizeof(lpShop->Item[0].szName) );
+		lstrcpy( lpShop->Item[lpShop->Count].szGroup , szGroup );
 		lpShop->Count ++;
 	}
 	fclose( fp );
 }
 
-// make the item and hand it over, recorded in the server's inventory
-static int rsPtShop_Give( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
+// A bought item goes to the Item Distributor, as the gifts do: into the post box if it is
+// loaded (saved to its file at logout), else onto the end of that file.
+static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
 {
-	TRANS_ITEMINFO	TransItemInfo;
-	psITEM	psItem;
-	int cnt;
+	char	szFileName[64] , szLine[160];
+	char	*szCode = 0;
+	int		cnt;
+	HANDLE	hFile;
+	DWORD	dwAcess;
+	BOOL	Done;
 
-	for( cnt=0;cnt<DefaultItemCount;cnt++ ) {
-		if ( DefaultItems[cnt].Item.CODE!=dwItemCode || DefaultItems[cnt].Item.UniqueItem ) continue;
-		CreateDefItem( &psItem.ItemInfo , &DefaultItems[cnt] );
+	for( cnt=0;cnt<MAX_ITEM;cnt++ )
+		if ( sItem[cnt].CODE==dwItemCode ) { szCode = sItem[cnt].LastCategory; break; }
+	// the distributor hands out only what is in the server's item list
+	for( cnt=0;cnt<DefaultItemCount;cnt++ )
+		if ( DefaultItems[cnt].Item.CODE==dwItemCode && !DefaultItems[cnt].Item.UniqueItem ) break;
+	if ( !szCode || cnt>=DefaultItemCount ) return FALSE;
 
-		TransItemInfo.code = smTRANSCODE_PUTITEM;
-		TransItemInfo.size = sizeof(TRANS_ITEMINFO);
-		memcpy( &TransItemInfo.Item , &psItem.ItemInfo , sizeof( sITEMINFO ) );
-		rsRegist_ItemSecCode( lpPlayInfo , &TransItemInfo , 1 );
-		rsAddInvenItem( lpPlayInfo , TransItemInfo.Item.CODE , TransItemInfo.Item.ItemHeader.Head , TransItemInfo.Item.ItemHeader.dwChkSum );
-		return lpPlayInfo->lpsmSock->Send2( (char *)&TransItemInfo , TransItemInfo.size , TRUE );
+	if ( lpPlayInfo->lpPostBoxItem ) {
+		if ( lpPlayInfo->lpPostBoxItem->ItemCounter>=POST_ITEM_MAX ) return FALSE;
+		_POST_BOX_ITEM *lpPost = &lpPlayInfo->lpPostBoxItem->PostItem[ lpPlayInfo->lpPostBoxItem->ItemCounter ];
+		ZeroMemory( lpPost , sizeof(_POST_BOX_ITEM) );
+		lstrcpyn( lpPost->szCharName , lpPlayInfo->szName , sizeof(lpPost->szCharName) );
+		lstrcpyn( lpPost->szItemCode , szCode , sizeof(lpPost->szItemCode) );
+		lstrcpy( lpPost->szSpeJob , "0" );
+		lstrcpy( lpPost->szDoc , "Premium Shop" );
+		lstrcpy( lpPost->szFormCode , "0" );
+		lpPost->dwItemCode = dwItemCode;
+		lpPost->Flag = 1;
+		lpPlayInfo->lpPostBoxItem->ItemCounter ++;
+		return TRUE;
 	}
-	return FALSE;
+
+	GetPostBoxFile( lpPlayInfo->szID , szFileName );
+	hFile = CreateFile( szFileName , GENERIC_WRITE , FILE_SHARE_READ|FILE_SHARE_WRITE, NULL, OPEN_ALWAYS , FILE_ATTRIBUTE_NORMAL , NULL );
+	if ( hFile==INVALID_HANDLE_VALUE ) return FALSE;
+	SetFilePointer( hFile , 0 , NULL , FILE_END );
+	wsprintf( szLine , "%s\t\t%s\t\t0\t\t\"Premium Shop\"\t0\t\r\n" , lpPlayInfo->szName , szCode );
+	Done = WriteFile( hFile , szLine , lstrlen(szLine) , &dwAcess , NULL );
+	CloseHandle( hFile );
+	return Done;
 }
 
-// everything is decided here: the price comes from premium.txt, never from the client
 static void rsRecvPtShop( rsPLAYINFO *lpPlayInfo , TRANS_PT_SHOP *lpReq )
 {
 	TRANS_PT_SHOP shop;
@@ -18616,7 +18646,7 @@ static void rsRecvPtShop( rsPLAYINFO *lpPlayInfo , TRANS_PT_SHOP *lpReq )
 			if ( shop.Item[cnt].dwCode!=lpReq->Item[0].dwCode || shop.Item[cnt].Price!=lpReq->Item[0].Price ) continue;
 			if ( lpPlayInfo->ServerMoney<shop.Item[cnt].Price )
 				shop.WParam = PT_SHOP_NOGOLD;
-			else if ( rsPtShop_Give( lpPlayInfo , shop.Item[cnt].dwCode ) ) {
+			else if ( rsPtShop_Post( lpPlayInfo , shop.Item[cnt].dwCode ) ) {
 				lpPlayInfo->SubServerMoney( shop.Item[cnt].Price , WHERE_BUY_ITEM );
 				lpPlayInfo->UnsaveMoney = lpPlayInfo->ServerMoney;
 				shop.Paid = shop.Item[cnt].Price;
