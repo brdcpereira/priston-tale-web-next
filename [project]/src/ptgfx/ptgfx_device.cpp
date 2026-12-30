@@ -553,11 +553,12 @@ public:
 	// layout is set only when the vertex format changes
 	GLuint		m_VAO, m_VBO;
 	DWORD		m_RingCap, m_RingOfs, m_Layout;
+	BOOL		m_bNoRing;		// vertices go in a fresh buffer each draw (Init)
 
 	PtDevice()
 	{
 		memset( m_UC, 0, sizeof(m_UC) );
-		m_VAO = m_VBO = 0; m_RingCap = m_RingOfs = 0; m_Layout = 0xFFFFFFFF;
+		m_VAO = m_VBO = 0; m_RingCap = m_RingOfs = 0; m_bNoRing = FALSE; m_Layout = 0xFFFFFFFF;
 		ZeroMemory( m_RS, sizeof(m_RS) );
 		ZeroMemory( m_TSS, sizeof(m_TSS) );
 		ZeroMemory( m_pTex, sizeof(m_pTex) );
@@ -606,6 +607,9 @@ public:
 		BOOL bOld = FALSE;
 #ifdef PT_WEB
 		bOld = EM_ASM_INT({ return /[?&]oldshader/.test(location.search) ? 1 : 0; });
+		// fpsfix.md: on a Mac, writing into the vertex ring while the GPU reads it made every
+		// such frame wait (about half the frame rate); a fresh buffer per draw does not
+		m_bNoRing = EM_ASM_INT({ return /Mac/.test(navigator.platform) ? 1 : 0; });
 #endif
 		static char *s_FSFull = NULL;
 		const char *defs = bOld ?
@@ -1164,19 +1168,22 @@ public:
 		// be reading the old). A new buffer per draw was the most expensive call in the browser.
 		glBindVertexArray( m_VAO );
 		glBindBuffer( GL_ARRAY_BUFFER, m_VBO );
-		DWORD bytes = (DWORD)stride*count;
-		if ( bytes>m_RingCap/2 ) {
-			while ( bytes>m_RingCap/2 ) m_RingCap *= 2;
-			glBufferData( GL_ARRAY_BUFFER, m_RingCap, NULL, GL_STREAM_DRAW );
-			m_RingOfs = 0;
+		DWORD bytes = (DWORD)stride*count, ofs = 0;
+		if ( m_bNoRing ) glBufferData( GL_ARRAY_BUFFER, bytes, lpVerts, GL_STREAM_DRAW );
+		else {
+			if ( bytes>m_RingCap/2 ) {
+				while ( bytes>m_RingCap/2 ) m_RingCap *= 2;
+				glBufferData( GL_ARRAY_BUFFER, m_RingCap, NULL, GL_STREAM_DRAW );
+				m_RingOfs = 0;
+			}
+			ofs = ( m_RingOfs + stride - 1 )/stride*stride;
+			if ( ofs + bytes > m_RingCap ) {
+				glBufferData( GL_ARRAY_BUFFER, m_RingCap, NULL, GL_STREAM_DRAW );
+				ofs = 0;
+			}
+			glBufferSubData( GL_ARRAY_BUFFER, ofs, bytes, lpVerts );
+			m_RingOfs = ofs + bytes;
 		}
-		DWORD ofs = ( m_RingOfs + stride - 1 )/stride*stride;
-		if ( ofs + bytes > m_RingCap ) {
-			glBufferData( GL_ARRAY_BUFFER, m_RingCap, NULL, GL_STREAM_DRAW );
-			ofs = 0;
-		}
-		glBufferSubData( GL_ARRAY_BUFFER, ofs, bytes, lpVerts );
-		m_RingOfs = ofs + bytes;
 
 		// attribute layout: only when the vertex format changes (the device's own vertex array
 		// keeps it; the constant values of unused attributes are set by nobody else)
