@@ -1379,3 +1379,11 @@ image/Sinimage/Sound/repair.wav
 image/Sinimage/Sound/sheltom-failure.wav
 image/Sinimage/Sound/Armor-w.wav
 image/Sinimage/Sound/drink2.wav
+char/tmABCD/m1.smb
+char/tmABCD/m2.smb
+char/tmABCD/m3.smb
+char/tmABCD/m4.smb
+char/tmABCD/m5.smb
+char/tmABCD/m6.smb
+char/tmABCD/m7.smb
+char/tmABCD/m8.smb

@@ -1,3 +1,7 @@
+Update 1.0.5
+Servidor
+- EXP aumentada para 5x
+
 Update 1.0.4
 Correcoes
 - Criar personagem: escolher a tribo ficou bem mais rapido

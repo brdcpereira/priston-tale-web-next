@@ -38,6 +38,7 @@ function one([gz, src, best]) {
 	const options = { params: {
 		[zlib.constants.BROTLI_PARAM_QUALITY]: best ? 11 : 9,
 		[zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length,
+		[zlib.constants.BROTLI_PARAM_LGWIN]: best ? 24 : 22,		// 16 MB window: the big models
 	} };
 	return new Promise((ok, fail) => zlib.brotliCompress(raw, options, (err, out) => {
 		if (err) return fail(err);

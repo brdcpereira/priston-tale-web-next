@@ -538,7 +538,24 @@ int		CaretCount = 0;
 DWORD	End = 0;
 extern int Client_Version;
 
-#define PT_GAME_VERSION		"1.01.1"		// shown on the login screen
+// The version on the login screen is the newest one of updates.txt (its first line,
+// "Update 1.0.5"; web\pre.js puts the file in the game folder), so the two never differ.
+#define PT_GAME_VERSION		"1.01.1"		// without updates.txt
+
+static const char *PtShownVersion( void )
+{
+	static char s_Version[32];
+	if ( !s_Version[0] ) {
+		char szLine[64] = "";
+		FILE *fp = fopen( "updates.txt", "r" );
+		if ( fp ) {
+			if ( !fgets( szLine, sizeof(szLine), fp ) ) szLine[0] = 0;
+			fclose( fp );
+		}
+		if ( sscanf( szLine, "Update %31s", s_Version )!=1 ) lstrcpy( s_Version, PT_GAME_VERSION );
+	}
+	return s_Version;
+}
 
 #define	DISP_LOGIN_LEN		15
 
@@ -609,7 +626,9 @@ int HoOpening::Draw()
 	PtWeather_DrawSky( TRUE );
 	PtWeather_WorldBegin( TRUE, (double)x/fONE, (double)y/fONE, (double)z/fONE, Stage, NULL );
 #endif
-	if(CinemaFadeState != STATE_FADE_OUT)
+#ifndef PT_WEB
+	if(CinemaFadeState != STATE_FADE_OUT)		// the original leaves only the sky after the flight
+#endif
 	{
 #ifdef PT_GFX_GL
 		if ( PtGfx_ShadowTestBegin( (float)x/fONE, (float)y/fONE, (float)z/fONE ) )	// only with ?shadowtest
@@ -856,7 +875,7 @@ int HoOpening::Draw()
 		
 		// the game's version as players see it; Client_Version stays the protocol number the
 		// server checks (LimitVersion, ClientFuncPos), so it is not shown here
-		wsprintf(buffer, "%s%s", "Ver: ", PT_GAME_VERSION );
+		wsprintf(buffer, "%s%s", "Ver: ", PtShownVersion() );
      		dsTextLineOut(opHdc, smScreenWidth-80, smScreenHeight-75, buffer, strlen(buffer));
 		
 		if(oldFont)
@@ -1247,13 +1266,24 @@ void HoOpening::MainCinemaFadeEffect()
 	}
 
 	if(CinemaFadeState == STATE_FADE_IN && CinemaBlendValue >= 255)
+	{
 		CinemaFadeState = STATE_FADE_OUT;
+#ifdef PT_WEB
+		s_AutoCamera.m_Frame = 0;		// browser: the flight starts over behind the white
+#endif
+	}
 
 	if(CinemaFadeState == STATE_FADE_OUT)
 	{
 		CinemaBlendValue -= 5;
 		if(CinemaBlendValue <= 0)
+		{
 			CinemaBlendValue = 0;
+#ifdef PT_WEB
+			CinemaFadeState = STATE_FADE_NONE;
+			CinemaFadeOutFlag = FALSE;		// ready for the end of the next flight
+#endif
+		}
 	}
 }
 

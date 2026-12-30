@@ -162,6 +162,8 @@ async function dataFile(e, rel, quiet) {
 	if (map) e.waitUntil(warmMap(map[1].toLowerCase()).catch(function () {}));
 	var model = !quiet && /^char\/tmabcd\/m([1-8])\.smb$/i.exec(rel);
 	if (model) e.waitUntil(warmTribe(model[1] < '5' ? '1234' : '5678').catch(function () {}));
+	var monster = !quiet && /^char\/monster\/([^\/]+)\//i.exec(rel);
+	if (monster) e.waitUntil(warmMonsterSounds(monster[1].toLowerCase()).catch(function () {}));
 	var entry = (await getVersions()).get(rel);
 	if (!entry) return fetch(e.request);			// not listed (or old manifest without hashes)
 	var cache = await caches.open(CACHE);
@@ -218,6 +220,13 @@ function warmMap(dir) {
 function warmTribe(classes) {
 	var re = new RegExp('^char/tmabcd/m[' + classes + ']\\.(smb|smd|inx)$');
 	return warm(classes, function (l) { return re.test(l); });
+}
+
+// A monster shows up: its sounds, before it first makes one. The game reads each sound
+// the first time it plays and waits for it. (Sound and model folders share the name.)
+function warmMonsterSounds(name) {
+	var dir = 'wav/effects/monster/' + name + '/';
+	return warm(dir, function (l) { return l.indexOf(dir) == 0; });
 }
 
 async function prefetch(rels, low, first) {
