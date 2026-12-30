@@ -17,7 +17,7 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --no-checkout --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" repo
           cd repo
-          git sparse-checkout set --no-cone '/[[]project]/src/'
+          git sparse-checkout set --no-cone '/[[]project]/src/' '/[[]project]/dist/server/SDL2.dll'
           git checkout
       - name: Build server.exe
         shell: pwsh
@@ -25,6 +25,14 @@ jobs:
           $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
           # a bracket-free path for MSBuild
           cmd /c mklink /J C:\pt "$env:GITHUB_WORKSPACE\repo\[project]\src"
+          # the repository has SDL2.lib for x86 only: make the x64 import library from the shipped SDL2.dll
+          $tools = Split-Path (& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\lib.exe' | Select-Object -Last 1)
+          $names = & "$tools\dumpbin.exe" /nologo /exports "$env:GITHUB_WORKSPACE\repo\[project]\dist\server\SDL2.dll" |
+            ForEach-Object { if ($_ -match '^\s+\d+\s+[0-9A-F]+\s+[0-9A-F]{8}\s+(\S+)') { $Matches[1] } }
+          if (-not $names) { throw 'no exports read from SDL2.dll' }
+          Set-Content C:\sdl2.def (@('LIBRARY SDL2.dll', 'EXPORTS') + $names)
+          New-Item -ItemType Directory -Force C:\pt\thirdparty\SDL2\lib\x64 | Out-Null
+          & "$tools\lib.exe" /nologo /def:C:\sdl2.def /machine:x64 /out:C:\pt\thirdparty\SDL2\lib\x64\SDL2.lib
           & $msbuild C:\pt\PristonServer.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PtGfx=GL /m /nologo /v:m
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Get-Item C:\pt\bin\ReleaseGLx64\server.exe | Format-List Name, Length
