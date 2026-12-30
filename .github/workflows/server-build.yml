@@ -1,0 +1,36 @@
+# Builds the Windows game server (server.exe, x64, GL) from the sources.
+name: server-build
+on:
+  push:
+    branches: ['ci/server-build**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      # only the sources: the repository's game data is several GB
+      - name: Checkout sources
+        shell: bash
+        run: |
+          git clone --depth 1 --filter=blob:none --no-checkout --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" repo
+          cd repo
+          git sparse-checkout set --no-cone '/[[]project]/src/'
+          git checkout
+      - name: Build server.exe
+        shell: pwsh
+        run: |
+          $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          # a bracket-free path for MSBuild
+          cmd /c mklink /J C:\pt "$env:GITHUB_WORKSPACE\repo\[project]\src"
+          & $msbuild C:\pt\PristonServer.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PtGfx=GL /m /nologo /v:m
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item C:\pt\bin\ReleaseGLx64\server.exe | Format-List Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-exe
+          path: C:\pt\bin\ReleaseGLx64\server.exe
+          retention-days: 7
+          if-no-files-found: error
