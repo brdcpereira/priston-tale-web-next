@@ -4840,6 +4840,18 @@ DWORD sinWingItemQuestServer(sCRAFTITEM_SERVER *pWingItem , smCHAR_INFO *pChar_I
 			case 8:		//프리스티스
 				pWingItem->DesCraftItem.sItemInfo.CODE = (sinWM1 | sin09);
 			break;
+			case 9:		// Assassin
+				pWingItem->DesCraftItem.sItemInfo.CODE = (sinWD1 | sin09);
+			break;
+			case 10:	// Shaman
+				pWingItem->DesCraftItem.sItemInfo.CODE = (sinWN1 | sin09);
+			break;
+			case 11:	// Martial Artist
+				pWingItem->DesCraftItem.sItemInfo.CODE = (sinWV1 | sin09);
+			break;
+			default:	// never keep the code the client sent
+				pWingItem->DesCraftItem.sItemInfo.CODE = 0;
+			break;
 		}
 		//서버에서 셋팅해준다
 		pWingItem->DesCraftItem.sItemInfo.ItemKindCode = ITEM_KIND_QUEST_WEAPON;
@@ -4870,6 +4882,10 @@ DWORD sinWingItemQuestServer(sCRAFTITEM_SERVER *pWingItem , smCHAR_INFO *pChar_I
 		return 0x100;
 	}
 	else{
+		if(pWingItem->Index < 0 || pWingItem->Index >= MAX_WINGQUEST){	// client value
+			pWingItem->Result = FALSE;
+			return FALSE;
+		}
 		for(i = 0 ; i < 5 ; i++){
 			if(sWingQuest[pWingItem->Index].ChangeItemCode){
 				CodeCount++;

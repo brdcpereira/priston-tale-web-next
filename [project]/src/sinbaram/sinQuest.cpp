@@ -1234,6 +1234,8 @@ int CheckChangeJob3QuestItem(DWORD Monster_CODE)
 			case 6:		//나이트
 			case 3:		//아쳐
 			case 5:		//아탈란타
+			case 9:		// Assassin
+			case 11:	// Martial Artist
 				if((pItem->sItemInfo.ItemAgingNum[1]+1) == Monster_CODE){
 					pItem->sItemInfo.ItemAgingCount[0]--;
 
@@ -1241,6 +1243,7 @@ int CheckChangeJob3QuestItem(DWORD Monster_CODE)
 			break;
 			case 7:		//매지션
 			case 8:		//프리스티스
+			case 10:	// Shaman
 				if(pItem->sItemInfo.ItemAgingNum[0] == 1){
 					if(StageField[lpCurPlayer->OnStageField]->FieldCode == 8)  //사막 1
 						pItem->sItemInfo.ItemAgingCount[0]--;
@@ -1286,6 +1289,8 @@ int SetChangeJob3QuestItem(sITEMINFO *pItem,int Down)
 		case sinWC1:
 		case sinWP1:
 		case sinWS2:
+		case sinWD1:
+		case sinWV1:
 			if(Down){
 				//pItem->Attack_Speed -=2;
 				/*
@@ -1344,6 +1349,7 @@ int SetChangeJob3QuestItem(sITEMINFO *pItem,int Down)
 			}
 		break;
 		case sinWM1:
+		case sinWN1:
 			if(Down){
 				//pItem->Attack_Speed -=2;
 				/*
@@ -1460,6 +1466,21 @@ int CheckChangeJob_QuestItem()
 					lstrcpy(sLost_Item.szDoc,Quest3ItemName[6]);
 					sLost_Item.LostItem[0].CODE = (sinWM1 | sin09);
 					sLost_Item.LostItem[1].CODE = (sinOR2|sin04);
+				break;
+				case 9:		// Assassin
+					lstrcpy(sLost_Item.szDoc,"Falchion");
+					sLost_Item.LostItem[0].CODE = (sinWD1 | sin09);
+					sLost_Item.LostItem[1].CODE = (sinOR2|sin02);
+				break;
+				case 10:	// Shaman
+					lstrcpy(sLost_Item.szDoc,"Tatanka Phantom");
+					sLost_Item.LostItem[0].CODE = (sinWN1 | sin09);
+					sLost_Item.LostItem[1].CODE = (sinOR2|sin04);
+				break;
+				case 11:	// Martial Artist
+					lstrcpy(sLost_Item.szDoc,"Kako Vambrace");
+					sLost_Item.LostItem[0].CODE = (sinWV1 | sin09);
+					sLost_Item.LostItem[1].CODE = (sinOR2|sin02);
 				break;
 			}
 			sinQuest_ChangeJob3.State = 6;

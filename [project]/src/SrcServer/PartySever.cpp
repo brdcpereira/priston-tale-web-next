@@ -674,6 +674,7 @@ int	rsPLAYINFO::LeavePartyMaster( rsPLAYINFO *lpPlayInfo )
 
 	if ( dwPartyInfo!=PARTY_STATE_MASTER ) return FALSE;
 	if ( lpPlayInfo==this ) return FALSE;
+	if ( lpPlayInfo && lpPlayInfo->lpPartyMaster!=this ) return FALSE;		// only to a member of this party
 
 	dwPartyInfo = PARTY_STATE_MEMBER;
 
@@ -984,7 +985,7 @@ int	rsPLAYINFO::SubServerMoney( int Money , int WhereParam )	//서버 머니 감
 {
 	int money = ServerMoney;
 
-	ServerMoney -= Money;
+	if ( Money>=0 ) ServerMoney -= Money;		// a negative amount would add money; it is only logged below
 
 	if ( (money>=0 && ServerMoney<0) || Money<0 || Money>CHK_SERVER_MONEY_MAX ) {
 		//돈 오버 플로우 ( 로그 남기기 )

@@ -2697,12 +2697,15 @@ void cINVENTORY::RButtonDown(int x , int y)
 					case JOBCODE_PIKEMAN:
 					case JOBCODE_KNIGHT:
 					case JOBCODE_MAGICIAN:
+					case JOBCODE_SHAMAN:
 						cMessageBox.ShowMessage(MESSAGE_NOT_USE_MALE);
 
 					break;
 					case JOBCODE_ARCHER:
 					case JOBCODE_ATALANTA:
 					case JOBCODE_PRIESTESS:
+					case JOBCODE_ASSASSIN:
+					case JOBCODE_MARTIALARTIST:
 						UseFlag2 = 1;
 
 					break;
@@ -2715,6 +2718,8 @@ void cINVENTORY::RButtonDown(int x , int y)
 					case JOBCODE_ARCHER:
 					case JOBCODE_ATALANTA:
 					case JOBCODE_PRIESTESS:
+					case JOBCODE_ASSASSIN:
+					case JOBCODE_MARTIALARTIST:
 						cMessageBox.ShowMessage(MESSAGE_NOT_USE_FEMALE);
 
 					break;
@@ -2723,6 +2728,7 @@ void cINVENTORY::RButtonDown(int x , int y)
 					case JOBCODE_PIKEMAN:
 					case JOBCODE_KNIGHT:
 					case JOBCODE_MAGICIAN:
+					case JOBCODE_SHAMAN:
 						UseFlag2 = 1;
 
 					break;
@@ -2735,6 +2741,8 @@ void cINVENTORY::RButtonDown(int x , int y)
 						case JOBCODE_ARCHER:
 						case JOBCODE_ATALANTA:
 						case JOBCODE_PRIESTESS:
+						case JOBCODE_ASSASSIN:
+						case JOBCODE_MARTIALARTIST:
 							cMessageBox.ShowMessage(MESSAGE_NOT_USE_FEMALE);
 
 						break;
@@ -2743,6 +2751,7 @@ void cINVENTORY::RButtonDown(int x , int y)
 						case JOBCODE_PIKEMAN:
 						case JOBCODE_KNIGHT:
 						case JOBCODE_MAGICIAN:
+						case JOBCODE_SHAMAN:
 							UseFlag2 = 1;
 
 						break;
@@ -2756,6 +2765,8 @@ void cINVENTORY::RButtonDown(int x , int y)
 						case JOBCODE_ARCHER:
 						case JOBCODE_ATALANTA:
 						case JOBCODE_PRIESTESS:
+						case JOBCODE_ASSASSIN:
+						case JOBCODE_MARTIALARTIST:
 							UseFlag2 = 1;
 							
 						break;
@@ -2764,6 +2775,7 @@ void cINVENTORY::RButtonDown(int x , int y)
 						case JOBCODE_PIKEMAN:
 						case JOBCODE_KNIGHT:
 						case JOBCODE_MAGICIAN:
+						case JOBCODE_SHAMAN:
 							cMessageBox.ShowMessage(MESSAGE_NOT_USE_MALE);
 						break;
 
@@ -6130,6 +6142,18 @@ int cINVENTORY::SetItemToChar(int CheckHackFlag)
 				sinCharItemDamage = sinChar->Level/6;
 
 		break;
+		case JOBCODE_ASSASSIN:
+			if(sInven[0].ItemIndex && sinWD1==(cInvenTory.InvenItem[sInven[0].ItemIndex-1].CODE&sinITEM_MASK2))
+				sinCharItemDamage = sinChar->Level/6;
+		break;
+		case JOBCODE_SHAMAN:
+			if(sInven[0].ItemIndex && sinWN1==(cInvenTory.InvenItem[sInven[0].ItemIndex-1].CODE&sinITEM_MASK2))
+				sinCharItemDamage = sinChar->Level/6;
+		break;
+		case JOBCODE_MARTIALARTIST:
+			if(sInven[0].ItemIndex && sinWV1==(cInvenTory.InvenItem[sInven[0].ItemIndex-1].CODE&sinITEM_MASK2))
+				sinCharItemDamage = sinChar->Level/6;
+		break;
 
 
 	}
@@ -8567,8 +8591,9 @@ int cINVENTORY::CheckDamage()
 
 	int i = 0 , j = 0 , k=0 ,t=0;
 
-	DWORD WeaponCode[7] = {sinWA1,sinWS1,sinWP1,sinWS2,sinWT1,sinWM1,sinWM1};
-	int   CharCode[7]   = {SIN_CHAR_FIGHTER,SIN_CHAR_ARCHER,SIN_CHAR_PIKEMAN,SIN_CHAR_KNIGHT,SIN_CHAR_ATALANTA,SIN_CHAR_PRIESTESS,SIN_CHAR_MAGICIAN};
+	DWORD WeaponCode[10] = {sinWA1,sinWS1,sinWP1,sinWS2,sinWT1,sinWM1,sinWM1,sinWD1,sinWN1,sinWV1};
+	int   CharCode[10]  = {SIN_CHAR_FIGHTER,SIN_CHAR_ARCHER,SIN_CHAR_PIKEMAN,SIN_CHAR_KNIGHT,SIN_CHAR_ATALANTA,SIN_CHAR_PRIESTESS,SIN_CHAR_MAGICIAN,
+						JOBCODE_ASSASSIN,JOBCODE_SHAMAN,JOBCODE_MARTIALARTIST};
 
 	sITEM *pItem=0;
 	pItem = new sITEM;
@@ -8654,7 +8679,7 @@ int cINVENTORY::CheckDamage()
 			}
 
 			//주무기군 
-			for( j= 0 ; j < 7 ; j++){ 
+			for( j= 0 ; j < 10 ; j++){ 
 				if(CharCode[j] == sinChar->JOB_CODE){
 					if(WeaponCode[j] == (pItem->sItemInfo.CODE & sinITEM_MASK2)){
 						SendDamage[0] += sinChar->Level/6;

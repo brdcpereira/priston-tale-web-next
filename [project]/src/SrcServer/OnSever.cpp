@@ -819,6 +819,70 @@ smCHAR_MONSTER_INFO	*chrMonInfoList;		//[CHR_MONSTER_MAX];
 rsPLAYINFO	*rsPlayInfo;				//[CONNECTMAX];
 static CHATBUFF *ChatBuff;					//[CHATBUFF_MAX];
 sDEF_ITEMINFO	*DefaultItems;				//[DEF_ITEM_MAX];
+
+// Small memory of what the server offered (party invite, monster spawn) or already paid (quest reward).
+// ponytail: fixed ring, oldest entry forgotten, nothing survives a restart; persist in the record if that matters.
+struct rsKEY_RING {
+	DWORD	Key[1024][5];
+	int		Next;
+
+	void Add( DWORD a , DWORD b , DWORD c , DWORD d , DWORD e )
+	{
+		DWORD *k = Key[ Next ];
+		k[0]=a; k[1]=b; k[2]=c; k[3]=d; k[4]=e;
+		Next = (Next+1)&1023;
+	}
+
+	// a is never 0, so empty slots never match
+	int Find( DWORD a , DWORD b , DWORD c , DWORD d , DWORD e , int Remove )
+	{
+		for( int cnt=0;cnt<1024;cnt++ ) {
+			DWORD *k = Key[cnt];
+			if ( k[0]==a && k[1]==b && k[2]==c && k[3]==d && k[4]==e ) {
+				if ( Remove ) k[0] = 0;
+				return TRUE;
+			}
+		}
+		return FALSE;
+	}
+};
+static rsKEY_RING	rsOfferRing;
+static rsKEY_RING	rsPaidRing;
+
+static DWORD rsSealMix( DWORD a )
+{
+	a ^= a>>16; a *= 0x85ebca6b;
+	a ^= a>>13; a *= 0xc2b2ae35;
+	return a^(a>>16);
+}
+
+// Keyed part of the item seal: ties it to the item code, the money and the potion count (in Key)
+// with a value made at server start, so none of them can be edited in a sealed packet.
+static DWORD rsItemSeal( DWORD dwCode , DWORD dwItemChkSum , DWORD dwMoney , DWORD dwKey )
+{
+	static DWORD dwSecret1 = 0 , dwSecret2 = 0;
+	LARGE_INTEGER Count;
+
+	if ( !dwSecret1 ) {
+		QueryPerformanceCounter( &Count );
+		dwSecret1 = rsSealMix( Count.LowPart^GetTickCount() ) | 1;
+		dwSecret2 = rsSealMix( dwSecret1^Count.HighPart^(DWORD)time(NULL)^(DWORD)(size_t)&Count );
+	}
+	return rsSealMix( rsSealMix( rsSealMix( rsSealMix( dwSecret1^dwCode )^dwItemChkSum )^dwMoney^dwSecret2 )^dwKey );
+}
+
+// The client only relays these premium expiry times (server -> client -> server), so a relayed
+// value may never be later than one this server already holds for the same character.
+static void rsSetPrimeTime( rsPLAYINFO *lpPlayInfo , DWORD rsPLAYINFO::*lpTime , DWORD dwValue )
+{
+	for( int cnt=0;cnt<CONNECTMAX;cnt++ ) {
+		if ( rsPlayInfo[cnt].lpsmSock && rsPlayInfo[cnt].dwObjectSerial==lpPlayInfo->dwObjectSerial &&
+			rsPlayInfo[cnt].*lpTime>=dwValue ) {
+			lpPlayInfo->*lpTime = dwValue;
+			return;
+		}
+	}
+}
 //자동 조정 캐릭터 들
 smCHAR		*chrAutoPlayer;					//[AUTOPLAYER_MAX];
 
@@ -11629,7 +11693,8 @@ int AddNewPlayInfo( smWINSOCK *lpsmSock )
 	if ( cnt==CONNECTMAX ) return FALSE;
 
 	//같은 IP에서 32개 이상 접속한 경우
-	if ( SameIPCount>32 ) {
+	// every browser player arrives from 127.0.0.1 (web/serve.py), so loopback has no per-IP limit
+	if ( SameIPCount>32 && (dwMyIP&0xFF)!=127 ) {
 		//시스템 IP 확인
 		if ( rsCheckSystemIP( dwMyIP )==FALSE ) {
 			//과다 연결 IP
@@ -11708,6 +11773,7 @@ int AddNewPlayInfo( smWINSOCK *lpsmSock )
 	rsPlayInfo[cnt].UnsaveMoney = -1;
 	rsPlayInfo[cnt].ThrowItemCount = 0;
 	rsPlayInfo[cnt].szName[0] = 0;
+	rsPlayInfo[cnt].szLoginID[0] = 0;
 	rsPlayInfo[cnt].szID[0] = 0;
 	rsPlayInfo[cnt].szServerID[0] = 0;
 
@@ -12869,7 +12935,7 @@ int	rsTradeInvenItem( rsPLAYINFO *lpPlayInfo , rsPLAYINFO *lpPlayInfo2 , TRANS_T
 	if ( lpTransTradeItemKey->Money ) {
 		//거래시 돈 들어감
 		money = lpTransTradeItemKey->Money-193;
-		if ( lpPlayInfo->ServerMoney<money ) {
+		if ( money<0 || lpPlayInfo->ServerMoney<money ) {
 
 			//로그
 			smTransCommand.WParam = 8010;
@@ -13260,6 +13326,7 @@ int SendOpenGiftExpress( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode , DWORD dwPas
 				}
 
 				lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag = 0;
+				rsSavePostBox( lpPlayInfo );		// taken: it must not come back after a restart
 				break;
 			}
 		}
@@ -13509,6 +13576,13 @@ int rsGetQuestCommand( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND *lpTransCommand 
 
 	if ( !lpPlayInfo->lpsmSock ) return FALSE;
 
+	// the equipment, potion and money rewards are paid once per character and quest
+	if ( lpTransCommand->LParam==2 && lpTransCommand->WParam>=HAQUEST_CODE_ELEMENTARY_A &&
+		lpTransCommand->WParam<=HAQUEST_CODE_FURYOFPHANTOM ) {
+		if ( rsPaidRing.Find( lpTransCommand->WParam , lpPlayInfo->dwCode_Name , 0 , 0 , 0 , FALSE ) ) return TRUE;
+		rsPaidRing.Add( lpTransCommand->WParam , lpPlayInfo->dwCode_Name , 0 , 0 , 0 );
+	}
+
 	switch( lpTransCommand->WParam ) {
 		case SIN_QUEST_CODE_LEVEL85:
 			//아이템 특정 유저의 인벤토리보냄
@@ -13601,6 +13675,11 @@ int rsRecvAgingUpgradeItem( rsPLAYINFO	*lpPlayInfo , TRANS_ITEMINFO *lpTransItem
 {
 	sITEMINFO sItemInfo;
 
+	// the game asks only when the kill count of an item being aged (or of the sealed ring) is complete
+	if ( !lpTransItemInfo->Item.ItemAgingCount[1] ||
+		lpTransItemInfo->Item.ItemAgingCount[0]<lpTransItemInfo->Item.ItemAgingCount[1] ) return FALSE;
+	if ( lpTransItemInfo->Item.ItemKindCode!=ITEM_KIND_AGING && lpTransItemInfo->Item.CODE!=(sinOR2|sin01) ) return FALSE;
+
 	if ( CheckItemForm( &lpTransItemInfo->Item )==FALSE ) return FALSE;
 
 	//서버 이벤 아이템 수정
@@ -13643,6 +13722,8 @@ int rsRecvAgingItem( rsPLAYINFO *lpPlayInfo , sCRAFTITEM_SERVER *pCraftItem_Serv
 	int Price;
 	int	QuestMode;
 	int	AgingCnt,AgingLog;
+
+	if ( pCraftItem_Server->DesCraftItem.sItemInfo.Price<0 ) return FALSE;		// would add money
 
 /*
 #ifdef _LANGUAGE_CHINESE
@@ -13920,6 +14001,8 @@ int rsRecvAgingItem( rsPLAYINFO *lpPlayInfo , sCRAFTITEM_SERVER *pCraftItem_Serv
 //믹스쳐를 실행
 int rsRecvCraftItem( rsPLAYINFO *lpPlayInfo , sCRAFTITEM_SERVER *pCraftItem_Server )
 {
+
+	if ( pCraftItem_Server->DesCraftItem.sItemInfo.Price<0 ) return FALSE;		// would add money
 
 	cCRAFTITEM	ccItem;
 	sITEMINFO	sItemInfo;
@@ -15019,6 +15102,10 @@ int rsRecvWingItem( rsPLAYINFO *lpPlayInfo , sCRAFTITEM_SERVER *pCraftItem_Serve
 	int	ForceMode = 0;
 
 	ErrorFlag = 0;
+
+	// negative price or force orb money from the client would add money
+	if ( pCraftItem_Server->DesCraftItem.sItemInfo.Price<0 ||
+		(pCraftItem_Server->DesCraftItem.CODE==1000 && pCraftItem_Server->Money<0) ) return FALSE;
 
 	if ( pCraftItem_Server->DesCraftItem.CODE == 1000 )
 		ForceMode = TRUE;
@@ -16184,7 +16271,8 @@ int	rsRegist_ItemSecCode( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND_EX *lpTransCo
 	dwSeCode[0] = (dwSvCode<<16)|(dwSndCount&0xFFFF);
 	dwSeCode[0]&=0x7FFFFFFF;
 
-	dwSeCode[1] = dwItemChkSum^((dwCode_Name&0xFFFF)|(lpPlayInfo->dwObjectSerial<<16));
+	dwSeCode[1] = dwItemChkSum^((dwCode_Name&0xFFFF)|(lpPlayInfo->dwObjectSerial<<16))^
+		rsItemSeal( lpTransCommandEx->WParam , dwItemChkSum , lpTransCommandEx->ExParam , Key );
 	dwSeCode[2] = lpTransCommandEx->ExParam^dwSeCode[0]^dwSeCode[1];
 	dwSeCode[3] = Key;
 
@@ -16233,7 +16321,8 @@ int	rsRegist_ItemSecCode( rsPLAYINFO *lpPlayInfo , TRANS_ITEMINFO *lpTransItemIn
 	if ( NewItem ) lpTransItemInfo->dwSeCode[0]|=0x8000000;			//신규 생성 아이템 ( 몬스터에서 발생 )
 	else lpTransItemInfo->dwSeCode[0]&=0x7FFFFFFF;					//누가 버린 아이템
 
-	lpTransItemInfo->dwSeCode[1] = dwItemChkSum^((dwCode_Name&0xFFFF)|(lpPlayInfo->dwObjectSerial<<16));
+	lpTransItemInfo->dwSeCode[1] = dwItemChkSum^((dwCode_Name&0xFFFF)|(lpPlayInfo->dwObjectSerial<<16))^
+		rsItemSeal( lpTransItemInfo->Item.CODE , dwItemChkSum , lpTransItemInfo->Item.Money , Key );
 	lpTransItemInfo->dwSeCode[2] = lpTransItemInfo->Item.Money^lpTransItemInfo->dwSeCode[0]^lpTransItemInfo->dwSeCode[1];
 	lpTransItemInfo->dwSeCode[3] = Key;
 
@@ -16279,7 +16368,8 @@ int	rsCheck_ItemSecCode( rsPLAYINFO *lpPlayInfo , DWORD dwCode , DWORD dwHead , 
 	DWORD	dwCmpCode;
 	int SndCount;
 
-	dwCmpCode = (dwHead^dwChkSum)^((lpPlayInfo->dwCode_Name&0xFFFF)|(lpPlayInfo->dwObjectSerial<<16));
+	dwCmpCode = (dwHead^dwChkSum)^((lpPlayInfo->dwCode_Name&0xFFFF)|(lpPlayInfo->dwObjectSerial<<16))^
+		rsItemSeal( dwCode , dwHead^dwChkSum , Money , dwSeCode_3 );
 	if ( dwSeCode[1]!=dwCmpCode ) {
 
 		smTransCommand.WParam = 8020;
@@ -16395,6 +16485,18 @@ int rsRecvBuyShopItem( rsPLAYINFO *lpPlayInfo  , TRANS_BUY_SHOPITEM *lpTransBuyS
 	if ( !rsServerConfig.TestSeverMode ) {
 		if ( (lpTransBuyShopItem->sItem.sItemInfo.CODE&sinITEM_MASK2)==sinPM1 ) return FALSE;
 		//if ( lpTransBuyShopItem->sItem.sItemInfo.CODE==(sinPL1|sin04) ) return FALSE;
+	}
+
+	// the shop sends positive numbers, and the server's own price; potions are paid as Price*ItemCount
+	if ( lpTransBuyShopItem->sItem.sItemInfo.Price<0 || lpTransBuyShopItem->ItemCount<0 ) return FALSE;
+	if ( lpTransBuyShopItem->ItemCount>0 && (lpTransBuyShopItem->sItem.sItemInfo.CODE&sinITEM_MASK1)==(sinPM1&sinITEM_MASK1) ) {
+		int cnt;
+		for( cnt=0;cnt<DefaultItemCount;cnt++ ) {
+			if ( DefaultItems[cnt].Item.CODE==lpTransBuyShopItem->sItem.sItemInfo.CODE &&
+				DefaultItems[cnt].Item.Price<=lpTransBuyShopItem->sItem.sItemInfo.Price ) break;
+		}
+		if ( cnt>=DefaultItemCount ||
+			(INT64)lpTransBuyShopItem->sItem.sItemInfo.Price*lpTransBuyShopItem->ItemCount>lpPlayInfo->ServerMoney ) return FALSE;
 	}
 
 	if ( CheckItemForm( &lpTransBuyShopItem->sItem.sItemInfo )==TRUE &&
@@ -17130,12 +17232,12 @@ int rsRecvGameServer_PrimeItem( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND_EX *lpT
 	smTransCommand.ExParam ^= (lpTransCommand->WParam+lpTransCommand->LParam)^dwMaskKey;
 
 	if ( smTransCommand.SParam==((smTransCommand.WParam+smTransCommand.LParam+smTransCommand.code)) ) {
-		lpPlayInfo->dwTime_PrimeItem_X2 = smTransCommand.WParam;
-		lpPlayInfo->dwTime_PrimeItem_ExpUp = smTransCommand.LParam;
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_X2 , smTransCommand.WParam );
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_ExpUp , smTransCommand.LParam );
 	}
 	if ( smTransCommand.SxParam==((smTransCommand.WxParam+smTransCommand.LxParam+smTransCommand.code)) ) {
-		lpPlayInfo->dwTime_PrimeItem_VampCuspid = smTransCommand.WxParam;
-		lpPlayInfo->dwTime_PrimeItem_ManaRecharg = smTransCommand.LxParam;
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_VampCuspid , smTransCommand.WxParam );
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_ManaRecharg , smTransCommand.LxParam );
 	}
 
 	if ( smTransCommand.WParam || smTransCommand.LParam ) {
@@ -17172,13 +17274,13 @@ int rsRecvGameServer_PrimeItem2( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND_EX *lp
 
 	if( smTransCommand.SParam == (smTransCommand.WParam+smTransCommand.LParam+smTransCommand.code) )
 	{
-		lpPlayInfo->dwTime_PrimeItem_ManaReduce = smTransCommand.WParam;
-		lpPlayInfo->dwTime_PrimeItem_MightofAwell = smTransCommand.LParam;
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_ManaReduce , smTransCommand.WParam );
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_MightofAwell , smTransCommand.LParam );
 	}
 	if ( smTransCommand.SxParam==((smTransCommand.WxParam+smTransCommand.LxParam+smTransCommand.code)) )
 	{
-		lpPlayInfo->dwTime_PrimeItem_MightofAwell2 = smTransCommand.WxParam;
-		lpPlayInfo->dwTime_PrimeItem_PhenixPet = smTransCommand.LxParam;		// pluto 펫(해외)
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_MightofAwell2 , smTransCommand.WxParam );
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_PhenixPet , smTransCommand.LxParam );		// pluto 펫(해외)
 	}
 //pluto 수정
 	//if ( smTransCommand.WParam || smTransCommand.LParam )
@@ -17215,12 +17317,12 @@ int rsRecvGameServer_PrimeItem3( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND_EX *lp
 
 	if( smTransCommand.SParam == (smTransCommand.WParam+smTransCommand.LParam+smTransCommand.code) )
 	{
-		lpPlayInfo->dwTime_PrimeItem_HelpPet = smTransCommand.WParam;
-		lpPlayInfo->dwTime_PrimeItem_VampCuspid_EX = smTransCommand.LParam;
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_HelpPet , smTransCommand.WParam );
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_VampCuspid_EX , smTransCommand.LParam );
 	}
 	if ( smTransCommand.SxParam==((smTransCommand.WxParam+smTransCommand.LxParam+smTransCommand.code)) )
 	{
-		lpPlayInfo->dwTime_PrimeItem_StaminaReduce = smTransCommand.WxParam;
+		rsSetPrimeTime( lpPlayInfo , &rsPLAYINFO::dwTime_PrimeItem_StaminaReduce , smTransCommand.WxParam );
 	}
 
 	return TRUE;
@@ -18619,6 +18721,7 @@ static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
 		lpPost->dwItemCode = dwItemCode;
 		lpPost->Flag = 1;
 		lpPlayInfo->lpPostBoxItem->ItemCounter ++;
+		rsSavePostBox( lpPlayInfo );		// on disk right away
 		return TRUE;
 	}
 
@@ -18652,6 +18755,8 @@ static void rsRecvPtShop( rsPLAYINFO *lpPlayInfo , TRANS_PT_SHOP *lpReq )
 				shop.Paid = shop.Item[cnt].Price;
 				shop.WParam = PT_SHOP_BOUGHT;
 			}
+			else
+				shop.WParam = PT_SHOP_FAIL;		// delivery failed, nothing was charged
 			break;
 		}
 	}
@@ -19616,6 +19721,7 @@ int RecvCommand( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 
 		lpPlayInfo2=FindUserFromName( szCmdBuff );
 		if ( lpPlayInfo2 && lpPlayInfo!=lpPlayInfo2 && lpPlayInfo2->lpsmSock ) {
+			rsOfferRing.Add( smTRANSCODE_PARTY_REQUEST , lpPlayInfo->dwObjectSerial , lpPlayInfo2->dwObjectSerial , 0 , 0 );
 			smTransCharCommand.code = smTRANSCODE_PARTY_REQUEST;
 			smTransCharCommand.size = sizeof( smTRANS_CHAR_COMMAND );
 			smTransCharCommand.WParam  = lpPlayInfo->dwObjectSerial;
@@ -19643,6 +19749,8 @@ int RecvCommand( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 							wsprintf( TransChatMessage.szMessage , srMsg_001 , 
 								lpPlayInfo->lpPartyMaster->smCharInfo.szName , lpPlayInfo2->smCharInfo.szName);
 							smTransCharCommand.WParam  = lpPlayInfo2->dwObjectSerial;
+							// the leader accepts a member's suggestion with the target's serial
+							rsOfferRing.Add( smTRANSCODE_PARTY_REQUEST , lpPlayInfo2->dwObjectSerial , lpPlayInfo->lpPartyMaster->dwObjectSerial , 0 , 0 );
 							if ( lpPlayInfo->lpPartyMaster->lpsmSock )
 								lpPlayInfo->lpPartyMaster->lpsmSock->Send( (char *)&smTransCharCommand , smTransCharCommand.size , TRUE );
 						}
@@ -20847,7 +20955,8 @@ int RecvCommand( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 		if ( !szCmdBuff[0] ) return FALSE;
 
 		lpPlayInfo2=FindUserFromName( szCmdBuff );
-		if ( lpPlayInfo2 && lpPlayInfo2->SecedeParty() ) {
+		if ( lpPlayInfo2 && lpPlayInfo->lpPartyMaster==lpPlayInfo && lpPlayInfo2->lpPartyMaster==lpPlayInfo &&	// leader, own member
+			lpPlayInfo2->SecedeParty() ) {
 			//wsprintf( TransChatMessage.szMessage , "%s님을 동료에서 추방했습니다" , lpPlayInfo2->smCharInfo.szName );
 			wsprintf( TransChatMessage.szMessage , srMsg_023 , lpPlayInfo2->smCharInfo.szName );
 		}
@@ -22349,6 +22458,9 @@ pRetry:
 	dwTransCode = IPData[1];
 	dwTransSize = IPData[0];
 
+	// the size field comes from the client and handlers use it as a copy length
+	if ( dwTransSize<8 || dwTransSize>smSOCKBUFF_SIZE ) goto quit;
+
 	//디버그용 ( 임시 )
 	if ( LoginServer ) {
 		dwServer_DebugMessage = dwTransCode;
@@ -22395,6 +22507,7 @@ pRetry:
 		if ( !lpPlayInfo->dwObjectSerial ) break;			//신원 불명의 채팅 막기
 
 		lpBuff = &SockInfo->Buff[8];
+		lpBuff[160] = 0;		// the chat box types 78 characters; the buffers it is copied to hold 256
 
 		lpPlayInfo->ChatMsgMode = 0;
 
@@ -22406,7 +22519,8 @@ pRetry:
 					SYSTEMTIME stCmd;
 					GetLocalTime( &stCmd );
 					fprintf( fpCmd , "%d:%d:%d %s (GM %d): %s\r\n" , stCmd.wHour , stCmd.wMinute , stCmd.wSecond ,
-						lpPlayInfo->smCharInfo.szName , lpPlayInfo->AdminMode , lpBuff );
+						lpPlayInfo->smCharInfo.szName , lpPlayInfo->AdminMode ,
+						(lpBuff[1]==':' || lpBuff[1]==';') ? "(private)" : lpBuff );		// "/:" carries the GM password
 					fclose( fpCmd );
 				}
 			}
@@ -22448,6 +22562,7 @@ pRetry:
 		if ( !lpPlayInfo->dwObjectSerial ) break;			//신원 불명의 채팅 막기
 
 		lpBuff = &SockInfo->Buff[8];
+		lpBuff[160] = 0;
 
 		len = lstrlen( lpBuff );
 		lstrcpy( lpPlayInfo->szChatMessage , lpBuff );
@@ -22882,6 +22997,7 @@ pRetry:
 
 		//잘못된 데이타일 가능성이 커서 무시
 		if ( lpTransPlayData->PlayBuffCnt>=32 ) break;
+		if ( dwTransSize>TRANS_BUFF_SIZE ) break;		// copied into srPlayBuff
 
 		if ( lpTransPlayData->PlayBuffCnt<=1 ) {
 			//네트웤 슬립 모드 돌입 
@@ -22914,7 +23030,8 @@ pRetry:
 
 		lpPlayInfo->smCharInfo.Life[0] = lpTransPlayData->Hp[0];
 		lpPlayInfo->smCharInfo.Life[1] = lpTransPlayData->Hp[1];
-		lpPlayInfo->smCharInfo.Level = lpTransPlayData->bEventInfo[TRANS_PLAYDATA_EVENT_LEVEL];
+		if ( lpTransPlayData->bEventInfo[TRANS_PLAYDATA_EVENT_LEVEL]<=CHAR_LEVEL_MAX )
+			lpPlayInfo->smCharInfo.Level = lpTransPlayData->bEventInfo[TRANS_PLAYDATA_EVENT_LEVEL];
 /*
 		if ( lpPlayInfo->srRecvPlayBuffCnt&0x1F && !lpPlayInfo->BadPlayer ) {
 			//레벨 제한구역 침범 유저 확인
@@ -23485,6 +23602,7 @@ pRetry:
 		lpTransCharCommand = (smTRANS_CHAR_COMMAND *)SockInfo->Buff;
 
 		if ( !lpPlayInfo->szID[0] ) break;
+		lpTransCharCommand->szName[31] = 0;
 		if ( !lpPlayInfo->AdminMode && lpPlayInfo->dwTime_Disconnect ) break;
 		if ( rsServerConfig.LimitVersionMax && lpTransCharCommand->SParam>rsServerConfig.LimitVersionMax ) break;//최상위 버전 검사
 
@@ -24038,8 +24156,11 @@ pRetry:
 		if ( rsServerConfig.OfflineMode && !lpTransCharCommand2->szId[0] )
 			lstrcpy( lpTransCharCommand2->szId , "player" );
 
-		lstrcpy( lpPlayInfo->szID , lpTransCharCommand2->szId );
-		lpPlayInfo->dwCode_ID  = GetSpeedSum(lpPlayInfo->szID);			//코드 작성
+		// szID means "password checked" to every handler; LogAccountThreadProc sets it
+		lpTransCharCommand2->szId[31] = 0;
+		lpTransCharCommand2->szName[31] = 0;
+		lstrcpy( lpPlayInfo->szLoginID , lpTransCharCommand2->szId );
+		lpPlayInfo->dwCode_ID  = GetSpeedSum(lpPlayInfo->szLoginID);			//코드 작성
 
 
 		if ( rsServerConfig.Disable_LogIn2 ) {
@@ -24100,6 +24221,8 @@ pRetry:
 		break;
 
 	case smTRANSCODE_INSRECORDDATA:
+		if ( !lpPlayInfo->szID[0] ) break;		// not logged in
+		((smTRANS_CHAR_COMMAND2 *)SockInfo->Buff)->szName[31] = 0;
 		//ID에 새로운 캐릭터 삽입
 		lpRecordBase = new rsRECORD_DBASE;
 
@@ -24119,6 +24242,9 @@ pRetry:
 		if ( lpTransCharCommand2->WParam==TRUE ) {							//접속자이름에 등록
 			lstrcpy( lpPlayInfo->szName , lpTransCharCommand2->szName );
 			lpPlayInfo->dwCode_Name = GetSpeedSum( lpPlayInfo->szName );		//고속 체크섬
+			// a new character (maybe the name of a deleted one) earns its quest rewards again
+			for( cnt=HAQUEST_CODE_ELEMENTARY_A;cnt<=HAQUEST_CODE_FURYOFPHANTOM;cnt++ )
+				rsPaidRing.Find( cnt , lpPlayInfo->dwCode_Name , 0 , 0 , 0 , TRUE );
 			RecordLogSql( LOG_SQL_NEWCHAR , lpPlayInfo->lpsmSock->szIPAddr , lpPlayInfo->szID , lpPlayInfo->szName ,lpPlayInfo->szGPCode ,0,0,0,0,0 );		//DB LOG 기록
 
 			if ( rsServerConfig.StartUser_PresentItem ) {
@@ -24138,7 +24264,9 @@ pRetry:
 		lpTransCharCommand2 = ( smTRANS_CHAR_COMMAND2 * )SockInfo->Buff;
 		if ( rsServerConfig.OfflineMode && !lpTransCharCommand2->szId[0] )
 			lstrcpy( lpTransCharCommand2->szId , "player" );			//오프라인 기본 계정 (위와 같게)
-		if ( lstrcmpi( lpPlayInfo->szID , lpTransCharCommand2->szId )!=0 ) break;
+		lpTransCharCommand2->szId[31] = 0;
+		lpTransCharCommand2->szName[31] = 0;
+		if ( !lpPlayInfo->szID[0] || lstrcmpi( lpPlayInfo->szID , lpTransCharCommand2->szId )!=0 ) break;
 		if ( lpPlayInfo->szServerID[0] ) break;
 
 		lpRecordBase = new rsRECORD_DBASE;
@@ -25739,7 +25867,7 @@ pRetry:
 	case smTRANSCODE_MODULE_WARNIG:
 		//클라이언트에서 수상한 모듈 발견
 		lpTransChatMessage = (TRANS_CHATMESSAGE *)SockInfo->Buff;
-		for(cnt=0;cnt<(int)lpTransChatMessage->dwIP;cnt++)
+		for(cnt=0;cnt<(int)lpTransChatMessage->dwIP && cnt<255;cnt++)
 			lpTransChatMessage->szMessage[cnt] ^= (cnt*0x15);
 
 		smTransCommand.WParam = 8720;
@@ -25755,10 +25883,12 @@ pRetry:
 		lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
 		switch( lpTransCommand->WParam ) {
 		case 0:
-			lpPlayInfo->smCharInfo.Level = lpTransCommand->LParam;			//레벨 저장
+			if ( (DWORD)lpTransCommand->LParam<=CHAR_LEVEL_MAX )
+				lpPlayInfo->smCharInfo.Level = lpTransCommand->LParam;			//레벨 저장
 			break;
 		case 1:
-			lpPlayInfo->smCharInfo.Level			= lpTransCommand->LParam;			//레벨 저장
+			if ( (DWORD)lpTransCommand->LParam<=CHAR_LEVEL_MAX )
+				lpPlayInfo->smCharInfo.Level			= lpTransCommand->LParam;			//레벨 저장
 			lpPlayInfo->smCharInfo.ClassClan		= lpTransCommand->SParam;			//클랜 정보
 			lpPlayInfo->smCharInfo.bUpdateInfo[0]	= lpTransCommand->EParam;			//업데이트 카운터 갱신
 			lpPlayInfo->dwClanCode = GetClanCode(lpPlayInfo->smCharInfo.ClassClan);			//클랜코드 등록
@@ -25808,6 +25938,9 @@ pRetry:
 		//몬스터 출현 요구
 		// 박재원 - 미니 몬스터 소환 // 박재원 - 미니 모리프 이벤트
 		lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
+		// the game only relays spawns the server asked for (rsSendAreaOpen...Monster), once each
+		if ( !rsOfferRing.Find( smTRANSCODE_OPENMONSTER , lpPlayInfo->dwObjectSerial ,
+			lpTransCommand->WParam , lpTransCommand->LParam , lpTransCommand->EParam , TRUE ) ) break;
 		switch(lpTransCommand->EParam) // 박재원 - 몬스터 순번 srOpenSODCrystalGuardMonster->mon_Num
 		{
 		case	0: // 현상수배 모리프 -> 미니모리프
@@ -25917,7 +26050,9 @@ pRetry:
 		//파티 가입
 		lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
 		lpPlayInfo2 = srFindUserFromSerial( lpTransCommand->WParam );
-		if ( lpPlayInfo2 ) {
+		// only the player this one invited can accept, once
+		if ( lpPlayInfo2 && rsOfferRing.Find( smTRANSCODE_PARTY_REQUEST , lpPlayInfo2->dwObjectSerial ,
+			lpPlayInfo->dwObjectSerial , 0 , 0 , TRUE ) ) {
 			if ( lpPlayInfo2->lpPartyMaster ) {
 				if ( !lpPlayInfo->lpPartyMaster ) {
 					//기존 파티에 가입
@@ -25968,7 +26103,8 @@ pRetry:
 
 		case 2:
 			//추방
-			if ( lpPlayInfo2 && lpPlayInfo2->SecedeParty() ) {
+			if ( lpPlayInfo2 && lpPlayInfo->lpPartyMaster==lpPlayInfo && lpPlayInfo2->lpPartyMaster==lpPlayInfo &&	// leader, own member
+				lpPlayInfo2->SecedeParty() ) {
 
 				//wsprintf( TransChatMessage.szMessage , "%s님을 동료에서 추방했습니다" , lpPlayInfo2->smCharInfo.szName );
 				wsprintf( TransChatMessage.szMessage , srMsg_023 , lpPlayInfo2->smCharInfo.szName );
@@ -26088,6 +26224,7 @@ pRetry:
 
 			// 장별 - PK 로그
 			lpPlayInfo2 = srFindUserFromSerial( lpTransCommand->WParam );
+			if ( !lpPlayInfo2 ) break;
 			HANDLE hFile;
 					char szFileName[255];
 					char szLog[500];
@@ -28864,8 +29001,10 @@ skip1:
 			}
 //#endif
 			//아이디 재확인
-			if ( lstrcmpi( LogAccount->szID , LogAccount->lpPlayInfo->szID )==0 ) {
+			if ( lstrcmpi( LogAccount->szID , LogAccount->lpPlayInfo->szLoginID )==0 ) {
 				if ( cbCnt==TRUE ) {
+					lstrcpy( LogAccount->lpPlayInfo->szID , LogAccount->szID );
+					LogAccount->lpPlayInfo->dwCode_ID = GetSpeedSum( LogAccount->szID );
 
 					if ( LogOnFlag==1 ) {
 
@@ -28955,6 +29094,7 @@ skip1:
 					LogAccount->lpPlayInfo->lpsmSock->Send2( (char *)&smTransCommand , smTransCommand.size , TRUE );
 					LogAccount->lpPlayInfo->dwTime_Disconnect = GetCurrentTime();
 					LogAccount->lpPlayInfo->szID[0] = 0;
+					LogAccount->lpPlayInfo->szLoginID[0] = 0;
 				}
 			}
 		}
@@ -33697,7 +33837,7 @@ int rsRecvSystemInfo( rsPLAYINFO *lpPlayInfo , void *Buff )
 				rsSetSerToLoginLine();				//로긴 라인 버퍼에 설정
 			}
 			else {
-				if ( !rsServerConfig.SystemIP_Count || rsCheckSystemIP( lpPlayInfo->lpsmSock->acc_sin.sin_addr.S_un.S_addr )==TRUE ) {
+				if ( rsServerConfig.SystemIP_Count && rsCheckSystemIP( lpPlayInfo->lpsmSock->acc_sin.sin_addr.S_un.S_addr )==TRUE ) {
 					lpPlayInfo->SystemLine = 1;		//지역서버 연결
 				}
 			}
@@ -37405,6 +37545,8 @@ int rsSendAreaOpenKidMonster(rsPLAYINFO	*lpPlayInfo, smCHAR *lpChar)
 			smTransCommand.SParam = lpChar->pY;
 			smTransCommand.LParam = lpChar->pZ;
 			smTransCommand.EParam = srOpenKidMonster[cnt2].mon_Num;; 
+			rsOfferRing.Add( smTRANSCODE_OPENMONSTER , lpPlayInfo->dwObjectSerial ,
+				smTransCommand.WParam , smTransCommand.LParam , smTransCommand.EParam );
 			rsSendAreaServer(lpPlayInfo->lpsmSock , &smTransCommand);
 
 			break;
@@ -37491,6 +37633,8 @@ int rsSendAreaOpenSODGuardMonster(rsPLAYINFO *lpPlayInfo, smCHAR *lpChar)
 			smTransCommand.SParam = lpChar->pY;
 			smTransCommand.LParam = lpChar->pZ;
 			smTransCommand.EParam = srOpenSODCrystalGuardMonster[cnt2].mon_Num; // 몬스터 순번 
+			rsOfferRing.Add( smTRANSCODE_OPENMONSTER , lpPlayInfo->dwObjectSerial ,
+				smTransCommand.WParam , smTransCommand.LParam , smTransCommand.EParam );
 			rsSendAreaServer(lpPlayInfo->lpsmSock , &smTransCommand);
 
 			break;

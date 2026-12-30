@@ -647,6 +647,9 @@ INT WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPreInst, LPSTR lpCmdLine,INT nCmd
 	DecodeCmdLine( lpCmdLine );
 #ifdef PT_WEB
 	PtWeb_StartStep( "settings" );
+	// the page's "Game text", before the login screen is built: PtWeb_PollOptions only runs
+	// inside the 3D loop, and texts copied at start-up would stay English
+	PtLang_Set( EM_ASM_INT({ var o = Module['ptOpts']; return o && o.lang ? (o.lang|0) : 0; }) );
 #endif
 
 #ifndef PT_SERVER_EXE

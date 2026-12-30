@@ -290,7 +290,7 @@ int WINAPI recv( SOCKET s, char *buf, int len, int flags )
 static void ClosePeerSide( PtSock *p )
 {
 	if ( p->localPeer ) { p->localPeer->peerClosed = true; Notify( p->localPeer, FD_CLOSE ); p->localPeer->localPeer = NULL; }
-	else if ( p->link && p->state==S_CONNECTED ) {
+	else if ( p->link && ( p->state==S_CONNECTED || p->state==S_CONNECTING ) ) {		// connecting too: or the WebSocket stays open
 		// the other instance loses its connection: say who closed it (rare, and the reason is never obvious)
 		static char stack[4096];
 		emscripten_get_callstack( EM_LOG_C_STACK, stack, sizeof(stack) );

@@ -2744,6 +2744,11 @@ int rsRECORD_DBASE::RecvRecordDataFromClient( TRANS_RECORD_DATAS *lpTransRecord 
 
 	lpData = (char *)&TransRecordData;
 
+	// Count and TransSize come from the client and place the copy
+	if ( lpTransRecord->Count<0 || lpTransRecord->TransSize<0 || lpTransRecord->TransSize>TRANS_RECORD_LEN ||
+		lpTransRecord->Count>(int)(sizeof(TRANS_RECORD_DATA)/TRANS_RECORD_LEN) ||
+		lpTransRecord->Count*TRANS_RECORD_LEN+lpTransRecord->TransSize>(int)sizeof(TRANS_RECORD_DATA) ) return -4;
+
 
 	memcpy( &lpData[lpTransRecord->Count*TRANS_RECORD_LEN] ,  lpTransRecord->szData , lpTransRecord->TransSize );
 
@@ -2774,7 +2779,7 @@ int rsRECORD_DBASE::RecvRecordDataFromClient( TRANS_RECORD_DATAS *lpTransRecord 
 			return -15;
 		}
 
-		if ( TransRecordData.size<=0 ) {
+		if ( TransRecordData.size<=0 || TransRecordData.size>(int)sizeof(TRANS_RECORD_DATA) ) {
 			return -4;						//크기 오류
 		}
 
@@ -3876,6 +3881,9 @@ int rsRECORD_DBASE::SaveThrowData( char *szName , sTHROW_ITEM_INFO *lpThrowItemL
 //창고 데이타 저장
 int rsSaveWareHouseData( char *szID , TRANS_WAREHOUSE *lpTransWareHouse )
 {
+	// size is the number of bytes written to disk and comes from the client
+	if ( (DWORD)lpTransWareHouse->size>sizeof(TRANS_WAREHOUSE) ) return FALSE;
+
 	char szFileName[128];
 	FILE	*fp;
 
@@ -4918,6 +4926,7 @@ int	rsLoadPostBox( rsPLAYINFO	*lpPlayInfo )
 	{
 		if( fgets( szLine, 500, fp ) == NULL)	break;
 		if ( lpPostBox->ItemCounter>=POST_ITEM_MAX ) break;
+		lpPostBox->FileLines ++;
 
 		szLine[500] = 0;
 
@@ -4976,7 +4985,7 @@ int	rsLoadPostBox( rsPLAYINFO	*lpPlayInfo )
 
 			pb=p;p=record_GetWord(strBuff,p);if(strBuff[0]==34)p=GetString(strBuff,pb);	//암호코드
 			if ( strBuff[0] ) {
-				strBuff[16] = 0;
+				strBuff[15] = 0;
 				lstrcpy( lpPostItem->szPassCode , strBuff );
 				lpPostItem->dwPassCode = GetSpeedSum( strBuff );
 				lpPostItem->dwParam[0] = TRUE;
@@ -4989,7 +4998,8 @@ int	rsLoadPostBox( rsPLAYINFO	*lpPlayInfo )
 	}
 	fclose(fp);
 
-	DeleteFile( szFileName );			//파일 제거
+	// The file stays: it is rewritten when an item is taken (rsSavePostBox), so nothing is lost
+	// if the server stops while the box is in memory.
 
 	return TRUE;
 }
@@ -4998,27 +5008,23 @@ int	rsLoadPostBox( rsPLAYINFO	*lpPlayInfo )
 int	rsSavePostBox( rsPLAYINFO	*lpPlayInfo )
 {
 	char	szFileName[64];
+	char	szTempName[72];
 	char	strBuff[512];
-	int		cnt;
-
-	HANDLE	hFile;
-	DWORD	dwAcess;
-	DWORD	FileLength;
+	FILE	*fp , *fpOld;
+	int		cnt , Kept , Tail , Failed;
 
 
 	if ( !lpPlayInfo->szID[0] ) return FALSE;
 	if ( !lpPlayInfo->lpPostBoxItem ) return FALSE;
 
 	GetPostBoxFile( lpPlayInfo->szID , szFileName );
+	wsprintf( szTempName , "%s.tmp" , szFileName );
 
-	hFile = CreateFile( szFileName , GENERIC_WRITE , FILE_SHARE_READ|FILE_SHARE_WRITE, NULL, OPEN_ALWAYS , FILE_ATTRIBUTE_NORMAL , NULL );
-	if ( hFile==INVALID_HANDLE_VALUE ) {
-		return FALSE;
-	}
+	fp = fopen( szTempName , "wb" );
+	if ( !fp ) return FALSE;
 
-	FileLength = GetFileSize( hFile , NULL );
-	SetFilePointer( hFile , FileLength , NULL , FILE_BEGIN );
-
+	Kept = 0;
+	Tail = 0;
 	for(cnt=0;cnt<lpPlayInfo->lpPostBoxItem->ItemCounter;cnt++) {
 
 		if ( lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag ) {
@@ -5031,11 +5037,37 @@ int	rsSavePostBox( rsPLAYINFO	*lpPlayInfo )
 				lpPlayInfo->lpPostBoxItem->PostItem[cnt].szFormCode,
 				lpPlayInfo->lpPostBoxItem->PostItem[cnt].szPassCode );
 
-			WriteFile( hFile , strBuff , lstrlen(strBuff) , &dwAcess , NULL );
+			fputs( strBuff , fp );
+			Kept ++;
 		}
 	}
 
-	CloseHandle( hFile );
+	// lines this box never loaded (past POST_ITEM_MAX, or added after it was loaded) stay as they are
+	fpOld = fopen( szFileName , "rb" );
+	if ( fpOld ) {
+		for( cnt=0; fgets( strBuff , 500 , fpOld ); cnt++ ) {
+			if ( cnt>=lpPlayInfo->lpPostBoxItem->FileLines ) {
+				fputs( strBuff , fp );
+				Tail ++;
+			}
+		}
+		fclose( fpOld );
+	}
+
+	Failed = ferror( fp );
+	if ( fclose( fp ) || Failed ) {
+		DeleteFile( szTempName );
+		return FALSE;
+	}
+
+#ifdef PT_WEB
+	// the web client compiles this file but never runs it, and has no MoveFileEx
+	if ( !CopyFile( szTempName , szFileName , FALSE ) ) return FALSE;
+#else
+	if ( !MoveFileEx( szTempName , szFileName , MOVEFILE_REPLACE_EXISTING ) ) return FALSE;
+#endif
+	lpPlayInfo->lpPostBoxItem->FileLines = Kept;
+	if ( !Kept && !Tail ) DeleteFile( szFileName );
 
 	return TRUE;
 }

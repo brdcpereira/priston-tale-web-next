@@ -10,7 +10,7 @@ import gzip, multiprocessing, os, sys
 def one(job):
     src, dst = job
     st = os.stat(src)
-    if os.path.exists(dst) and int(os.path.getmtime(dst)) >= int(st.st_mtime):
+    if os.path.exists(dst) and int(os.path.getmtime(dst)) == int(st.st_mtime):
         return 0, 0
     with open(src, 'rb') as fp:
         raw = fp.read()
@@ -22,6 +22,7 @@ def one(job):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     with open(dst + '.tmp', 'wb') as fp:
         fp.write(packed)
+    os.utime(dst + '.tmp', ns=(st.st_atime_ns, st.st_mtime_ns))     # web\\serve.py: same time = current
     os.replace(dst + '.tmp', dst)
     return len(raw), len(packed)
 

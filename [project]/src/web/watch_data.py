@@ -19,7 +19,7 @@ Started by install_data_watch.ps1. State and log are in <site>\\[project]\\data_
 import json, os, re, struct, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_manifest import SKIP_EXT, SKIP_NAMES, SKIP_PREFIX, file_hash
+from make_manifest import SKIP_DIRS, SKIP_EXT, SKIP_NAMES, SKIP_PREFIX, file_hash
 
 SKIP_DIR = re.compile(r' - copy( \(\d+\))?$', re.I)     # what Explorer calls a copied folder
 
@@ -33,7 +33,7 @@ def scan(data):
     """path -> (size, modified time) of every file that may be published"""
     found = {}
     for d, dirs, files in os.walk(data):
-        dirs[:] = [x for x in dirs if not SKIP_DIR.search(x)]
+        dirs[:] = [x for x in dirs if not SKIP_DIR.search(x) and x.lower() not in SKIP_DIRS]
         for f in files:
             if skipped(f):
                 continue

@@ -16,7 +16,8 @@ char *HoTextLoginMessage[18] =  {"Estabelecendo a conex\343o....",  // Estabelec
 				" Por favor, tente mais tarde... ",
 				"Senha incorreta por mais de 3 vezes.",
 				"Voc\352 n\343o pode usar esses caracteres na senha.",  // Você não pode usar esses caracteres na senha.
-				"allow",
+				"Valor de retorno: 7",
+				"Valor de retorno: 9",
 				};
 
 char *HoTextSelectMessage[12] = {"Voc\352 deseja deletar?",  // Você deseja deletar?

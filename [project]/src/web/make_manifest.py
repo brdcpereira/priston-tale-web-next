@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKIP_EXT = ('.exe', '.dll', '.pdb', '.dmp', '.log', '.lib', '.ilk')
 SKIP_PREFIX = ('ptgfx_frame', 'ptgfx_trace', 'disconnect')
 SKIP_NAMES = ('web.config',)            # IIS settings in the site's data folder
+SKIP_DIRS = ('config-json', 'savedata')  # never published (web\\serve.py refuses them)
 
 def file_hash(path):
     h = hashlib.blake2b(digest_size=8)
@@ -31,7 +32,7 @@ def main():
     lines = []
     total = 0
     for d, dirs, files in os.walk(game):
-        dirs.sort()
+        dirs[:] = sorted(x for x in dirs if x.lower() not in SKIP_DIRS)
         for f in sorted(files):
             if f.lower().endswith(SKIP_EXT) or f.lower().startswith(SKIP_PREFIX) or f.lower() in SKIP_NAMES:
                 continue

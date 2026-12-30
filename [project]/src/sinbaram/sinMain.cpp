@@ -359,7 +359,7 @@ static void sinNoticeButtonLabel( HDC hdc , const RECT *lpRect , const char *tex
 // ---- the Settings window, opened from the Help/Quit menu (sinInterFace.cpp) ----
 // It only draws: the options, their values and where they are saved are web\settings.js's
 // (Module.ptMenu), the same ones as the page's Settings panel.
-#define	OPTION_ROWS		14
+#define	OPTION_ROWS		15
 #define	OPTION_ROW_H	28
 
 static char	sinOptionText[1024];
@@ -574,6 +574,7 @@ void sinShop_Recv( TRANS_PT_SHOP *lpShop )
 	}
 	if ( sinShopList.WParam==PT_SHOP_NOGOLD ) lstrcpy( sinShopMsg , "Ouro insuficiente." );
 	if ( sinShopList.WParam==PT_SHOP_GONE ) lstrcpy( sinShopMsg , "A lista mudou. Confira os precos." );
+	if ( sinShopList.WParam==PT_SHOP_FAIL ) lstrcpy( sinShopMsg , "Nao foi possivel entregar. Ouro nao cobrado." );
 }
 
 static void sinShopNumber( char *out , int value )		// 1.234.567
@@ -799,6 +800,7 @@ int sinNotice_Open()
 int sinNotice_KeyDown( int key )
 {
 	if ( !sinNotice_Open() ) return FALSE;		// open: no key reaches the game
+	if ( key>='1' && key<='3' ) return FALSE;	// except the potion hotkeys
 	if ( sinShopOpen ) {
 		if ( key==VK_ESCAPE || key==VK_RETURN ) sinShopOpen = 0;
 		return TRUE;

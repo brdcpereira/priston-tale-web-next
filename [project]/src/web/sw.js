@@ -131,8 +131,9 @@ function dataUrl(rel) {
 // Downloads still running, by URL: a second request for one waits for it.
 var inflight = new Map();
 
-// A data file from the network into the cache: { body, headers } or a Response
-// that is not 200 (passed on as it is). batch 'quiet': the page's full download
+// A data file from the network into the cache: { body, headers, failed } or a Response
+// that is not 200 (passed on as it is). failed: not stored - 409 the server's copy is not
+// the one the manifest lists (deploy half done), 507 no room. batch 'quiet': the page's full download
 // (web\fulldl.js) - not announced (the page shows its own progress), and kept out of
 // the browser's own cache (it would hold a second copy of the whole game).
 function download(url, rel, entry, batch) {
@@ -141,16 +142,27 @@ function download(url, rel, entry, batch) {
 	var quiet = batch === 'quiet';
 	p = (async function () {
 		// 'no-cache': the browser's own cache may still hold the old copy (data\web.config max-age)
-		var res = await fetch(url, { cache: quiet ? 'no-store' : 'no-cache' });
-		if (res.status != 200) return res;
-		var body = await (quiet ? res.arrayBuffer() : new Response(counted(res, rel, entry.size, batch)).arrayBuffer());
+		var res, body, listed;
+		var modes = quiet ? ['no-store'] : ['no-cache', 'reload'];	// not the listed file: once more, past every copy
+		for (var i = 0; i < modes.length && !listed; i++) {
+			res = await fetch(url, { cache: modes[i] });
+			if (res.status != 200) return res;
+			body = await (quiet ? res.arrayBuffer() : new Response(counted(res, rel, entry.size, batch)).arrayBuffer());
+			var hash = res.headers.get('X-PT-Hash');		// web\serve.py; other servers: size only
+			listed = body.byteLength == entry.size && (!hash || hash == entry.hash);
+		}
 		var h = new Headers(res.headers);
 		h.delete('Content-Encoding');
 		h.set('Content-Length', String(body.byteLength));
 		h.set('X-PT-Version', entry.hash);
-		var cache = await caches.open(CACHE);
-		await cache.put(url, new Response(body, { status: 200, statusText: 'OK', headers: h })).catch(function () {});	// storage full: still played
-		return { body: body, headers: h };
+		var failed = listed ? 0 : 409;
+		if (listed) {
+			var cache = await caches.open(CACHE);
+			await cache.put(url, new Response(body, { status: 200, statusText: 'OK', headers: h }))
+				.catch(function () { failed = 507; });		// storage full: still played
+		}
+		else h.delete('X-PT-Version');
+		return { body: body, headers: h, failed: failed };
 	})();
 	inflight.set(url, p);
 	p.then(function () { inflight.delete(url); }, function () { inflight.delete(url); });
@@ -171,6 +183,7 @@ async function dataFile(e, rel, quiet) {
 	if (hit && hit.headers.get('X-PT-Version') == entry.hash) return hit;
 	var r = await download(e.request.url, rel, entry, quiet ? 'quiet' : false);
 	if (r instanceof Response) return r;
+	if (quiet && r.failed) return new Response(null, { status: r.failed });	// full download: not to be noted as stored
 	return new Response(r.body, { status: 200, statusText: 'OK', headers: r.headers });
 }
 

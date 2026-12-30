@@ -398,6 +398,8 @@
 			} };
 	}
 	var MENU = [
+		// texts copied at start-up change only after a reload
+		item('Idioma (recarregue)', 'lang', [7, 0], ['Portugues', 'English']),
 		// (a click in the game still counts as the user's own: the browser allows fullscreen)
 		toggle('Tela cheia', function () { return window.ptDisplay && ptDisplay.isFullscreen(); },
 			function () { if (window.ptDisplay) ptDisplay.toggleFullscreen(); }),
@@ -440,6 +442,7 @@
 			if (m.act) return m.act(dir < 0 ? -1 : 1);
 			var n = m.values.length;
 			s[m.key] = m.to(m.values[(indexOfValue(m) + (dir < 0 ? n - 1 : 1)) % n]);
+			if (m.key == 'lang') s.langSet = true;
 			change();
 			if (m.display) pushDisplay();
 		}

@@ -2391,7 +2391,7 @@ void cTRADE::DrawTradeText()
 		// pluto 공간부족
 		if( ShowItemOverSpace )
 		{
-			dsTextLineOut(hdc,CraftItemMessageBoxPosi.x+53,CraftItemMessageBoxPosi.y+13, InventoryFull , lstrlen("InventoryFull"));
+			dsTextLineOut(hdc,CraftItemMessageBoxPosi.x+53,CraftItemMessageBoxPosi.y+13, InventoryFull , lstrlen(InventoryFull));
 		}
 		SelectObject( hdc, sinFont);
 		SetBkMode( hdc, TRANSPARENT );

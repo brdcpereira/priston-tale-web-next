@@ -22,7 +22,7 @@ OUTDIR = os.path.join(HERE, 'out')
 SERVER_EXE = os.path.join(SRC, 'bin', 'ReleaseGL', 'server.exe')
 
 # client data: everything in the test install except the server, saves and diagnostics
-SKIP_DIRS = {'server', 'savedata'}
+SKIP_DIRS = {'server', 'savedata', 'config-json'}
 SKIP_EXT = ('.exe', '.dll', '.pdb', '.dmp', '.log', '.lib', '.ilk')
 SKIP_PREFIX = ('ptgfx_frame', 'ptgfx_trace', 'disconnect')
 SERVER_SKIP_DIRS = ['LogFile']          # plus DataServer unless --keep-saves

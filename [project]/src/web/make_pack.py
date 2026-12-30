@@ -28,7 +28,7 @@ def main():
     seen = set()
     for line in open(src, encoding='utf-8'):
         rel = line.strip().replace('\\', '/')
-        if rel and rel not in seen:
+        if rel and rel not in seen and not rel.lower().startswith(('config-json/', 'savedata/')):
             seen.add(rel)
             names.append(rel)
     name = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else 'data_startup.pack'

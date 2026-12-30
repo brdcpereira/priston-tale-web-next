@@ -74,6 +74,13 @@ var PtSaves = (function () {
 			return entries.length;
 		}).catch(function (e) {
 			Module['printErr']('[saves] could not store ' + entries.length + ' file(s): ' + e);
+			// still pending (unless written again since): tried again in a while
+			rels.forEach(function (rel, i) { if (!(rel in pending)) pending[rel] = !entries[i][1].data; });
+			if (!timer) timer = setTimeout(flush, 15000);
+			if (typeof document != 'undefined') {		// the page, not the server worker: say so where it is seen
+				var info = document.getElementById('saveInfo');
+				if (info) { info.textContent = 'Saves NOT stored (browser storage full?)'; info.parentNode.style.display = 'flex'; }
+			}
 			return 0;
 		});
 	}
@@ -118,6 +125,12 @@ var PtSaves = (function () {
 	return { all: all, write: write, changed: changed, flush: flush, pack: pack, unpack: unpack };
 })();
 Module['ptSaves'] = PtSaves;
+// closing or hiding the tab: don't wait the second (the server worker's saves too)
+if (typeof document != 'undefined') ['visibilitychange', 'pagehide'].forEach(function (type) {
+	(type == 'pagehide' ? window : document).addEventListener(type, function () {
+		if (type == 'pagehide' || document.visibilityState == 'hidden') (Module['ptFlushSaves'] || PtSaves.flush)();
+	});
+});
 Module['ptSaveChanged'] = PtSaves.changed;
 
 Module['preRun'] = Module['preRun'] || [];
@@ -188,16 +201,26 @@ Module['preRun'].push(function () {
 				if (String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) !== 'PTPK') throw new Error('not a pack');
 				var count = dv.getUint32(4, true);
 				var dec = new TextDecoder(), names = [];
+				// a file changed since the pack was made is left out: the game downloads the
+				// current one (only a change of size shows; rebuild the pack after data changes)
+				var sizes = {};
+				if (man) dec.decode(man).split('\n').forEach(function (l) {
+					var a = l.split('\t');
+					if (a.length > 2) sizes[a[0].toLowerCase()] = +a[1];
+				});
 				for (var i = 0; i < count; i++) {
 					var n = dv.getUint16(o, true); o += 2;
 					var rel = dec.decode(buf.subarray(o, o + n)); o += n;
 					var size = dv.getUint32(o, true); o += 4;
-					mkdirs('/game/' + rel);
-					FS.writeFile('/game/' + rel, buf.subarray(o, o + size));
-					names.push(rel);
+					var listed = sizes[rel.toLowerCase()];
+					if (listed === undefined || listed === size) {
+						mkdirs('/game/' + rel);
+						FS.writeFile('/game/' + rel, buf.subarray(o, o + size));
+						names.push(rel);
+					}
 					o += size;
 				}
-				console.log('[pre] start-up pack: ' + count + ' files');
+				console.log('[pre] start-up pack: ' + names.length + ' of ' + count + ' files');
 				// the service worker leaves these out of what it downloads ahead
 				if (!isServer) fetch('__pt_have', { method: 'POST', body: names.join('\n') }).catch(function () {});
 			} catch (e) { console.warn('start-up pack not used', e); }

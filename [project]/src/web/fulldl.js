@@ -9,7 +9,7 @@
 // knows what changed without opening 27,000 stored files.
 // Loaded by the page (web\shell.html) after progress.js; the page starts the game once
 // window.ptDownloadGate() resolves. The choice is kept in localStorage and can be changed
-// with the Downloads button under the game.
+// with the Downloads button (page address ending in ?menu).
 (function () {
 	var MODE_KEY = 'ptDownloadMode';				// 'stream' | 'full'
 	var CONC_KEY = 'ptDownloadConcurrency';		// how many files at once (many are tiny: more can be faster)
@@ -136,6 +136,7 @@
 			function one(e, tries) {
 				return fetch(dataUrl(e.rel), { headers: { 'X-PT-Full': '1' } }).then(function (r) {
 					if (r.body && r.body.cancel) r.body.cancel().catch(function () {});
+					if (r.status == 507) s.stop = true;		// no room left in the browser (web\sw.js)
 					if (!r.ok) throw new Error('HTTP ' + r.status);
 					plan.record.set(e.rel, e.hash);
 					recordDirty = true;
@@ -274,7 +275,7 @@
 				}
 			});
 			card.appendChild(el('div', 'n', running ? 'Files you already have are kept either way.' :
-				'You can change this later with the Downloads button under the game.'));
+				'You can change this later: open the page with ?menu at the end of the address.'));
 			card.appendChild(concRow());
 			if (running) {
 				var row = el('div', 'row'), c = el('button', 'btn q', 'Close');
@@ -340,7 +341,12 @@
 				draw();
 			});
 		};
-		// not put in the bar under the game (the user): draw() still keeps its state
+		// not put in the bar under the game (the user): draw() still keeps its state.
+		// Opening the page with ?menu shows the bar, with it (and Export/Import saves).
+		if (/[?&]menu\b/.test(location.search)) {
+			bar.appendChild(btn);
+			bar.style.display = 'flex';
+		}
 		draw();
 	}
 

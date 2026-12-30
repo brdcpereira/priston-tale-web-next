@@ -81,6 +81,12 @@ sMESSAGEBOX	sMessageBox[100] = {
 	{"Imposs\355vel cancelar enquanto sheltoms s\343o usados"},  // Impossível cancelar enquanto sheltoms são usados
 	{"Imposs\355vel carregar arma enquanto sheltoms s\343o usados"},  // Impossível carregar arma enquanto sheltoms são usados
 	{"Tipo de po\347\343o repetido"},  // Tipo de poção repetido
+	{"A fundi\347\343o do item falhou."},
+	{"A fabrica\347\343o do item falhou."},
+	{"Ao combinar sheltoms, n\343o segure min\351rios ou cristais."},
+	{"Ao combinar runas, n\343o segure receitas."},
+	{"Os min\351rios ou cristais n\343o s\343o do mesmo tipo."},
+	{"Esta n\343o \351 a forma correta de fabricar."},
 };
 
 
@@ -156,6 +162,10 @@ sMESSAGEBOX3 sMessageBox3[MESSAGE3_MAX] = {
 	{"Voc\352 aceita", "receber o item?"},   //100LV아이템  // Você aceita
 	{"Deseja","ir para o Campo de Batalha?"},   //100LV퀘스트 대련장 이동여부
 	{"Deseja", "Teletransportar-se?"},
+	{"Deseja", "trocar?"},
+	{"Deseja", "teletransportar-se?"},
+	{"Deseja", "fabricar?"},
+	{"Deseja", "teletransportar-se?"},
 };
 
 
@@ -321,8 +331,8 @@ char *Itemul = "item";
 char *ItemRecvOk = "Voc\352 aceita isto?";  // Você aceita isto?
 char *Money5 = "ouro";
 char *Exp5 = "EXP.";
-char *WingItemName[] = {"Asa de Metal","Asa de Prata","Asa de Ouro","Asa de Diamante", "Asa do Caos"};
-char *WarpGateName[] = {"Portal","Ricarten","Pillai","Terra do Crep\372sculo","Floresta Bamboo","Vila Ruinen","Cidade de Navisko","Terra Proibida", "Vila Eura"};  // Terra do Crepúsculo
+char *WingItemName[] = {"Asa de Metal","Asa de Prata","Asa de Ouro","Asa de Diamante", "Asa do Caos", "Asa Extrema"};
+char *WarpGateName[] = {"Portal","Ricarten","Pillai","Terra do Crep\372sculo","Floresta Bamboo","Vila Ruinen","Cidade de Navisko","Terra Proibida", "Vila Eura", "Terra do Caos"};  // Terra do Crepúsculo
 char *sinWarningName5 = "A  V  I  S  O";
 char *ClanCristalName = "Somente para membros de Clan\r";
 char *NowMyShopSell = "A venda\r";
@@ -733,9 +743,9 @@ char *UpKeepItemDoc[] = {
 	"Tx. de Drop %d%s adicional",
 	"Exp. %d%s adicional",
 	"Ataque %d%s adicional",
-	"Converte % do dano em HP",
-	"Converte % do dano em MP",
-	"Aumenta a capacidade em d%",
+	"Recupera HP a cada golpe",
+	"Recupera MP a cada golpe",
+	"Aumenta a capacidade em %d",
 	"Reduz o uso de MP em %d%s",
 	0,
 };
@@ -750,5 +760,32 @@ char *UpKeepItemName[] = {
 	0,
 };
 
-
-
+// Event items, expiry, inventory and boosters (same names as English\e_sinMsg.h)
+char *StarDust = "P\363 brilhante";
+char *CandydaysItem = "os 7 Doces";
+char *FindinvestigatorItem = "o Amuleto dos Nove";
+char *FindinvestigatorNineItem = "o Amuleto dos Nove";
+char *FindinvestigatorTaleItem = "o Amuleto do Tale";
+char *MagicalGreenEmeraldItem = "as 7 Esmeraldas";
+char *MagicalGreenJadeItem = "os 7 Jades";
+char *PristonAlphabetItem = "as 7 Letras";
+char *StarItem = "as 7 Estrelas";
+char *TearOfKaraItem = "as 7 L\341grimas de Kara";
+char *ValentineItem = "os 7 Chocolates";
+char *ExpireItem = "Expirado";
+char *BillingMagicForceName = "For\347a M\341gica";
+char *MagicForceName = "Magia";
+char *InvenSpaceSecure = "Libere espa\347o no invent\341rio";
+char *InventoryFull = "Invent\341rio cheio";
+char *BoosterItemInfo[] ={
+	{"Por um tempo, aumenta o HP\r"},
+	{"Por um tempo, aumenta o MP\r"},
+	{"Por um tempo, aumenta a RES\r"},
+	0,
+};
+char *BoosterItemInfo2[] ={
+	{"em 15%.\r"},
+	{"em 15%.\r"},
+	{"em 15%.\r"},
+	0,
+};

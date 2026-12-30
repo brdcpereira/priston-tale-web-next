@@ -178,6 +178,7 @@ int rsEventGame_State_Init (rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND *lpTransCom
 		memcpy( &lpPostBox->PostItem[1] , &lpPlayInfo->lpPostBoxItem->PostItem[0] , sizeof(_POST_BOX_ITEM)*lpPlayInfo->lpPostBoxItem->ItemCounter );
 		lpPostBox->ItemCounter = lpPlayInfo->lpPostBoxItem->ItemCounter+1;
 		lpPostBox->dwHead = lpPlayInfo->lpPostBoxItem->dwHead;
+		lpPostBox->FileLines = lpPlayInfo->lpPostBoxItem->FileLines;
 
 		delete lpPlayInfo->lpPostBoxItem ;
 		lpPlayInfo->lpPostBoxItem  = lpPostBox;
@@ -187,6 +188,8 @@ int rsEventGame_State_Init (rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND *lpTransCom
 		lpPlayInfo->lpPostBoxItem  = lpPostBox;
 	}
 
+
+	rsSavePostBox( lpPlayInfo );		// on disk right away
 
 	rsEventUser_RecedList_StateInit[rsEventUser_RecvedCount_StateInit].dwIDCode = lpPlayInfo->dwCode_ID;
 	lstrcpy(rsEventUser_RecedList_StateInit[rsEventUser_RecvedCount_StateInit].szID,lpPlayInfo->szID );

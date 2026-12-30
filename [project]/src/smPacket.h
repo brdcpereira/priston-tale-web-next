@@ -511,7 +511,7 @@
 // client <-> server: the Premium Shop (list and purchases paid in gold, struct TRANS_PT_SHOP)
 #define smTRANSCODE_PT_SHOP			0x5032601A
 #define PT_SHOP_ITEMS				24
-enum { PT_SHOP_LIST, PT_SHOP_BUY, PT_SHOP_BOUGHT, PT_SHOP_NOGOLD, PT_SHOP_GONE };
+enum { PT_SHOP_LIST, PT_SHOP_BUY, PT_SHOP_BOUGHT, PT_SHOP_NOGOLD, PT_SHOP_GONE, PT_SHOP_FAIL };
 struct TRANS_PT_SHOP {
 	int		size , code;
 	int		WParam;				// to the server: LIST or BUY (Item[0]); back: LIST, BOUGHT, NOGOLD, GONE
@@ -948,6 +948,7 @@ struct _POST_BOX_ITEM {
 struct	rsPOST_BOX_ITEM {
 	DWORD	dwHead;
 	int		ItemCounter;
+	int		FileLines;			// lines at the head of the PostBox file that this box holds
 
 	_POST_BOX_ITEM	PostItem[POST_ITEM_MAX];
 };
@@ -1137,6 +1138,7 @@ public:
 	char			szServerID[32];			//서버ID
 
 	char			szID[32];				//유저 ID
+	char			szLoginID[32];			// ID waiting for its password check; szID is set only after it
 	char			szName[32];				//유저 캐릭터 이름
 	DWORD			dwCode_ID;				//ID를 빨리 찾기위한 코드
 	DWORD			dwCode_Name;			//Name을 빨리 찾기 위한 코드
