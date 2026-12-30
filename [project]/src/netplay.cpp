@@ -2197,6 +2197,10 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 		case smTRANSCODE_MESSAGEBOX:
 			//메세지 박스 출력 요구
 			lpTransChatMessage = (TRANS_CHATMESSAGE *)pData->Buff;
+			if ( lpTransChatMessage->dwObjectSerial==smNOTICE_LINE_MARK ) {
+				sinNoticeLine( lpTransChatMessage->dwIP&0xFFFF , lpTransChatMessage->dwIP>>16 , lpTransChatMessage->szMessage );
+				break;
+			}
 			cMessageBox.ShowMessageEvent(lpTransChatMessage->szMessage);
 			break;
 

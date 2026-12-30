@@ -965,6 +965,11 @@ struct	TRANS_POST_ITEM {
 #define	PARTY_PLAYER_MAX		6
 
 // 장별 - 예비버퍼
+// dwObjectSerial of a smTRANSCODE_MESSAGEBOX carrying one line of the update notice;
+// dwIP = line index | (number of lines << 16)
+#define	smNOTICE_LINE_MARK	0x4E4F5443
+#define	smNOTICE_LINES	16
+
 #define	srRECORD_DEFAULT_SIZE	16384
 //#define	srRECORD_DEFAULT_SIZE	32768
 #define	srRECORD_MEMORY_SIZE	24576

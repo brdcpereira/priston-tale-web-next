@@ -137,6 +137,122 @@ void sinMain()
 /*----------------------------------------------------------------------------*
 *							 이미지를 그린다 								  *
 *-----------------------------------------------------------------------------*/
+// The update notice. Lines come from the server (notice.txt); the first one is its title.
+static char	sinNoticeText[smNOTICE_LINES][200];
+static int	sinNoticeCount = 0;
+static int	sinNoticeOpen = 0;
+#define	NOTICE_SEEN_FILE	"notice_seen.txt"
+
+void sinNoticeLine( int index , int total , const char *szLine )
+{
+	char	szSeen[200];
+	FILE	*fp;
+
+	if ( index<0 || index>=smNOTICE_LINES ) return;
+	lstrcpyn( sinNoticeText[index] , szLine , sizeof(sinNoticeText[0]) );
+	if ( index+1<total ) return;		// wait for the last line
+	sinNoticeCount = index+1;
+
+	ZeroMemory( szSeen , sizeof(szSeen) );
+	fp = fopen( NOTICE_SEEN_FILE , "rb" );
+	if ( fp ) {
+		fread( szSeen , 1 , sizeof(szSeen)-1 , fp );
+		fclose( fp );
+	}
+	sinNoticeOpen = lstrcmp( szSeen , sinNoticeText[0] )!=0;
+}
+
+static void sinNoticeClose()
+{
+	FILE *fp = fopen( NOTICE_SEEN_FILE , "wb" );
+	if ( fp ) {
+		fwrite( sinNoticeText[0] , 1 , lstrlen(sinNoticeText[0]) , fp );
+		fclose( fp );
+	}
+	sinNoticeOpen = 0;
+}
+
+// the window, its close button and the corner button, in screen coordinates
+static void sinNoticeRects( RECT *lpWindow , RECT *lpClose , RECT *lpCorner )
+{
+	int w = WinSizeX-80;
+	int h = WinSizeY-80;
+	if ( w>760 ) w = 760;
+	SetRect( lpWindow , (WinSizeX-w)/2 , 40 , (WinSizeX+w)/2 , 40+h );
+	SetRect( lpClose , WinSizeX/2-70 , 40+h-44 , WinSizeX/2+70 , 40+h-14 );
+	SetRect( lpCorner , WinSizeX-190 , 40 , WinSizeX-10 , 66 );
+}
+
+static int sinNoticeInside( const RECT *lpRect )
+{
+	return pCursorPos.x>=lpRect->left && pCursorPos.x<lpRect->right &&
+		pCursorPos.y>=lpRect->top && pCursorPos.y<lpRect->bottom;
+}
+
+static void sinNoticeBox( DWORD Color , const RECT *lpRect )
+{
+	dsDrawColorBoxFloat( Color , (float)lpRect->left , (float)lpRect->top ,
+		(float)(lpRect->right-lpRect->left) , (float)(lpRect->bottom-lpRect->top) );
+}
+
+int sinNotice_Open()
+{
+	return sinNoticeCount && sinNoticeOpen;
+}
+
+int sinNotice_LButtonDown()
+{
+	RECT rcWindow , rcClose , rcCorner;
+
+	if ( !sinNoticeCount ) return FALSE;
+	sinNoticeRects( &rcWindow , &rcClose , &rcCorner );
+	if ( sinNoticeOpen ) {			// the window takes every click
+		if ( sinNoticeInside( &rcClose ) ) sinNoticeClose();
+		return TRUE;
+	}
+	if ( !sinNoticeInside( &rcCorner ) ) return FALSE;
+	sinNoticeOpen = 1;
+	return TRUE;
+}
+
+void sinNoticeDraw()
+{
+	RECT	rcWindow , rcClose , rcCorner , rcBorder;
+	HDC		hdc;
+	int		cnt;
+	int		OldArray;
+
+	if ( !sinNoticeCount ) return;
+	sinNoticeRects( &rcWindow , &rcClose , &rcCorner );
+	rcBorder = sinNoticeOpen ? rcWindow : rcCorner;
+	InflateRect( &rcBorder , 2 , 2 );
+
+	lpD3DDevice->BeginScene();
+		sinNoticeBox( RGBA_MAKE( 222,190,120,230 ) , &rcBorder );
+		sinNoticeBox( RGBA_MAKE( 12,12,18,235 ) , sinNoticeOpen ? &rcWindow : &rcCorner );
+		if ( sinNoticeOpen )
+			sinNoticeBox( sinNoticeInside( &rcClose ) ? RGBA_MAKE( 150,110,50,255 ) : RGBA_MAKE( 90,70,40,255 ) , &rcClose );
+	lpD3DDevice->EndScene();
+
+	OldArray = dsDrawOffsetArray;
+	dsDrawOffsetArray = dsARRAY_TOP;		// plain screen coordinates
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	SetTextColor( hdc , RGB(255,220,140) );
+	if ( sinNoticeOpen ) {
+		dsTextLineOut( hdc , rcWindow.left+30 , rcWindow.top+24 , sinNoticeText[0] , lstrlen(sinNoticeText[0]) );
+		SetTextColor( hdc , RGB(235,235,235) );
+		for( cnt=1;cnt<sinNoticeCount;cnt++ )
+			dsTextLineOut( hdc , rcWindow.left+30 , rcWindow.top+40+cnt*22 , sinNoticeText[cnt] , lstrlen(sinNoticeText[cnt]) );
+		dsTextLineOut( hdc , rcClose.left+48 , rcClose.top+8 , "FECHAR" , 6 );
+	}
+	else
+		dsTextLineOut( hdc , rcCorner.left+12 , rcCorner.top+6 , sinNoticeText[0] , lstrlen(sinNoticeText[0]) );
+	lpDDSBack->ReleaseDC( hdc );
+	dsDrawOffsetArray = OldArray;
+}
+
 void sinDraw()
 {
 	
@@ -284,6 +400,7 @@ void sinDraw()
 		cMessageBox.Draw();		
 	lpD3DDevice->EndScene();
 	cMessageBox.DrawMessageText();
+	sinNoticeDraw();
 
 	dsDrawOffsetArray = dsARRAY_TOP;
 

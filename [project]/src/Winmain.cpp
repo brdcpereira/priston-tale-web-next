@@ -2323,6 +2323,7 @@ LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_LBUTTONDBLCLK:
+			if ( GameMode==2 && sinNotice_Open() ) break;
 			MouseDblClick = TRUE;
 
 			if ( GameMode==2 ) {
@@ -2344,6 +2345,7 @@ LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_LBUTTONDOWN:
+			if ( GameMode==2 && sinNotice_LButtonDown() ) break;
 			if ( ChatBar_LButtonDown() ) { MouseButton[0] = TRUE; break; }		// the chat's scroll bar
 			//######################################################################################
 			//작 성 자 : 오 영 석
@@ -2384,6 +2386,7 @@ LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_RBUTTONDOWN:
+			if ( GameMode==2 && sinNotice_Open() ) break;
 			//######################################################################################
 			//작 성 자 : 오 영 석
 			if( g_IsDxProjectZoomIn <= 0 || g_iFzmCursorFocusGame )

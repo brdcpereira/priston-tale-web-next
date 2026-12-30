@@ -12152,26 +12152,44 @@ int IsStgArea( STG_AREA *lpStgArea )
 
 
 //설정된 공지사항을 클라이언트에 보낸다
-// Shown once per connection in the game's own message bar: the GM's "/>>" text, or else the
-// first line of notice.txt beside server.exe (read every time: editing it needs no restart).
+// Sent once per connection: the GM's "/>>" text as a message bar, or else notice.txt beside
+// server.exe, one message a line, for the client's notice window (read every time, so
+// editing the file needs no restart).
 int	rsSendServerNoticeToUser( rsPLAYINFO *lpPlayInfo )
 {
 	TRANS_CHATMESSAGE	TransChatMessage;
+	char szLine[smNOTICE_LINES][200];
+	int count = 0;
+	int cnt;
 	FILE *fp;
 
-	ZeroMemory( &TransChatMessage , sizeof(TransChatMessage) );
-	if ( rsNoticeMessage.szMessage[0] ) lstrcpyn( TransChatMessage.szMessage , rsNoticeMessage.szMessage , 200 );
-	else if ( (fp = fopen( "notice.txt" , "rb" ))!=0 ) {
-		if ( !fgets( TransChatMessage.szMessage , 200 , fp ) ) TransChatMessage.szMessage[0] = 0;
-		fclose( fp );
-		TransChatMessage.szMessage[ strcspn( TransChatMessage.szMessage , "\r\n" ) ] = 0;
-	}
 	lpPlayInfo->dwNoticeCount = rsNoticeMessage.Counter;
-	if ( !TransChatMessage.szMessage[0] || !lpPlayInfo->lpsmSock ) return TRUE;
+	if ( !lpPlayInfo->lpsmSock ) return TRUE;
 
+	ZeroMemory( &TransChatMessage , sizeof(TransChatMessage) );
 	TransChatMessage.code = smTRANSCODE_MESSAGEBOX;
-	TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
-	lpPlayInfo->lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
+	if ( rsNoticeMessage.szMessage[0] ) {
+		lstrcpyn( TransChatMessage.szMessage , rsNoticeMessage.szMessage , 200 );
+		TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
+		lpPlayInfo->lpsmSock->Send2( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
+		return TRUE;
+	}
+
+	if ( (fp = fopen( "notice.txt" , "rb" ))==0 ) return TRUE;
+	while( count<smNOTICE_LINES && fgets( szLine[count] , 200 , fp ) ) {
+		szLine[count][ strcspn( szLine[count] , "\r\n" ) ] = 0;
+		if ( szLine[count][0] ) count++;
+	}
+	fclose( fp );
+
+	for( cnt=0;cnt<count;cnt++ ) {
+		ZeroMemory( TransChatMessage.szMessage , sizeof(TransChatMessage.szMessage) );
+		lstrcpy( TransChatMessage.szMessage , szLine[cnt] );
+		TransChatMessage.dwIP = cnt | (count<<16);
+		TransChatMessage.dwObjectSerial = smNOTICE_LINE_MARK;
+		TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
+		lpPlayInfo->lpsmSock->Send2( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
+	}
 	return TRUE;
 }
 
@@ -12183,10 +12201,8 @@ static void rsOnGamePing( rsPLAYINFO *lpPlayInfo )
 
 	if ( !lpPlayInfo->Position.x || !lpPlayInfo->smCharInfo.JOB_CODE ) return;
 	wsprintf( szKitMark , "DataServer\\kit_%s.new" , lpPlayInfo->szName );
-	if ( remove( szKitMark )==0 ) {
-		lpPlayInfo->dwStartUser_PresentItem_Count = 1;
-		lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+3000;
-	}
+	if ( remove( szKitMark )==0 )
+		rsStartUser_PresentItem( lpPlayInfo );
 	if ( lpPlayInfo->dwNoticeCount<rsNoticeMessage.Counter )
 		rsSendServerNoticeToUser( lpPlayInfo );
 }
@@ -36620,7 +36636,6 @@ int rsStartUser_PresentItem( rsPLAYINFO *lpPlayInfo )
 	static const char *szPremium[] = { "BI169","BI177","BI180","BI181","BI182" };
 	const char *szKit[8];
 	int job = lpPlayInfo->smCharInfo.JOB_CODE;
-	int idx = lpPlayInfo->dwStartUser_PresentItem_Count-1;
 	int count = 0;
 	int cnt;
 	BOOL magic = ( job==JOBCODE_MAGICIAN || job==JOBCODE_PRIESTESS || job==JOBCODE_SHAMAN );
@@ -36631,19 +36646,16 @@ int rsStartUser_PresentItem( rsPLAYINFO *lpPlayInfo )
 	else if ( job==JOBCODE_FIGHTER || job==JOBCODE_MECHANICIAN || job==JOBCODE_KNIGHT ) szKit[count++] = "DS101";
 	for( cnt=0;cnt<5;cnt++ ) szKit[count++] = szPremium[cnt];
 
-	if ( idx<0 || idx>=count ) {
-		lpPlayInfo->dwStartUser_PresentItem_Count = 0;
-		lpPlayInfo->dwStartUser_PresentItem_Time = 0;
-		return TRUE;
-	}
-	for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
-		if ( lstrcmpi( sItem[cnt].LastCategory , szKit[idx] )==0 ) {
-			rsPutItem3( lpPlayInfo , sItem[cnt].CODE );
-			break;
+	for( int idx=0;idx<count;idx++ ) {
+		for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
+			if ( lstrcmpi( sItem[cnt].LastCategory , szKit[idx] )==0 ) {
+				rsPutItem3( lpPlayInfo , sItem[cnt].CODE );
+				break;
+			}
 		}
 	}
-	lpPlayInfo->dwStartUser_PresentItem_Count++;
-	lpPlayInfo->dwStartUser_PresentItem_Time = dwPlayServTime+1000;
+	lpPlayInfo->dwStartUser_PresentItem_Count = 0;
+	lpPlayInfo->dwStartUser_PresentItem_Time = 0;
 	return TRUE;
 }
 
