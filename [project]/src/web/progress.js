@@ -163,6 +163,7 @@
 	}
 	function markCrash() {
 		if (!saveLogBtn) return;
+		document.getElementById('bar').style.display = 'flex';		// hidden until now (web\shell.html)
 		saveLogBtn.textContent = 'Save crash log';
 		saveLogBtn.style.borderColor = '#c0703a';
 		saveLogBtn.style.color = '#f0b080';

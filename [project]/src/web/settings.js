@@ -37,9 +37,8 @@
 	//    then scales the whole picture - 3D, HUD, text - up to the resolution, so the HUD keeps
 	//    the same share of the screen at any resolution instead of shrinking.
 	// uiLines 0 = "Native": game size = resolution (no scaling: the HUD is tiny at high res).
-	var UI_SIZES = [
-		{ v: 600, label: 'Largest' }, { v: 720, label: 'Large' }, { v: 768, label: 'Normal' },
-		{ v: 900, label: 'Small' }, { v: 1080, label: 'Smaller' }, { v: 0, label: 'Native' }
+	var UI_SIZES = [		// only sizes at or above Normal: smaller ones made the HUD and text tiny
+		{ v: 768, label: 'Normal' }, { v: 720, label: 'Large' }, { v: 600, label: 'Extra Large' }
 	];
 	var GAME_MIN_W = 800, GAME_MIN_H = 600;		// the HUD is laid out on an 800x600 design
 	var AUTO_MAX_PIXELS = 3840 * 2160;			// "Auto" never asks the GPU for more than 4K
@@ -84,6 +83,8 @@
 	var s = {};
 	try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
 	for (var k in DEF) if (!(k in s)) s[k] = DEF[k];
+	// a size saved by an earlier version that is no longer offered: Normal
+	if (!UI_SIZES.some(function (u) { return u.v === s.uiLines; })) s.uiLines = DEF.uiLines;
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 
 	// ---- to the game ----
@@ -365,9 +366,29 @@
 		return { label: label, key: key, values: values, names: names, to: to || same, from: from || same, display: display };
 	}
 	function same(v) { return v; }
+	// rows that are not one of this panel's values
+	function toggle(label, isOn, flip) {
+		return { label: label, read: function () { return isOn() ? 'Ligado' : 'Desligado'; }, act: flip };
+	}
+	function volume(label, key) {		// in steps of 10, 0 = off
+		function now() { return s[key + 'On'] ? s[key] : 0; }
+		return { label: label, read: function () { return now() ? now() + '%' : 'Desligado'; },
+			act: function (dir) {
+				s[key] = Math.max(0, Math.min(100, (Math.round(now()/10) + dir)*10));
+				s[key + 'On'] = s[key] > 0;
+				change();
+			} };
+	}
 	var MENU = [
+		// (a click in the game still counts as the user's own: the browser allows fullscreen)
+		toggle('Tela cheia', function () { return window.ptDisplay && ptDisplay.isFullscreen(); },
+			function () { if (window.ptDisplay) ptDisplay.toggleFullscreen(); }),
+		toggle('Mostrar FPS', function () { return window.ptPerf && ptPerf.getMode(); },
+			function () { if (window.ptPerf) ptPerf.setMode(ptPerf.getMode() ? 0 : 1); }),
+		volume('Musica', 'music'),
+		volume('Efeitos sonoros', 'effects'),
 		item('Resolucao', 'resolution', ['auto'].concat(RES_LIST.map(function (r) { return r.w + 'x' + r.h; })), null, null, null, true),
-		item('Tamanho da interface', 'uiLines', [600, 720, 768, 900, 1080, 0], ['Maior', 'Grande', 'Normal', 'Pequena', 'Menor', 'Nativa'], null, null, true),
+		item('Tamanho da interface', 'uiLines', [768, 720, 600], ['Normal', 'Large', 'Extra Large'], null, null, true),
 		item('Barra do jogo', 'hudCenter', [true, false], ['Centro', 'Esquerda']),
 		item('Qualidade de imagem', 'quality', ['standard', 'max'], ['Padrao', 'Maxima']),
 		item('Sombras', 'shadows', [false, true], ['Redonda', 'Tempo real']),
@@ -389,6 +410,7 @@
 	Module.ptMenu = {
 		rows: function () {
 			return MENU.map(function (m) {
+				if (m.read) return m.label + '\t' + m.read();
 				var i = indexOfValue(m), v = m.values[i];
 				var name = m.names ? m.names[i] : m.key == 'shadowDark' ? v + '%' : v == 'auto' ? 'Auto' : String(v);
 				return m.label + '\t' + name;
@@ -397,6 +419,7 @@
 		step: function (row, dir) {
 			var m = MENU[row];
 			if (!m) return;
+			if (m.act) return m.act(dir < 0 ? -1 : 1);
 			var n = m.values.length;
 			s[m.key] = m.to(m.values[(indexOfValue(m) + (dir < 0 ? n - 1 : 1)) % n]);
 			change();
