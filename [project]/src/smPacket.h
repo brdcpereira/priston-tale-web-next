@@ -510,14 +510,17 @@
 #define smTRANSCODE_PT_EVENTS		0x50326013
 // client <-> server: the Premium Shop (list and purchases paid in gold, struct TRANS_PT_SHOP)
 #define smTRANSCODE_PT_SHOP			0x5032601A
-#define PT_SHOP_ITEMS				24
+#define PT_SHOP_ITEMS				128
+#define PT_SHOP_GROUPS				10
 enum { PT_SHOP_LIST, PT_SHOP_BUY, PT_SHOP_BOUGHT, PT_SHOP_NOGOLD, PT_SHOP_GONE, PT_SHOP_FAIL };
 struct TRANS_PT_SHOP {
 	int		size , code;
 	int		WParam;				// to the server: LIST or BUY (Item[0]); back: LIST, BOUGHT, NOGOLD, GONE
 	int		Paid;				// BOUGHT: the gold the server took
 	int		Count;
-	struct { DWORD dwCode; int Price; char szName[40]; char szGroup[16]; } Item[PT_SHOP_ITEMS];
+	int		Groups;				// the categories of premium.txt
+	char	szGroup[PT_SHOP_GROUPS][16];
+	struct { DWORD dwCode; int Price; char szName[36]; int Group; } Item[PT_SHOP_ITEMS];
 };
 // server -> client: the helper NPCs' beginner buff (rsBeginnerBuff_*, OnSever.cpp).
 // WParam = seconds left (0 = none), LParam = helper | tier<<8 | exp %<<16 | drop rate %<<24,

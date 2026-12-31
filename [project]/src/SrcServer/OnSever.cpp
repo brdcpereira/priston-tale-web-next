@@ -18652,7 +18652,7 @@ int GetPostBoxFile( char *szID , char *szFileName );		// record.cpp
 
 static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
 {
-	char	szGroup[16] = "Itens";
+	int		group = -1;
 	FILE *fp;
 	char szLine[128] , szCode[16];
 	int price , n , len , cnt;
@@ -18667,7 +18667,12 @@ static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
 	while( lpShop->Count<PT_SHOP_ITEMS && fgets( szLine , sizeof(szLine) , fp ) ) {
 		if ( szLine[0]=='[' ) {					// [Category]: the items below it
 			char *end = strchr( szLine , ']' );
-			if ( end ) { *end = 0; lstrcpyn( szGroup , szLine+1 , sizeof(szGroup) ); }
+			if ( !end ) continue;
+			*end = 0;
+			for( group=0;group<lpShop->Groups;group++ )
+				if ( !strncmp( lpShop->szGroup[group] , szLine+1 , sizeof(lpShop->szGroup[0])-1 ) ) break;
+			if ( group>=PT_SHOP_GROUPS ) group = PT_SHOP_GROUPS-1;
+			else if ( group==lpShop->Groups ) lstrcpyn( lpShop->szGroup[lpShop->Groups++] , szLine+1 , sizeof(lpShop->szGroup[0]) );
 			continue;
 		}
 		n = 0;
@@ -18685,7 +18690,12 @@ static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
 		lpShop->Item[lpShop->Count].dwCode = dwCode;
 		lpShop->Item[lpShop->Count].Price = price;
 		lstrcpyn( lpShop->Item[lpShop->Count].szName , szLine+n , sizeof(lpShop->Item[0].szName) );
-		lstrcpy( lpShop->Item[lpShop->Count].szGroup , szGroup );
+		if ( group<0 ) {					// items above the first [Category]
+			lstrcpy( lpShop->szGroup[0] , "Itens" );
+			lpShop->Groups = 1;
+			group = 0;
+		}
+		lpShop->Item[lpShop->Count].Group = group;
 		lpShop->Count ++;
 	}
 	fclose( fp );

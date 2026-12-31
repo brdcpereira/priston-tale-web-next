@@ -2465,7 +2465,7 @@ LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_MOUSEWHEEL:
-			if ( GameMode==2 && sinNotice_Open() ) break;
+			if ( GameMode==2 && sinNotice_Open() ) { sinNotice_Wheel( (short)HIWORD(wParam) ); break; }
 			//######################################################################################
 			//작 성 자 : 오 영 석
 			if( g_IsDxProjectZoomIn <= 0 || g_iFzmCursorFocusGame )
@@ -2485,7 +2485,7 @@ LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_CHAR:
-			if ( GameMode==2 && sinNotice_Open() ) break;
+			if ( GameMode==2 && sinNotice_Open() ) { sinNotice_Char( (int)wParam ); break; }
 			if ( wParam==0x0D || wParam==0x0A || ( GameMode==2 && wParam==VK_TAB ) ) return TRUE;
 			if ( !smConfig.DebugMode && wParam==22 && lpCurPlayer->szChatMessage[0] ) return TRUE;		//도배 금지 CONTROL-V 막음
 	

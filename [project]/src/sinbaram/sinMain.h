@@ -97,5 +97,7 @@ extern int sinbaram_Stop;
 // update notice: a window the first time a notice is seen, then a corner button
 void sinNoticeDraw();
 int  sinNotice_LButtonDown();
+void sinNotice_Char( int c );
+void sinNotice_Wheel( int delta );
 int  sinNotice_Open();
 int  sinNotice_KeyDown( int key );
