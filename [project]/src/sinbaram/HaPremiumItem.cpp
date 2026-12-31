@@ -1617,6 +1617,14 @@ void cHaPremiumItem::InfoBox(int PoisX,int PosiY,int Width,int Height)
 		}
 	}
 }
+// Time left on an item in use: "15h 27m" from one hour up, minutes below that.
+template<class T> static void RemainingTimeText( char *szOut , const T &Item , bool br )
+{
+	int Min = (int)((Item.IconTime[1]-Item.IconTime[0])/60);
+	if ( Min>=60 ) wsprintf( szOut , br ? "Tempo restante : %dh %02dm" : "Remaining Time : %dh %02dm" , Min/60 , Min%60 );
+	else wsprintf( szOut , UpKeepItemDoc[0] , Min );
+}
+
 /*----------------------------------------------------------------------------*
 *Desc: 유지형아이콘 설명(이름/유지시간 ) 		
 *-----------------------------------------------------------------------------*/
@@ -1657,9 +1665,7 @@ int cHaPremiumItem::DrawText()
 					dsTextLineOut( hdc , x , y+66 , strBuff , strlen(strBuff) );
 					wsprintf( strBuff , br ? "Tx. de Drop : +%d%%" : "Drop Rate : %d%% Increase" , b.Drop );
 					dsTextLineOut( hdc , x , y+82 , strBuff , strlen(strBuff) );
-					int Min = (int)((UpKeepItem[i].IconTime[1]-UpKeepItem[i].IconTime[0])/60);
-					if ( Min>=120 ) wsprintf( strBuff , br ? "Tempo restante : %dh %02dm" : "Remaining Time : %dh %02dm" , Min/60 , Min%60 );
-					else wsprintf( strBuff , br ? "Tempo restante : %dMin." : "Remaining Time : %dMin" , Min );
+					RemainingTimeText( strBuff , UpKeepItem[i] , br );
 					dsTextLineOut( hdc , x , y+98 , strBuff , strlen(strBuff) );
 					SelectObject( hdc, sinBoldFont);
 					SetTextColor( hdc, RGB(255,255,255) );
@@ -1708,7 +1714,7 @@ int cHaPremiumItem::DrawText()
 				
 				dsTextLineOut(hdc,UpKeepItem[i].PosiX+50,UpKeepItem[i].PosiY+20+30,strBuff,strlen(strBuff));  //첫번째 줄
 				
-				wsprintf(strBuff,UpKeepItemDoc[0],(UpKeepItem[i].IconTime[1]-UpKeepItem[i].IconTime[0])/60);
+				RemainingTimeText( strBuff , UpKeepItem[i] , br );
 				dsTextLineOut(hdc,UpKeepItem[i].PosiX+50,UpKeepItem[i].PosiY+20+46,strBuff,strlen(strBuff));
 
 							

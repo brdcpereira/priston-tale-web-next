@@ -99,6 +99,5 @@ void sinNoticeDraw();
 int  sinNotice_LButtonDown();
 void sinNotice_Char( int c );
 void sinNotice_Wheel( int delta );
-int  sinMap_Over();
 int  sinNotice_Open();
 int  sinNotice_KeyDown( int key );
