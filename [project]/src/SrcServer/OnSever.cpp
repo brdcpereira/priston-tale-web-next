@@ -13394,7 +13394,7 @@ int SendOpenGiftExpress( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode , DWORD dwPas
 
 
 	for(cnt=0;cnt<lpPlayInfo->lpPostBoxItem->ItemCounter;cnt++) {
-		if ( lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag &&
+		if ( lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag && lpPlayInfo->lpPostBoxItem->PostItem[cnt].dwItemCode &&
 			(lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName[0]=='*' || 
 		     lstrcmpi( lpPlayInfo->szName , lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName )==0)	) {	
 

@@ -4904,21 +4904,26 @@ int	rsLoadPostBox( rsPLAYINFO	*lpPlayInfo )
 	int		cnt;
 
 	if ( !lpPlayInfo->szID[0] ) return FALSE;
-	if ( lpPlayInfo->lpPostBoxItem ) return TRUE;
+	// already loaded: only the lines added to the file since then are read (FileLines)
 
 	GetPostBoxFile( lpPlayInfo->szID , szFileName );
 
 	fp = fopen( szFileName , "rb" );
-	if ( !fp ) return FALSE;
+	if ( !fp ) return lpPlayInfo->lpPostBoxItem!=0;
 
-	lpPlayInfo->lpPostBoxItem = new rsPOST_BOX_ITEM;
+	if ( lpPlayInfo->lpPostBoxItem ) {
+		for( cnt=0; cnt<lpPlayInfo->lpPostBoxItem->FileLines && fgets( szLine, 500, fp ); cnt++ );
+	}
+	else {
+		lpPlayInfo->lpPostBoxItem = new rsPOST_BOX_ITEM;
 
-	if ( !lpPlayInfo->lpPostBoxItem ) {
-		fclose(fp);
-		return FALSE;
+		if ( !lpPlayInfo->lpPostBoxItem ) {
+			fclose(fp);
+			return FALSE;
 	}
 
 	ZeroMemory( lpPlayInfo->lpPostBoxItem , sizeof(rsPOST_BOX_ITEM) );
+	}
 
 	lpPostBox = lpPlayInfo->lpPostBoxItem;
 
