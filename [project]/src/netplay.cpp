@@ -3007,7 +3007,8 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 			lpChar = FindAutoPlayer( lpTransCommand->SParam );
 
 			if ( lpChar && lpChar->DisplayFlag && lpChar->smCharInfo.szName[0] && 
-				!cWareHouse.OpenFlag && !cCraftItem.OpenFlag &&	!cAging.OpenFlag && !cMyShop.OpenFlag || cMixtureReset.OpenFlag) { // 석지용 - 믹스쳐 리셋 창 추가
+				!cWareHouse.OpenFlag && !cCraftItem.OpenFlag &&	!cAging.OpenFlag && !cMyShop.OpenFlag && !cMixtureReset.OpenFlag &&
+				!SmeltingItem.OpenFlag && !ManufactureItem.m_OpenFlag ) { // 석지용 - 믹스쳐 리셋 창 추가
 
 				switch( lpTransCommand->LParam ) {
 				case 0:
@@ -7443,6 +7444,11 @@ int	SaveGameData()
 {
 	if ( rsRecorder.dwRecordTime ) SaveGameAgain = TRUE;
 
+	// Items in a mix / aging window are not in the saved data (a dropped connection lost them).
+	// Drops are blocked while these are open (ThrowInvenItemToField), so waiting is safe.
+	if ( cCraftItem.OpenFlag || cAging.OpenFlag || SmeltingItem.OpenFlag ||
+		ManufactureItem.m_OpenFlag || cMixtureReset.OpenFlag ) return FALSE;
+
 	if ( smWsockDataServer && !rsRecorder.dwRecordTime &&
 		lpCurPlayer->smCharInfo.JOB_CODE && !AdminCharDisable && !cTrade.OpenFlag && !cWareHouse.OpenFlag &&
 		!QuitSave ) {
@@ -10696,6 +10702,30 @@ int RecvPartySkillFromServer( TRANS_PARTY_SKILL *lpTransPartySkill )
 			}
 			break;
 */
+
+		case SKILL_PLAY_NC_ALAS:			// the new classes' party buffs
+		case SKILL_PLAY_NC_ADVENT_MIGAL:
+		case SKILL_PLAY_NC_ADVENT_MIDRANDA:
+		case SKILL_PLAY_NC_HARD_TRAINING:
+		{
+			sNCSKILL *nc = NC_FindPlay( lpTransPartySkill->dwSkillCode );
+			if ( !nc || lpTransPartySkill->Point<1 || lpTransPartySkill->Point>10 ) break;
+
+			for( cnt=1;cnt<lpTransPartySkill->PartyCount;cnt++ ) {
+				if ( lpCurPlayer->dwObjectSerial!=lpTransPartySkill->dwPartyUser[cnt] ) continue;
+
+				sSKILL sSkill;
+				ZeroMemory( &sSkill , sizeof(sSKILL) );
+				sSkill.CODE = nc->Code;
+				sSkill.UseTime = NC_Rank( nc->Time , lpTransPartySkill->Point );
+				sSkill.Flag = TRUE;
+				sSkill.Point = lpTransPartySkill->Point;
+				cSkill.CancelContinueSkill( nc->Code );		// a recast refreshes, never stacks
+				sinContinueSkillSet( &sSkill );
+				cInvenTory.SetItemToChar();
+			}
+			break;
+		}
 
 		case SKILL_PLAY_EXTINCTION:
 			//성공 이펙트 받음 ( 몬스터꺼 )

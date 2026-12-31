@@ -1811,10 +1811,11 @@ int sinGetMonsterAccuracy(int MonsterLV , int MonsterAttack_Rating)
 {
 	cnt = 0;
 	AC_R = (MonsterAttack_Rating - sinChar->Defence)*2;
+	RealAC = (AC_R > 0) ? 95 : 50;	// outside the table
 
 	while(1){
-		if(Accuracy_Table[cnt][0] == 0)break;
-		if( AC_R > Accuracy_Table[cnt][0] && AC_R < Accuracy_Table[cnt+1][0] ){
+		if(Accuracy_Table[cnt][1] == 0)break;
+		if( AC_R >= Accuracy_Table[cnt][0] && AC_R <= Accuracy_Table[cnt+1][0] ){
 			RealAC = Accuracy_Table[cnt+1][1];	
 			break;
 
@@ -3558,6 +3559,7 @@ int sinCheckAgingLevel(int Kind, bool bBillingUse)
 	}
 
 	if(!pItem || pItem->sItemInfo.ItemKindCode != ITEM_KIND_AGING)return FALSE;
+	if(bBillingUse && !pItem->sItemInfo.ItemAgingCount[1])return FALSE;	// nothing left to complete
 
 	///////////호출될때마다 올려준다  
 	if(smConfig.DebugMode)
@@ -5181,6 +5183,7 @@ int sinRecvForceOrb(sITEMINFO *pItemInfo , int Count)
 	cCraftItem.ForceFlag = 0; 
 	cCraftItem.ForceItemPrice = 0;
 	ForceItemPrice2 = 0;
+	SaveGameData();
 
 	return TRUE;
 }

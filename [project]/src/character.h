@@ -610,6 +610,7 @@ public:
 	//공격당한 캐릭터 정보 ( 몬스터 경험치 배분을 목적 - 서버용 )
 	rsPLAYINFO		*lpExpAttackPlayInfo;
 	int				ExpAttackLife;
+	DWORD			dwExpAttackSerial;	// serial of lpExpAttackPlayInfo: slots are reused
 	DWORD			dwExpAttackTime;
 	TRANS_ATTACKDATA AttackTrans;			//공격 데이타 버퍼
 	DWORD			dwAttackPlayTime;		//공격 적용 시간
@@ -638,6 +639,7 @@ public:
 
 	rsPLAYINFO		*lpCompulsionPlayInfo;	//시선끌기 캐릭터
 	DWORD			dwCompulsionTime;		//시선끌기 시간
+	DWORD			dwCompulsionSerial;		// taunter serial: the player slot may be reused
 
 	DWORD			dwAssassinEyeTime;		//어세신아이 적용 몬스터
 	int 			AssassinEyeParam;		//어세신아이 적용 몬스터
@@ -897,6 +899,7 @@ public:
 
 	//특정 상대에게 공격을 가한다 ( 상대방의 소켓값 또는 캐릭터 포인터 [둘중 선택] )
 	int SendTransAttack( smCHAR *lpChar , smWINSOCK *lpsmsock , int AttackCode , int Add_Damage=0 , int Resistance=0 );
+	int rsAttackDefence( rsPLAYINFO *lpPlayInfo , TRANS_ATTACKDATA &TransAttackData );	// server: the target's defences
 
 	//공격 사정거리에 들어왔으면 공격 ( 좌표 와 사정거리 )
 	int PlayAttackFromPosi( int ex, int ey, int ez, int Dist ,int attack=TRUE );

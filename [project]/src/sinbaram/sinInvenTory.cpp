@@ -27,6 +27,7 @@ int sinInterHeight2 = -50; //상점위치에 있는 인터페이스의 위치를
 
 int sinTempDamage2[2] = {0,0}; //디스플레이시에만 보여줄 데미지
 int sinTempAbsorb = 0;
+int sinBuffAbsorb = 0;	// the part of it only the client can apply (PlayAttack)
 int sinTempBlock  = 0;
 
 sITEMINFO TempLinkCoreItem;
@@ -1710,6 +1711,7 @@ void cINVENTORY::RButtonDown(int x , int y)
 			
 		}
 		if((InvenItem[SelectInvenItemIndex-1].CODE &sinITEM_MASK2 ) == sinBI1 || (InvenItem[SelectInvenItemIndex-1].CODE &sinITEM_MASK2 ) == sinBI2){
+			haCastleSkillUseFlag = 0;	// used up only if this click sets it (an old 1 ate refused items)
 			chaPremiumitem.TelePortCore.ItemIndex=0;
 			//마을에서 사용돼면 안돼는 아이템--------------------------------------------------------------------------------
 			if(lpCurPlayer->OnStageField>= 0 && StageField[ lpCurPlayer->OnStageField ]->State == FIELD_STATE_VILLAGE){ 
@@ -5639,6 +5641,7 @@ int cINVENTORY::SetItemToChar(int CheckHackFlag)
 	int sinSkillTimeDamage[2] = {0,0};
 	sinTempBlock  = 0;
 	sinTempAbsorb = 0;
+	sinBuffAbsorb = 0;
 
 	int Count2=0;
 	int Point2 = 0;
@@ -5665,7 +5668,7 @@ int cINVENTORY::SetItemToChar(int CheckHackFlag)
 						switch( st[s] ) {
 						case NCS_ACC_FLAT:	sinAttack_Rating += v;	break;
 						case NCS_AGI_PCT:	sinAttack_Rating += (int)((v*TempAttack_Rating)/100);	break;
-						case NCS_ABSORB:	sinTempAbsorb += v;	SkillTextColor[SIN2_ABSORB] = SIN_TEXT_COLOR_BLUE;	break;
+						case NCS_ABSORB:	sinTempAbsorb += v;	sinBuffAbsorb += v;	SkillTextColor[SIN2_ABSORB] = SIN_TEXT_COLOR_BLUE;	break;
 						case NCS_ASPD:		sinSkillWeaponSpeed += (int)((v*TempWeaponSpeed)/100);	break;
 						case NCS_STR_PCT:
 							sinTempDamage2[0] += (int)((v*TempDamage[0])/100);
@@ -5793,12 +5796,14 @@ int cINVENTORY::SetItemToChar(int CheckHackFlag)
 			break;
 			case SKILL_BLESSING_KRISHNA:	// tier 5 Priestess: absorption +
 				sinTempAbsorb += Blessing_Krishna_Absorb[ContinueSkill[i].Point-1];
+				sinBuffAbsorb += Blessing_Krishna_Absorb[ContinueSkill[i].Point-1];
 				SkillTextColor[SIN2_ABSORB] = SIN_TEXT_COLOR_BLUE;
 			break;
 			case SKILL_AMPLIFIED:			// tier 5 Pikeman: attack power +% (the server applies it), less absorption
 				sinTempDamage2[0] += (int)((Amplified_Damage[ContinueSkill[i].Point-1]*TempDamage[0])/100);
 				sinTempDamage2[1] += (int)((Amplified_Damage[ContinueSkill[i].Point-1]*TempDamage[1])/100);
 				sinTempAbsorb += Amplified_SubAbsorb[ContinueSkill[i].Point-1];
+				sinBuffAbsorb += Amplified_SubAbsorb[ContinueSkill[i].Point-1];
 				SkillTextColor[SIN2_DAMAGE] = SIN_TEXT_COLOR_GOLD;
 				SkillTextColor[SIN2_ABSORB] = SIN_TEXT_COLOR_RED;
 			break;
@@ -6800,8 +6805,8 @@ int cINVENTORY::SetItemToChar(int CheckHackFlag)
 	// 장별 - 옐로우 드래곤 옵션( 캐릭터 공격력 상승)
 	if( chaPremiumitem.m_HelpPetTime > 0 && sinChar->GravityScroolCheck[1] == 2 )
 	{
-		sinTempDamage2[0]  += (sinTempDamage2[0] * 10) / 100; 
-		sinTempDamage2[1]  += (sinTempDamage2[1] * 10) / 100; 
+		sinTempDamage2[0]  += ((sinChar->Attack_Damage[0]+sinTempDamage2[0]) * 10) / 100; 
+		sinTempDamage2[1]  += ((sinChar->Attack_Damage[1]+sinTempDamage2[1]) * 10) / 100; 
 	}
 
 	//90LV 스킬 저주 
@@ -8697,6 +8702,30 @@ int cINVENTORY::CheckDamage()
 			for(k = 1 ; k < MAX_USESKILL  ; k++){ //노멀 어택을 빼준다 
 				if(sinSkill.UseSkill[k].Flag && sinSkill.UseSkill[k].Point){ //사용 포인트가 있으면 
 					//////////////같은 계열무기일경우에 해당 
+					{	// passives that Attack_Damage counts: without them the server limit cuts real hits
+						sNCSKILL *nc = NC_FindCode( sinSkill.UseSkill[k].CODE );
+						if ( nc && nc->Kind==NCK_PASSIVE ) {
+							int wpok = 0;
+							for( t=0; t<8; t++ )
+								if ( sinSkill.UseSkill[k].Skill_Info.UseWeaponCode[t] &&
+									sinSkill.UseSkill[k].Skill_Info.UseWeaponCode[t]==(pItem->sItemInfo.CODE&sinITEM_MASK2) ) wpok = 1;
+							int st[2] = { nc->Stat, nc->Stat2 };
+							int *va[2] = { nc->Val, nc->Val2 };
+							for( int s=0; wpok && s<2; s++ ) {
+								int v = NC_Rank( va[s] , sinSkill.UseSkill[k].Point );
+								if ( st[s]==NCS_DMG_PCT ) {
+									SendDamage[0] += (v*pItem->sItemInfo.Damage[0])/100;
+									SendDamage[1] += (v*pItem->sItemInfo.Damage[1])/100;
+								}
+								if ( st[s]==NCS_CRIT ) Critical += v;
+							}
+						}
+						if ( sinSkill.UseSkill[k].CODE==SKILL_MECHANIC_WEAPON &&
+							((sinChar->JobBitMask & pItem->sItemInfo.JobCodeMask) || pItem->sItemInfo.UniqueItem==2) ) {
+							SendDamage[0] += (int)(((float)M_Weapon_Mastey[sinSkill.UseSkill[k].Point-1]/100)*pItem->sItemInfo.Damage[0]);
+							SendDamage[1] += (int)(((float)M_Weapon_Mastey[sinSkill.UseSkill[k].Point-1]/100)*pItem->sItemInfo.Damage[1]);
+						}
+					}
 					for(t = 0; t < 8 ; t++){
 						switch(sinSkill.UseSkill[k].CODE){
 							case SKILL_MELEE_MASTERY:       //데미지 증가 
@@ -8744,7 +8773,7 @@ int cINVENTORY::CheckDamage()
 				if(pItem->sItemInfo.JobItem.Add_Critical_Hit)
 					Critical  += pItem->sItemInfo.JobItem.Add_Critical_Hit;	//1.5배 데미지확율
 			}
-			SendCritical = Critical;
+			SendCritical = Critical>50 ? 50 : Critical;	// Critical_Hit's own cap
 			SendDamage[0] += 1; //추가 데미지 
 			SendDamage[1] += 1;
 

@@ -280,3 +280,36 @@ char	*srMsg_Bl_1001	= "%sVoc\352 pode jogar at\351 %d:0%d - %d/%d/%d (GMT).%s"; 
 char	*srMsg_Bl_101	= "%sVoc\352 pode jogar por %d horas %d minutos.%s";  // %sVocê pode jogar por %d horas %d minutos.%s
 char	*srMsg_Bl_102	= "%sFaltam %d minutos.%s";
 ////////////////////////////////////////////////////////////////////////
+
+// monster keys: same as English, the server finds monsters by these names
+char	*szMiniMorif	= "Mini morif";
+char	*szWantedMorif	= "Wanted Morif";
+char	*szMon_FireCrystal	= "fire crystal";
+char	*szMon_LightningCrystal	= "lightning crystal";
+char	*szMon_IceCrystal	= "ice crystal";
+char	*szMon_TowerCrystal	= "tower crystal";
+char	*szMon_Castledoor	= "castledoor";
+char	*szMon_Curse_Soldier_A	= "Course ricarten militia";
+char	*szMon_Curse_Soldier_B	= "Course ricarten guard";
+char	*szMon_Curse_Soldier_C	= "Course bless royal guard";
+char	*szMon_Castledoor_Soldier	= "Castledoor soldier";
+
+#define PAPACHICHEN_CHAT_MAX	7
+char *szPaPaChichenChatMsg[PAPACHICHEN_CHAT_MAX] = {
+	"Mais um ano e o Dia do Frango chegou...",
+	"Voc\352 bateu no meu filhote?",
+	"Vou te bicar com meu bico afiado!",
+	"Todo Dia do Frango eu fico t\343o popular...",
+	"Flap flap~ prove meu chute!",
+	"Frango frito ou apimentado, qual voc\352 prefere?",
+	"No Dia do Frango, nada melhor que uma canja!"
+};
+
+#define PAPACHICHEN_CHAT_DROP_MAX	5
+char *szPaPaChichenChatDropMsg[PAPACHICHEN_CHAT_DROP_MAX] = {
+	"N\343o acredito... perdi?",
+	"Acha que vai ter um bom Dia do Frango depois de me bater?",
+	"Cu\341\341\341\341\341\341\341ck!",
+	"Inacredit\341vel! Vou lembrar do seu nome",
+	"Espere s\363. No pr\363ximo Dia do Frango voc\352 n\343o me vence."
+};

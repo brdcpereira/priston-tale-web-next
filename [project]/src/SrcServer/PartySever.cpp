@@ -585,6 +585,16 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 }
 
 //파티원 돈 획득
+// the picker, or a member close enough to take a share of the gold
+static int rsGetsPartyMoney( rsPLAYINFO *lpMember , rsPLAYINFO *lpPicker )
+{
+	if ( !lpMember || !lpMember->lpsmSock ) return FALSE;
+	if ( lpMember==lpPicker ) return TRUE;
+	int x = (lpPicker->Position.x - lpMember->Position.x)>>FLOATNS;
+	int z = (lpPicker->Position.z - lpMember->Position.z)>>FLOATNS;
+	return (INT64)x*x + (INT64)z*z < PARTY_GETTING_DIST;
+}
+
 int rsPLAYINFO::GetPartyMoney( sITEMINFO *lpDefItemInfo , rsPLAYINFO *lpPlayInfo )
 {
 	TRANS_ITEMINFO	TransItemInfo;
@@ -596,8 +606,13 @@ int rsPLAYINFO::GetPartyMoney( sITEMINFO *lpDefItemInfo , rsPLAYINFO *lpPlayInfo
 
 	if ( dwPartyInfo!=PARTY_STATE_MASTER || !lpsmSock ) return FALSE;
 
-	PartyMoney[1] = lpDefItemInfo->Money/PartyUserCount;					//파티원 획득
-	PartyMoney[0] = PartyMoney[1]+(lpDefItemInfo->Money%PartyUserCount);	//본인 획득
+	int Takers = 0;
+	for(cnt=0;cnt<PARTY_PLAYER_MAX;cnt++)
+		if ( rsGetsPartyMoney( lpPartyPlayers[cnt] , lpPlayInfo ) ) Takers++;
+	if ( !Takers ) return FALSE;
+
+	PartyMoney[1] = lpDefItemInfo->Money/Takers;
+	PartyMoney[0] = PartyMoney[1]+(lpDefItemInfo->Money%Takers);	//본인 획득
 
 
 	TransItemInfo.code = smTRANSCODE_PUTITEM;

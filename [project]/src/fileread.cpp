@@ -5319,7 +5319,7 @@ int smCharDecode( char *szCharFile , smCHAR_INFO *lpCharInfo , smCHAR_MONSTER_IN
 
 			if ( !NextFlag && lstrcmp( decode , "*\276\306\300\314\305\333" )==0 ) {
 				p = fileread_GetWord( strBuff , p );			//확률
-				percent = atoi( strBuff );
+				percent = atoi( strBuff ) * 100;		// scaled: see the group split below
 
 				lpMonInfo->FallItemPerMax += percent;
 
@@ -5372,10 +5372,11 @@ int smCharDecode( char *szCharFile , smCHAR_INFO *lpCharInfo , smCHAR_MONSTER_IN
 
 						if ( ItemCodeCnt>0 ) {
 							//아이템 테이블에 저장
+							int rest = percent%ItemCodeCnt;		// the first "rest" items take the remainder
 							percent = percent/ItemCodeCnt;
-							for( cnt=0;cnt<ItemCodeCnt;cnt++ ) {
+							for( cnt=0;cnt<ItemCodeCnt && lpMonInfo->FallItemCount<FALLITEM_MAX;cnt++ ) {
 								lpMonInfo->FallItems[ lpMonInfo->FallItemCount ].dwItemCode = dwItemCode[cnt];
-								lpMonInfo->FallItems[ lpMonInfo->FallItemCount ].Percentage = percent;
+								lpMonInfo->FallItems[ lpMonInfo->FallItemCount ].Percentage = percent + (cnt<rest);
 								lpMonInfo->FallItemCount ++;
 							}
 						}

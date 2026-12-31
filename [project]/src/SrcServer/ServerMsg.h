@@ -20,7 +20,8 @@
 
 #ifdef	_LANGUAGE_ENGLISH
 //영국어
-#include "..\\English\\E_ServerMsg.h"
+// this server's players read Portuguese
+#include "..\\Brazil\\b_ServerMsg.h"
 #endif
 
 #ifdef	_LANGUAGE_THAI

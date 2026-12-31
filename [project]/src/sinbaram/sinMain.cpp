@@ -579,18 +579,16 @@ void sinShop_Recv( TRANS_PT_SHOP *lpShop )
 	if ( sinShopList.WParam==PT_SHOP_FAIL ) lstrcpy( sinShopMsg , "Nao foi possivel entregar. Ouro nao cobrado." );
 }
 
-static void sinShopNumber( char *out , int value )		// 1.234.567
+static void sinShopNumber( char *out , int value )
 {
-	char raw[16];
-	int cnt , len , n = 0;
+	// gold as players write it: 500k , 1kk , 1.5kk , 2kkk (cut at 2 decimals, never rounded up)
+	int unit = value>=1000000000 ? 1000000000 : value>=1000000 ? 1000000 : value>=1000 ? 1000 : 1;
+	int cents = unit>1 ? (value%unit)/(unit/100) : 0;
+	const char *suffix = unit==1000000000 ? "kkk" : unit==1000000 ? "kk" : unit==1000 ? "k" : "";
 
-	wsprintf( raw , "%d" , value );
-	len = lstrlen( raw );
-	for( cnt=0;cnt<len;cnt++ ) {
-		if ( cnt && (len-cnt)%3==0 && raw[cnt-1]!='-' ) out[n++] = '.';
-		out[n++] = raw[cnt];
-	}
-	out[n] = 0;
+	if ( !cents ) wsprintf( out , "%d%s" , value/unit , suffix );
+	else if ( cents%10==0 ) wsprintf( out , "%d.%d%s" , value/unit , cents/10 , suffix );
+	else wsprintf( out , "%d.%02d%s" , value/unit , cents , suffix );
 }
 
 static int sinShopHas( const char *text , const char *find )	// ignores case

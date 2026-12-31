@@ -6440,6 +6440,7 @@ int cAGING::sinRecvAgingItemResult(sCRAFTITEM_SERVER *pCraftItem_Server)
 	memset(&sAging_Recv,0,sizeof(sCRAFTITEM_SERVER)); //받은 믹스쳐 구조체 초기화 
 	memset(&sAging_Send,0,sizeof(sCRAFTITEM_SERVER)); //보낸 믹스쳐 구조체 초기화 
 	cInvenTory.CheckDamage(); //최대데미지가 나올 무기로 계산하여 서버로 보내준다 
+	SaveGameData();
 	return TRUE;
 }
 
@@ -7160,8 +7161,8 @@ int cMIXTURERESET::sinRecvMixtureItemResetResult(sMIXTURE_RESET_ITEM_SERVER *pMi
 		CheckCharForm();	//인증 
 		ReformCharForm();	//재인증 
 		SendSaveMoney();	//금액 조작을 못하게하기위해 호출한다 
-		SaveGameData();
 		cMixtureReset.OpenFlag = 0; //창을 닫는다
+		SaveGameData();
 	}
 	else
 	{
@@ -7724,8 +7725,8 @@ int CSmeltingItem::sinRecvSmeltingItemResult( sSMELTINGITEM_SERVER *pSmeltingIte
 		sinMinusMoney( m_SmeltingPrice );
 		ReformCharForm(); //재인증 
 		SendSaveMoney(); //금액 조작을 못하게하기위해 호출한다 
-		SaveGameData();
 		SmeltingItem.OpenFlag = 0; //창을 닫는다
+		SaveGameData();
 	}
 	else
 	{
@@ -8541,8 +8542,8 @@ int CManufacture::RecvManufactureItemResult( SManufactureItem_Server *pManufactu
 		sinMinusMoney( m_ManufacturePrice );
 		ReformCharForm(); //재인증 
 		SendSaveMoney(); //금액 조작을 못하게하기위해 호출한다 
-		SaveGameData();
 		ManufactureItem.m_OpenFlag = 0; //창을 닫는다
+		SaveGameData();
 	}
 	else
 	{

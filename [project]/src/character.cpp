@@ -9293,7 +9293,7 @@ int smCHAR::PlayAttack( int EventFlag )
 				
 				smCharInfo.dwCharSoundCode==snCHAR_SOUND_GOBLINSHAMAN || // 박재원 - 저주받은 신전 3층(신규필드 몬스터) - 고블린샤먼
 
-				lpTransAttackData->AttackState==0x80						//스킬공격
+				(lpTransAttackData->AttackState&0xFF)==0x80						//스킬공격
 				) {
 				//원거리 공격
 				if ( len<(460*460) ) len = 0;
@@ -9327,7 +9327,7 @@ int smCHAR::PlayAttack( int EventFlag )
 			if ( lpCurPlayer->smCharInfo.State==smCHAR_STATE_ENEMY ) act = 1;
 			else act = 0;
 
-			if ( lpTransAttackData->AttackState==0x80 ) {
+			if ( (lpTransAttackData->AttackState&0xFF)==0x80 ) {
 				x = (lpTransAttackData->x-lpCurPlayer->pX)>>FLOATNS;
 				y = (lpTransAttackData->y-lpCurPlayer->pY)>>FLOATNS;
 				z = (lpTransAttackData->z-lpCurPlayer->pZ)>>FLOATNS;
@@ -9645,9 +9645,9 @@ int smCHAR::PlayAttack( int EventFlag )
 
 						//흡수율 계산
 						if ( PkMode_CharState==smCHAR_STATE_USER )
-							cnt = (cnt - ((lpCurPlayer->smCharInfo.Absorption*PKMODE_ABSORB)/100));
+							cnt = (cnt - (((lpCurPlayer->smCharInfo.Absorption+sinBuffAbsorb)*PKMODE_ABSORB)/100));
 						else
-							cnt = (cnt - lpCurPlayer->smCharInfo.Absorption);
+							cnt = (cnt - lpCurPlayer->smCharInfo.Absorption - sinBuffAbsorb);
 /*
 						if ( (lpCurPlayer->dwDispAppSkill&SKILL_APPMASK_HOLY_BODY) ) {
 							if ( smCharInfo.Brood==smCHAR_MONSTER_UNDEAD ) {
@@ -10939,7 +10939,7 @@ int smCHAR::RecvPlayData( smTHREADSOCK *pData )
 
 		Record_TotalRecvDamageCount++;
 
-		if ( ((TRANS_ATTACKDATA *)pData->Buff)->AttackState==0x80 ) {
+		if ( (((TRANS_ATTACKDATA *)pData->Buff)->AttackState&0xFF)==0x80 ) {
 			memcpy( &AttackTrans , (TRANS_ATTACKDATA *)pData->Buff , sizeof(TRANS_ATTACKDATA) );
 			XorAttackTrans();
 			if ( PkMode_CharState || ( lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->FieldCode==rsCASTLE_FIELD ) )
@@ -16159,106 +16159,13 @@ SkillPlaySound( SKILL_SOUND_SKILL_FIREBOLT1	 , x,y,z );
 
 
 
-//특정 상대에게 공격을 가한다 ( 상대방의 소켓값 또는 캐릭터 포인터 [둘중 선택] )
-int smCHAR::SendTransAttack( smCHAR *lpChar , smWINSOCK *lpsmsock , int AttackCode , int Add_Damage ,int Resistance )
+// the player's immunities, evasions and absorbs against a monster (normal and area
+// attacks); FALSE: the attack is not sent
+int smCHAR::rsAttackDefence( rsPLAYINFO *lpPlayInfo , TRANS_ATTACKDATA &TransAttackData )
 {
-	TRANS_ATTACKDATA	TransAttackData;
-	smWINSOCK	*lpsmSendSock;
-	rsPLAYINFO *lpPlayInfo = 0;
 	char szDispDamage[128];
 	smTRANS_COMMAND	smTransCommand;
-
-	int	pow;
-
 	int temp;
-	int	accuracy;
-
-#ifndef _W_SERVER
-	//클라이언트 로그 파일 기록
-	Record_ClinetLogFile( "\261\270\271\366\300\374 \260\370\260\335\306\320\305\266 - ::SendTransAttack " );
-	quit = 1;
-	return TRUE;
-#endif
-/*
-	if ( this==lpCurPlayer && 
-		(abs(dwPlayTime-dwLastMouseMoveTime)>1024*60*3 ||
-		 abs(dwPlayTime-dwLastCharMoveTime)>1024*60*3 || 
-		 abs(dwFuncChkTime-dwPlayTime)>14*60*1024 ) ||
-		 RestartPlayCount!=0 ) {
-		//2~3분 이상 마우스 움직임 없을땐 공격 무효 ( 보츠 플레이 자동 방어 )
-		//2~3분 이상 캐릭터 제자리에 서있을때 공격 무효 ( 보츠 플레이 자동 방어 )
-		return FALSE;
-	}
-*/
-/*
-	if ( smConfig.DebugMode ) {
-		//스킬 테스트
-		if ( lpChar && VRKeyBuff[ VK_CONTROL ] && MouseButton[1] ) {
-			//범위형 공격
-			//BeginSkill( SKILL_PLAY_METEO , 0 , lpChar ,0,0,0 );
-			AddChatBuff( "메테오 사용불가~ 메롱" );
-			return TRUE;
-		}
-	}
-*/
-
-	if ( lpsmsock ) {
-		lpPlayInfo = (rsPLAYINFO *)lpsmsock->ExtData1;
-	}
-
-	TransAttackData.code = smTRANSCODE_ATTACKDATA;
-	TransAttackData.size = sizeof(TRANS_ATTACKDATA);
-
-	TransAttackData.x = pX;
-	TransAttackData.y = pY;
-	TransAttackData.z = pZ;
-
-	TransAttackData.AttackState = 1;
-	TransAttackData.AttackSize  = 48*fONE;
-	TransAttackData.Power		= GetRandomPos( smCharInfo.Attack_Damage[0] , smCharInfo.Attack_Damage[1] );
-
-	TransAttackData.sRating[0] = smCharInfo.Level;
-	TransAttackData.sRating[1] = smCharInfo.Attack_Rating;
-
-	if ( PlayHolyMind[1]>0 )		//공격력 감소 - 홀리마인드
-		TransAttackData.Power -= ((TransAttackData.Power*PlayHolyMind[0])/100);
-
-	if ( !lpPlayInfo ) return FALSE;
-
-
-	//종성 아이템 시간종료 확인
-	if (  lpPlayInfo->dwSiegeItem_Scroll_Time && lpPlayInfo->dwSiegeItem_Scroll_Time<dwPlayServTime ) {
-		lpPlayInfo->dwSiegeItem_Scroll_Code = 0;
-		lpPlayInfo->dwSiegeItem_Scroll_Time = 0;
-	}
-	if (  lpPlayInfo->dwSiegeItem_Stone1_Time && lpPlayInfo->dwSiegeItem_Stone1_Time<dwPlayServTime ) {
-		lpPlayInfo->dwSiegeItem_Stone1_Code = 0;
-		lpPlayInfo->dwSiegeItem_Stone1_Time = 0;
-	}
-
-	if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_CASTLE_CRYSTAL_B ) {
-		//공성 타워크리스탈 (아이스)
-		TransAttackData.sRating[0] = -SKILL_PLAY_ICE_CRYSTAL;
-		TransAttackData.sRating[1] = 3;
-	}
-	else if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_CASTLE_CRYSTAL_G ) 
-	{
-		//공성 타워크리스탈 (전기)
-		TransAttackData.sRating[0] = -SKILL_PLAY_LIGHTNING_CRYSTAL;
-		TransAttackData.sRating[1] = 2;
-	}
-	else if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_CASTLE_CRYSTAL_R ) {
-		//공성 타워크리스탈 (불)
-		TransAttackData.sRating[0] = -SKILL_PLAY_FIRE_CRYSTAL;
-		TransAttackData.sRating[1] = 1;
-	}
-
-	if ( lpPlayInfo->dwSiegeItem_Stone1_Code && lpPlayInfo->dwSiegeItem_Stone1_Code==smCharInfo.dwCharSoundCode ) {
-		//크리스탈 저항석
-		TransAttackData.Power /= 2;		//공격력 절반
-		TransAttackData.sRating[0] = smCharInfo.Level;
-		TransAttackData.sRating[1] = smCharInfo.Attack_Rating;
-	}
 
 	if ( lpPlayInfo->dwSiegeItem_Scroll_Code==(sinBC1|sin01) ) {	//무적스크롤
 		if ( lpPlayInfo->Position.Area==rsCASTLE_FIELD ) return FALSE;
@@ -16570,6 +16477,113 @@ int smCHAR::SendTransAttack( smCHAR *lpChar , smWINSOCK *lpsmsock , int AttackCo
 			}
 		}
 	}
+
+	return TRUE;
+}
+
+
+//특정 상대에게 공격을 가한다 ( 상대방의 소켓값 또는 캐릭터 포인터 [둘중 선택] )
+int smCHAR::SendTransAttack( smCHAR *lpChar , smWINSOCK *lpsmsock , int AttackCode , int Add_Damage ,int Resistance )
+{
+	TRANS_ATTACKDATA	TransAttackData;
+	smWINSOCK	*lpsmSendSock;
+	rsPLAYINFO *lpPlayInfo = 0;
+	char szDispDamage[128];
+	smTRANS_COMMAND	smTransCommand;
+
+	int	pow;
+
+	int temp;
+	int	accuracy;
+
+#ifndef _W_SERVER
+	//클라이언트 로그 파일 기록
+	Record_ClinetLogFile( "\261\270\271\366\300\374 \260\370\260\335\306\320\305\266 - ::SendTransAttack " );
+	quit = 1;
+	return TRUE;
+#endif
+/*
+	if ( this==lpCurPlayer && 
+		(abs(dwPlayTime-dwLastMouseMoveTime)>1024*60*3 ||
+		 abs(dwPlayTime-dwLastCharMoveTime)>1024*60*3 || 
+		 abs(dwFuncChkTime-dwPlayTime)>14*60*1024 ) ||
+		 RestartPlayCount!=0 ) {
+		//2~3분 이상 마우스 움직임 없을땐 공격 무효 ( 보츠 플레이 자동 방어 )
+		//2~3분 이상 캐릭터 제자리에 서있을때 공격 무효 ( 보츠 플레이 자동 방어 )
+		return FALSE;
+	}
+*/
+/*
+	if ( smConfig.DebugMode ) {
+		//스킬 테스트
+		if ( lpChar && VRKeyBuff[ VK_CONTROL ] && MouseButton[1] ) {
+			//범위형 공격
+			//BeginSkill( SKILL_PLAY_METEO , 0 , lpChar ,0,0,0 );
+			AddChatBuff( "메테오 사용불가~ 메롱" );
+			return TRUE;
+		}
+	}
+*/
+
+	if ( lpsmsock ) {
+		lpPlayInfo = (rsPLAYINFO *)lpsmsock->ExtData1;
+	}
+
+	TransAttackData.code = smTRANSCODE_ATTACKDATA;
+	TransAttackData.size = sizeof(TRANS_ATTACKDATA);
+
+	TransAttackData.x = pX;
+	TransAttackData.y = pY;
+	TransAttackData.z = pZ;
+
+	TransAttackData.AttackState = 1;
+	TransAttackData.AttackSize  = 48*fONE;
+	TransAttackData.Power		= GetRandomPos( smCharInfo.Attack_Damage[0] , smCharInfo.Attack_Damage[1] );
+
+	TransAttackData.sRating[0] = smCharInfo.Level;
+	TransAttackData.sRating[1] = smCharInfo.Attack_Rating;
+
+	if ( PlayHolyMind[1]>0 )		//공격력 감소 - 홀리마인드
+		TransAttackData.Power -= ((TransAttackData.Power*PlayHolyMind[0])/100);
+
+	if ( !lpPlayInfo ) return FALSE;
+
+
+	//종성 아이템 시간종료 확인
+	if (  lpPlayInfo->dwSiegeItem_Scroll_Time && lpPlayInfo->dwSiegeItem_Scroll_Time<dwPlayServTime ) {
+		lpPlayInfo->dwSiegeItem_Scroll_Code = 0;
+		lpPlayInfo->dwSiegeItem_Scroll_Time = 0;
+	}
+	if (  lpPlayInfo->dwSiegeItem_Stone1_Time && lpPlayInfo->dwSiegeItem_Stone1_Time<dwPlayServTime ) {
+		lpPlayInfo->dwSiegeItem_Stone1_Code = 0;
+		lpPlayInfo->dwSiegeItem_Stone1_Time = 0;
+	}
+
+	if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_CASTLE_CRYSTAL_B ) {
+		//공성 타워크리스탈 (아이스)
+		TransAttackData.sRating[0] = -SKILL_PLAY_ICE_CRYSTAL;
+		TransAttackData.sRating[1] = 3;
+	}
+	else if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_CASTLE_CRYSTAL_G ) 
+	{
+		//공성 타워크리스탈 (전기)
+		TransAttackData.sRating[0] = -SKILL_PLAY_LIGHTNING_CRYSTAL;
+		TransAttackData.sRating[1] = 2;
+	}
+	else if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_CASTLE_CRYSTAL_R ) {
+		//공성 타워크리스탈 (불)
+		TransAttackData.sRating[0] = -SKILL_PLAY_FIRE_CRYSTAL;
+		TransAttackData.sRating[1] = 1;
+	}
+
+	if ( lpPlayInfo->dwSiegeItem_Stone1_Code && lpPlayInfo->dwSiegeItem_Stone1_Code==smCharInfo.dwCharSoundCode ) {
+		//크리스탈 저항석
+		TransAttackData.Power /= 2;		//공격력 절반
+		TransAttackData.sRating[0] = smCharInfo.Level;
+		TransAttackData.sRating[1] = smCharInfo.Attack_Rating;
+	}
+
+	if ( !rsAttackDefence( lpPlayInfo , TransAttackData ) ) return FALSE;
 
 
 

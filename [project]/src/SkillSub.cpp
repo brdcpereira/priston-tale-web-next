@@ -65,6 +65,11 @@ static int NC_OpenPlaySkill( sSKILL *lpSkill )
 	if ( lpCurPlayer->MotionInfo->State>=0x100 ) return 0;
 	if ( lpSkill->Skill_Info.FuncPointer()!=TRUE ) return 0;
 
+	switch( nc->Play ) {		// party buffs: members in range get them too (server relay, like Holy Valor)
+	case SKILL_PLAY_NC_ALAS: case SKILL_PLAY_NC_ADVENT_MIGAL: case SKILL_PLAY_NC_ADVENT_MIDRANDA: case SKILL_PLAY_NC_HARD_TRAINING:
+		SendPartySkillToServer( nc->Play , lpSkill->Point , 200 , 0 , 0 , 0 , 0 );
+	}
+
 	lpCurPlayer->AttackSkil = nc->Play | (lpSkill->Point<<8);
 	lpCurPlayer->BeginSkill( lpCurPlayer->AttackSkil , 0 , 0 ,0,0,0 );
 	lpCurPlayer->SetMotionFromCode( CHRMOTION_STATE_SKILL );
@@ -116,6 +121,7 @@ static int NC_PlaySkillAttack( sSKILL *lpSkill , smCHAR *lpChar , short *wpDamag
 				int life = sinGetLife() + (cnt*drain)/100;
 				if ( life>lpCurPlayer->smCharInfo.Life[1] ) life = lpCurPlayer->smCharInfo.Life[1];
 				sinSetLife( life );
+				ResetEnergyGraph( 0 );		// a heal, not a hacked life bar
 			}
 		}
 	}
@@ -3654,7 +3660,10 @@ int Avalanche_ArrowNum[10]	= {3,3,3,4,4,4,5,5,5,6};
 				hit += (hit*Side_Spin_DamagePercent[pt])/100;
 				int life = sinGetLife() + (hit*Side_Spin_LifeAbsorb[pt])/100;
 				if ( life>lpCurPlayer->smCharInfo.Life[1] ) life = lpCurPlayer->smCharInfo.Life[1];
-				if ( sinGetLife()>0 ) sinSetLife( life );
+				if ( sinGetLife()>0 ) {
+					sinSetLife( life );
+					ResetEnergyGraph( 0 );		// a heal, not a hacked life bar
+				}
 			}
 
 			lpCurPlayer->MotionLoopSpeed = 70;

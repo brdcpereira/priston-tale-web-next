@@ -1102,16 +1102,13 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		// 박재원  72번은 비워둠.
 
 		case 73:	// 박재원 - 에이징 마스터(무기)
-			haCastleSkillUseFlag = 1;
-			UseAgingMaster(0);
+			haCastleSkillUseFlag = UseAgingMaster(0);
 			break;
 		case 74:	// 박재원 - 에이징 마스터(방패, 오브, 비즈)
-			haCastleSkillUseFlag = 1;
-			UseAgingMaster(1);
+			haCastleSkillUseFlag = UseAgingMaster(1);
 			break;
 		case 75:	// 박재원 - 에이징 마스터(갑옷, 로브)
-			haCastleSkillUseFlag = 1;
-			UseAgingMaster(2);
+			haCastleSkillUseFlag = UseAgingMaster(2);
 			break;
 		case 76: // 박재원 - 스킬 마스터(1차)
 			haCastleSkillUseFlag = 1;
@@ -1273,16 +1270,13 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 			sinChar->GravityScroolCheck[1] = 2;
 		break;
 		case 113:	// 박재원 - 에이징 마스터(2차) - 암릿
-			haCastleSkillUseFlag = 1;
-			UseAgingMaster(3);
+			haCastleSkillUseFlag = UseAgingMaster(3);
 			break;
 		case 114:	// 박재원 - 에이징 마스터(2차) - 장갑
-			haCastleSkillUseFlag = 1;
-			UseAgingMaster(4);
+			haCastleSkillUseFlag = UseAgingMaster(4);
 			break;
 		case 115:	// 박재원 - 에이징 마스터(2차) - 부츠
-			haCastleSkillUseFlag = 1;
-			UseAgingMaster(5);
+			haCastleSkillUseFlag = UseAgingMaster(5);
 			break;
 
 		case 116:	// 장별 - 그라비티 스크롤
@@ -1794,51 +1788,44 @@ int cHaPremiumItem::UseHairtintPotion(int ItemKind)
 // 박재원 - 에이징 마스터 아이템 사용
 int cHaPremiumItem::UseAgingMaster(int ItemKind)
 {
+	int Used = FALSE;		// no item to complete: the Aging Master is kept
+	DWORD Code;
 	switch(ItemKind)
 	{
 	case 0:
-		sinCheckAgingLevel(SIN_AGING_ATTACK, true);
-		sinCheckAgingLevel(SIN_AGING_CRITICAL, true);
-		ReformCharForm(); //재인증 
-		cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
+		Used = sinCheckAgingLevel(SIN_AGING_ATTACK, true);
+		Used |= sinCheckAgingLevel(SIN_AGING_CRITICAL, true);
 		break;
 	case 1:
-		if((cInvenTory.InvenItem[sInven[1].ItemIndex-1].CODE &sinITEM_MASK2) == sinDS1)
-		{
-			sinCheckAgingLevel(SIN_AGING_BLOCK, true);
-			ReformCharForm(); //재인증 
-			cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
-		}
-		else if((cInvenTory.InvenItem[sInven[1].ItemIndex-1].CODE &sinITEM_MASK2) == sinOM1)
-		{
-			sinCheckAgingLevel(SIN_AGING_DEFENSE_ORB, true);
-			ReformCharForm(); //재인증 
-			cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
-		}
+		Code = cInvenTory.InvenItem[sInven[1].ItemIndex-1].CODE &sinITEM_MASK2;
+		if(Code == sinDS1)
+			Used = sinCheckAgingLevel(SIN_AGING_BLOCK, true);
+		else if(Code == sinOM1)
+			Used = sinCheckAgingLevel(SIN_AGING_DEFENSE_ORB, true);
 		break;
 	case 2:
-		sinCheckAgingLevel(SIN_AGING_DEFENSE_ARMOR, true);
-		ReformCharForm(); //재인증 
-		cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
+		Used = sinCheckAgingLevel(SIN_AGING_DEFENSE_ARMOR, true);
 		break;
-	case 3: // 박재원 - 에이징 마스터(2차) - 암릿
-		sinCheckAgingLevel(SIN_AGING_DEFENSE_ARMLETS, true);
-		ReformCharForm(); //재인증 
-		cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
+	case 3:		// armlet
+		Used = sinCheckAgingLevel(SIN_AGING_DEFENSE_ARMLETS, true);
 		break;
-	case 4: // 박재원 - 에이징 마스터(2차) - 장갑
-		sinCheckAgingLevel(SIN_AGING_DEFENSE_GLOVES, true);
-		ReformCharForm(); //재인증 
-		cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
+	case 4:		// gloves
+		Used = sinCheckAgingLevel(SIN_AGING_DEFENSE_GLOVES, true);
 		break;
-	case 5: // 박재원 - 에이징 마스터(2차) - 부츠
-		sinCheckAgingLevel(SIN_AGING_DEFENSE_BOOTS, true);
-		ReformCharForm(); //재인증 
-		cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
+	case 5:		// boots
+		Used = sinCheckAgingLevel(SIN_AGING_DEFENSE_BOOTS, true);
 		break;
 	}
 
-	return TRUE;
+	if(Used)
+	{
+		ReformCharForm();
+		cMessageBox.ShowMessage(MESSAGE_AGING_MATURE_SUCCESS);
+	}
+	else
+		cMessageBox.ShowMessage(MESSAGE_HAVE_NOT_AGINGITEM);
+
+	return Used;
 }
 
 // 박재원 - 스킬 마스터 아이템 사용

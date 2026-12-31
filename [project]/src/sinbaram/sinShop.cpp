@@ -22,6 +22,50 @@ sMYSHOP_ITEM_SERVER sMyShop_Server;
 
 sITEMINFO   MyShopPotion;
 
+// Personal shop: the items of the sales (seller) and purchases (buyer) still waiting for an answer
+#define MYSHOP_PENDING_MAX	8
+struct sMYSHOP_PENDING { sITEMINFO Item[MYSHOP_PENDING_MAX]; int Next; };
+static sMYSHOP_PENDING MyShopSold , MyShopBuying;
+
+static sITEMINFO *MyShopFind( sMYSHOP_PENDING *lpList , DWORD Code , DWORD Head , DWORD CkSum )
+{
+	for( int i = 0 ; i < MYSHOP_PENDING_MAX ; i++ ){
+		sITEMINFO *lpItem = &lpList->Item[i];
+		if( lpItem->CODE == Code && lpItem->ItemHeader.Head == Head && lpItem->ItemHeader.dwChkSum == CkSum )
+			return lpItem;
+	}
+	return NULL;
+}
+
+static void MyShopKeep( sMYSHOP_PENDING *lpList , sITEMINFO *lpItem )
+{
+	sITEMINFO *lpSlot = MyShopFind( lpList , lpItem->CODE , lpItem->ItemHeader.Head , lpItem->ItemHeader.dwChkSum );
+	if( !lpSlot ) lpSlot = &lpList->Item[ lpList->Next++ % MYSHOP_PENDING_MAX ];
+	memcpy( lpSlot , lpItem , sizeof(sITEMINFO) );
+}
+
+// pays Price and puts the kept item in the bag (potions: Count of them), then saves.
+// A kept item that is not a potion is used only once.
+static void MyShopTake( sITEMINFO *lpItem , int Price , int Count )
+{
+	DWORD Mask = lpItem->CODE & sinITEM_MASK2;
+	int Potion = ( Mask == sinPM1 || Mask == sinPL1 || Mask == sinPS1 );
+	if( Potion ) lpItem->PotionCount = Count;
+
+	CheckCharForm();
+	sinMinusMoney( Price );
+	cCharShop.SetCharShopItemToInven( lpItem );
+	if( !Potion ) lpItem->CODE = 0;
+
+	cInvenTory.ReFormInvenItem();
+	ReformCharForm();
+	ResetInvenItemCode();
+	cInvenTory.ReFormPotionNum();
+	ResetPotion();
+	cInvenTory.CheckWeight();
+	SaveGameData();
+}
+
 int CloseMyShopFlag = 0;
 int CloseCharShopFlag = 0;
 int SelectShopButtonPosi = 0;  //상점의 버튼 위치값 
@@ -2185,6 +2229,7 @@ int cMYSHOP::RecvMyShopItem( DWORD dwCharCode , sMYSHOP_ITEM_SERVER *lpShopItem 
 	
 	smCHAR *lpChar;
 	char   szChatBuff[128];
+	sITEMINFO *lpKept;
 
 	//CheckInvenEmpty
 	int i = 0 , j = 0 , index = 0;
@@ -2239,6 +2284,7 @@ int cMYSHOP::RecvMyShopItem( DWORD dwCharCode , sMYSHOP_ITEM_SERVER *lpShopItem 
 									}
 								}
 
+								MyShopKeep( &MyShopSold , &cInvenTory.InvenItem[index-1].sItemInfo );	// back on SendFlag 8
 								lpChar = FindAutoPlayer( dwCharCode ); //물건을 사간 유저를 찾는다
 								CheckCharForm();//인증 	
 								//물약
@@ -2381,6 +2427,7 @@ int cMYSHOP::RecvMyShopItem( DWORD dwCharCode , sMYSHOP_ITEM_SERVER *lpShopItem 
 			//받은걸 내껄루 그리고 돈뺀다
 			lpChar = FindAutoPlayer( dwCharCode ); //물건을 판매한 유저를 찾는다
 			index = cCharShop.SearchMyShopItem(lpShopItem->CODE , lpShopItem->Head , lpShopItem->CkSum);
+			lpKept = MyShopFind( &MyShopBuying , lpShopItem->CODE , lpShopItem->Head , lpShopItem->CkSum );
 			if(index){ 
 				CheckCharForm();//인증 				
 				//물약
@@ -2484,6 +2531,12 @@ int cMYSHOP::RecvMyShopItem( DWORD dwCharCode , sMYSHOP_ITEM_SERVER *lpShopItem 
 				cInvenTory.CheckWeight();
 				SaveGameData();
 
+				if( lpKept && MASK_CODE != sinPM1 && MASK_CODE != sinPL1 && MASK_CODE != sinPS1 )
+					lpKept->CODE = 0;
+			}
+			else if( lpKept ){
+				// the shop was closed or another one opened meanwhile: the item is paid for all the same
+				MyShopTake( lpKept , lpShopItem->Price , lpShopItem->sTime );
 			}
 		break;
 		case 3: //ex) 팔림
@@ -2512,6 +2565,13 @@ int cMYSHOP::RecvMyShopItem( DWORD dwCharCode , sMYSHOP_ITEM_SERVER *lpShopItem 
 				sRecvMyShop.sMyShopItem[index-1].Price = lpShopItem->Price;
 				cCharShop.CharShopItem[index-1].sItemInfo.Price = lpShopItem->Price;
 				cMessageBox.ShowMessage(MESSAGE_MYSHOP_CHANGE_PRICE);
+			}
+		break;
+		case 8:		// the server refused our sale (nothing moved there): take the item back
+			lpKept = MyShopFind( &MyShopSold , lpShopItem->CODE , lpShopItem->Head , lpShopItem->CkSum );
+			if( lpKept ){
+				MyShopTake( lpKept , lpShopItem->Price , lpShopItem->sTime );
+				AddChatBuff( "Venda n\343o conclu\355da: o item voltou para o invent\341rio." , 6 );
 			}
 		break;
 
@@ -2595,7 +2655,8 @@ int cCHARSHOP::SetCharShopItemToInven(sITEMINFO *pItem_Info)
 			TempItem.lpItem = sItem[j].lpTempItem;
 			TempItem.Flag =1;
 			cInvenTory.CheckRequireItemToSet(&TempItem); 
-			cInvenTory.AutoSetInvenItem(&TempItem);
+			if(!cInvenTory.AutoSetInvenItem(&TempItem))
+				sinThrowItemToFeild(&TempItem);
 			cInvenTory.ReFormInvenItem(); //아이템의 데이타를 셋팅한다 
 			break;
 		}
@@ -2619,6 +2680,7 @@ int cCHARSHOP::BuyItem(int Index)
 		sMyShop_Server.sTime = sRecvMyShop.sMyShopItem[Index2-1].sItem.ItemHeader.dwTime;
 		sMyShop_Server.CODE  = sRecvMyShop.sMyShopItem[Index2-1].sItem.CODE;
 		sMyShop_Server.SendFlag = 1;
+		MyShopKeep( &MyShopBuying , &sRecvMyShop.sMyShopItem[Index2-1].sItem );
 		TempItem.CODE = sRecvMyShop.sMyShopItem[Index2-1].sItem.CODE;
 
 		//여기는 포션

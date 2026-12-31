@@ -1102,7 +1102,8 @@ static void ClanRemoveExpired()
 
 	for ( size_t i=0; i<Clans.size(); ) {
 		CLAN_DATA *c = Clans[i];
-		if ( !c->dwBelowSince || ClanSecondsLeft( c , dwNow )>0 ) { i++; continue; }
+		// a treasury with gold keeps the clan alive until an owner takes it (removing it lost the gold)
+		if ( !c->dwBelowSince || ClanSecondsLeft( c , dwNow )>0 || c->ClanMoney>0 ) { i++; continue; }
 
 		std::vector<CLAN_MEMBER> Old = c->Members;
 		wsprintf( szMsg , "> Clan [%s] has been disbanded: it had fewer than %d members for %d days." ,
@@ -1255,6 +1256,13 @@ static void Page_clanRemove( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_REPLY 
 		ClanTellAll( c , szMsg );
 		ClanRefreshAll( c );
 		Put( r , "Code=1\r" );
+		return;
+	}
+
+	if ( c->ClanMoney>0 ) {		// disbanding would destroy the gold
+		wsprintf( szMsg , "> Clan [%s] still has %d gold in its treasury: take it before disbanding." , c->szName , c->ClanMoney );
+		ClanWhisper( lpPlayInfo , szMsg );
+		Put( r , "Code=0\r" );
 		return;
 	}
 
@@ -1855,6 +1863,8 @@ int rsClanWeb_UiRequest( rsPLAYINFO *lpPlayInfo , TRANS_CLAN_WEB *lpPacket )
 		Page_clanRemove( lpPlayInfo , &Args , &Tmp );
 		if ( strncmp( szTmp , "Code=1" , 6 )==0 )
 			wsprintf( szMsg , Founder ? "Clan [%s] has been disbanded." : "You have left clan [%s] (only its founder can disband it)." , szClan );
+		else if ( Founder && c->ClanMoney>0 )		// refused: c is still there
+			wsprintf( szMsg , "The clan treasury still has %d gold: take it before disbanding." , c->ClanMoney );
 		else lstrcpy( szMsg , "Only the clan's owners can do that." );
 	}
 

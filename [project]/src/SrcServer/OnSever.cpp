@@ -3078,7 +3078,7 @@ int srGetMonsterItem( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar , psITEM *lpsItem 
 	}
 
 	//rnd = (rand()%lpMonInfo->FallItemPerMax);
-	rnd = (rand()<<7)|((GetCurrentTime()>>2)&0x7F);
+	rnd = (int)((((unsigned)rand()<<15)^(unsigned)rand())&0x3FFFFFFF);	// wide: drop weights are x100
 	rnd = rnd%lpMonInfo->FallItemPerMax;
 
 	if ( !rsServerConfig.AreaServer.IP_Count ) {		//1개짜리 서버인경우 아이템 수치 조정 (1%)
@@ -3700,7 +3700,7 @@ smCHAR *OpenMonsterFromSkill( DWORD SkillCode , int x, int y, int z , rsPLAYINFO
 
 	if ( !lpCristalMonster || !lpCristalMonster->lpCharInfo ) return NULL;
 
-	if ( lpPlayInfo ) {
+	if ( lpPlayInfo && !lpEnemyChar ) {
 		//이미 소환된 몹 있으면 제거
 		for(cnt=0;cnt<AUTOPLAYER_MAX;cnt++) {
 			if ( chrAutoPlayer[cnt].Flag && 
@@ -4073,7 +4073,7 @@ smCHAR *rsOpenSubMonster( smCHAR *lpMainChar , DWORD dwCharSoundCode , int x, in
 
 			lpChar->PosiAround.x = x;
 			lpChar->PosiAround.y = lpChar->pY;
-			lpChar->PosiAround.z = y;
+			lpChar->PosiAround.z = z;
 			lpChar->DistAroundDbl =  DIST_AROUND_MIDDLE;
 
 			lpChar->OpenStartPostion = lpMainChar->OpenStartPostion;
@@ -6714,7 +6714,7 @@ int EventMonsterTime()
 				if ( StageArea[cnt].rsMonsterList.BossMonsterCount>0 ) {
 					for( cnt2=0;cnt2<StageArea[cnt].rsMonsterList.BossMonsterCount;cnt2++ ) {
 						for(cnt3=0;cnt3<StageArea[cnt].rsMonsterList.sBossMonsters[cnt2].OpenTimeCount;cnt3++ ) {
-							if ( st.wHour==StageArea[cnt].rsMonsterList.sBossMonsters[cnt2].bOpenTime[cnt3] ) {
+							if ( st.wHour==StageArea[cnt].rsMonsterList.sBossMonsters[cnt2].bOpenTime[cnt3]%24 ) {
 
 								//보스 몬스터세트 생성
 								rsOpenBossMonster( &StageArea[cnt] , &StageArea[cnt].rsMonsterList.sBossMonsters[cnt2] );
@@ -6997,7 +6997,7 @@ STG_ITEMS *STG_AREA::AddItem( psITEM *lpItem , int x, int y, int z , int BeginMo
 			//이미 위치에 존재함
 			ta = abs( height - dy );
 			if ( ta<32*fONE ) {
-				lpStgItem = FindItem( x, y, z );
+				lpStgItem = FindItem( dx, height>>FLOATNS, dz );
 				if ( !lpStgItem ) break;
 			}
 		}
@@ -8754,7 +8754,6 @@ int srGetTotalExp( int Exp , int Level )
 int rsSendTransSkillAttack( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 {
 	TRANS_ATTACKDATA	TransAttackData;
-	int	temp;
 
 
 	//같은클랜 공격 안함
@@ -8814,86 +8813,7 @@ int rsSendTransSkillAttack( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 		TransAttackData.sRating[1] = lpChar->smCharInfo.Attack_Rating;
 	}
 
-	if ( lpPlayInfo->dwSiegeItem_Scroll_Code==(sinBC1|sin01) ) {	//무적스크롤
-		if ( lpPlayInfo->Position.Area==rsCASTLE_FIELD ) return FALSE;
-	}
-	if ( lpPlayInfo->dwSiegeItem_Scroll_Code==(sinBI1|sin05) )		//무적스크롤
-		return FALSE;
-
-
-	if ( lpPlayInfo->dwSkill_PhysicalAbsorb_Time ) {	//공격력 감소 (흡수력 미리적용)- 피지컬 사용
-		if ( lpPlayInfo->dwSkill_PhysicalAbsorb_Time>dwPlayServTime ) {
-			TransAttackData.Power -= lpPlayInfo->dwSkill_PhysicalAbsorb_Param;
-			if ( TransAttackData.Power<0 ) return FALSE;
-		}
-		else {
-			lpPlayInfo->dwSkill_PhysicalAbsorb_Time = 0;
-			lpPlayInfo->dwSkill_PhysicalAbsorb_Param = 0;
-		}
-	}
-
-	if ( lpPlayInfo->dwSkill_MetalArmor_Time ) {	//공격력 감소 (흡수력 미리적용)- 메탈아머 사용
-		if ( lpPlayInfo->dwSkill_MetalArmor_Time>dwPlayServTime ) {
-			TransAttackData.Power -= lpPlayInfo->dwSkill_MetalArmor_Param;
-			if ( TransAttackData.Power<0 ) return FALSE;
-		}
-		else {
-			lpPlayInfo->dwSkill_MetalArmor_Time = 0;
-			lpPlayInfo->dwSkill_MetalArmor_Param = 0;
-		}
-	}
-
-
-
-	if ( lpPlayInfo->dwSkill_HolyBody_Time ) {	//언데드 x% 공격력 감소 (흡수력 미리적용)- 홀리바디 사용
-		if ( lpPlayInfo->dwSkill_HolyBody_Time>dwPlayServTime ) {
-			if ( lpChar->smCharInfo.Brood==smCHAR_MONSTER_UNDEAD ) {
-				TransAttackData.Power -= (TransAttackData.Power*lpPlayInfo->dwSkill_HolyBody_Param)/100;
-				if ( TransAttackData.Power<0 ) return FALSE;
-			}
-		}
-		else {
-			lpPlayInfo->dwSkill_HolyBody_Time = 0;
-			lpPlayInfo->dwSkill_HolyBody_Param = 0;
-		}
-	}
-
-	if ( lpPlayInfo->dwSkill_VirtualLife_Time ) {	//가상 생명력을 높여서 공격력 감소
-		if ( lpPlayInfo->dwSkill_VirtualLife_Time>dwPlayServTime ) {
-			TransAttackData.Power -= (TransAttackData.Power*lpPlayInfo->dwSkill_VirtualLife_Param)/100;
-			if ( TransAttackData.Power<0 ) return FALSE;
-		}
-		else {
-			lpPlayInfo->dwSkill_VirtualLife_Time = 0;
-			lpPlayInfo->dwSkill_VirtualLife_Param = 0;
-		}
-	}
-
-	if ( lpPlayInfo->dwSkill_EnergyShield_Time ) {	//에너지쉴드 공격력 감소
-		if ( lpPlayInfo->dwSkill_EnergyShield_Time>dwPlayServTime ) {
-			temp = (TransAttackData.Power*lpPlayInfo->dwSkill_EnergyShield_Param)/100;
-			TransAttackData.Power -= temp;
-			TransAttackData.AttackState |= (temp<<16);
-			if ( TransAttackData.Power<0 ) return FALSE;
-		}
-		else {
-			lpPlayInfo->dwSkill_EnergyShield_Time = 0;
-			lpPlayInfo->dwSkill_EnergyShield_Param = 0;
-		}
-	}
-
-	if ( lpPlayInfo->dwBlessSkill_Code ) {
-		if ( lpPlayInfo->dwBlessSkill_Code==SKILL_PLAY_BLESS_ABSORB ) {	//클랜스킬 (흡수)
-			if ( lpPlayInfo->dwBlessSkill_Time>dwPlayServTime ) {
-				TransAttackData.Power -= lpPlayInfo->dwBlessSkill_Param;
-				if ( TransAttackData.Power<0 ) return FALSE;
-			}
-			else {
-				lpPlayInfo->dwBlessSkill_Code = 0;
-				lpPlayInfo->dwBlessSkill_Time = 0;
-			}
-		}
-	}
+	if ( !lpChar->rsAttackDefence( lpPlayInfo , TransAttackData ) ) return FALSE;
 
 	//카오스카라 스킬
 	if ( lpChar->smCharInfo.dwCharSoundCode==snCHAR_SOUND_CHAOSCARA && lpChar->smMonsterInfo.SkillRangeRect.left==0 && lpChar->smMonsterInfo.SkillRangeRect.right==0 ) {//lpChar->MotionInfo->KeyCode!='J' ) {
@@ -9710,7 +9630,9 @@ int srAutoCharMain( smCHAR *lpChar )
 
 				if ( lpChar->lpExpAttackPlayInfo && lpChar->lpExpAttackPlayInfo!=lprsPlayInfo) {
 					//선제 공격자 우선 설정 ( 40%이상 데미지 )
-					if ( lpChar->ExpAttackLife>=((lpChar->smCharInfo.Life[1]*40)/100) ) {
+					if ( lpChar->ExpAttackLife>=((lpChar->smCharInfo.Life[1]*40)/100) &&
+						lpChar->lpExpAttackPlayInfo->lpsmSock &&
+						lpChar->lpExpAttackPlayInfo->dwObjectSerial==lpChar->dwExpAttackSerial ) {
 						lprsPlayInfo = lpChar->lpExpAttackPlayInfo;
 					}
 				}
@@ -9973,21 +9895,66 @@ int srAutoCharMain( smCHAR *lpChar )
 		}
 		else {
 
+			// Area skill damage: must run even while provoked or fighting a pet
+			if ( lpChar->AttackSkillRange ) {
+				for(cnt=0;cnt<CONNECTMAX;cnt++) {
+					if ( rsPlayInfo[cnt].lpsmSock && rsPlayInfo[cnt].dwObjectSerial && rsPlayInfo[cnt].smCharInfo.Life[0] &&
+						rsPlayInfo[cnt].smCharInfo.State!=smCHAR_STATE_ENEMY ) {
+
+						if ( lpChar->dwLinkObjectCode && lpChar->dwLinkObjectCode!=rsPlayInfo[cnt].dwObjectSerial ) continue;
+						if ( lpChar->dwClanCode && lpChar->dwClanCode==rsPlayInfo[cnt].dwClanCode ) continue;
+
+						rX = (pX-rsPlayInfo[cnt].Position.x)>>FLOATNS;
+						rY = (pY-rsPlayInfo[cnt].Position.y)>>FLOATNS;
+						rZ = (pZ-rsPlayInfo[cnt].Position.z)>>FLOATNS;
+
+						dist = rX*rX+rZ*rZ+rY*rY;
+
+						if ( dist<DIST_TRANSLEVEL_CONNECT && abs(rX)<TRANS_VIEW_LIMIT && abs(rZ)<TRANS_VIEW_LIMIT && abs(rY)<140 ) {
+							if ( lpChar->smMonsterInfo.SkillDistance && lpChar->smMonsterInfo.SkillRangeRect.left && lpChar->smMonsterInfo.SkillRangeRect.right ) {
+								if ( rsPlayInfo[cnt].Position.x>lpChar->smMonsterInfo.SkillRangeRect.left &&
+									rsPlayInfo[cnt].Position.x<lpChar->smMonsterInfo.SkillRangeRect.right &&
+									rsPlayInfo[cnt].Position.z>lpChar->smMonsterInfo.SkillRangeRect.top &&
+									rsPlayInfo[cnt].Position.z<lpChar->smMonsterInfo.SkillRangeRect.bottom ) {
+										rsSendTransSkillAttack( lpChar , &rsPlayInfo[cnt] );
+								}
+							}
+							else if ( dist<lpChar->AttackSkillRange ) {
+								rsSendTransSkillAttack( lpChar , &rsPlayInfo[cnt] );
+							}
+						}
+					}
+				}
+				lpChar->AttackSkillRange = 0;
+			}
+
 			TragetSerachFlag = FALSE;
 
 			if ( lpChar->dwCompulsionTime ) {
 				//시선끄는 유저가 있는경우 목표로 설정
-				if ( lpChar->dwCompulsionTime>dwPlayServTime && lpChar->lpCompulsionPlayInfo && lpChar->lpCompulsionPlayInfo->lpsmSock ) {
-					lpChar->lpTargetPlayInfo = lpChar->lpCompulsionPlayInfo;
+				rsPLAYINFO *lpTaunt = lpChar->lpCompulsionPlayInfo;
 
-					lpChar->SetNextTarget( 
-							lpChar->lpTargetPlayInfo->Position.x ,
-							lpChar->lpTargetPlayInfo->Position.y ,
-							lpChar->lpTargetPlayInfo->Position.z );
+				if ( lpChar->dwCompulsionTime>dwPlayServTime && lpTaunt && lpTaunt->lpsmSock &&
+					lpTaunt->dwObjectSerial==lpChar->dwCompulsionSerial && lpTaunt->smCharInfo.Life[0]>0 ) {
 
-					TragetSerachFlag = TRUE;
+					rX = (pX-lpTaunt->Position.x)>>FLOATNS;
+					rY = (pY-lpTaunt->Position.y)>>FLOATNS;
+					rZ = (pZ-lpTaunt->Position.z)>>FLOATNS;
+
+					// view limits first, so the squares cannot overflow
+					if ( abs(rX)<TRANS_VIEW_LIMIT && abs(rZ)<TRANS_VIEW_LIMIT && rX*rX+rZ*rZ+rY*rY<DIST_TRANSLEVEL_CONNECT ) {
+						lpChar->lpTargetPlayInfo = lpTaunt;
+
+						lpChar->SetNextTarget( 
+								lpTaunt->Position.x ,
+								lpTaunt->Position.y ,
+								lpTaunt->Position.z );
+
+						TragetSerachFlag = TRUE;
+					}
 				}
-				else {
+
+				if ( !TragetSerachFlag ) {
 					lpChar->dwCompulsionTime = 0;
 					lpChar->lpCompulsionPlayInfo = 0;
 				}
@@ -10011,24 +9978,6 @@ int srAutoCharMain( smCHAR *lpChar )
 							dist = rX*rX+rZ*rZ+rY*rY;
 
 							if ( dist<DIST_TRANSLEVEL_CONNECT && abs(rX)<TRANS_VIEW_LIMIT && abs(rZ)<TRANS_VIEW_LIMIT ) {
-
-								if ( lpChar->AttackSkillRange && abs(rY)<140 ) {
-									if ( lpChar->smMonsterInfo.SkillDistance && lpChar->smMonsterInfo.SkillRangeRect.left && lpChar->smMonsterInfo.SkillRangeRect.right ) {
-										if ( rsPlayInfo[cnt].Position.x>lpChar->smMonsterInfo.SkillRangeRect.left &&
-											rsPlayInfo[cnt].Position.x<lpChar->smMonsterInfo.SkillRangeRect.right &&
-											rsPlayInfo[cnt].Position.z>lpChar->smMonsterInfo.SkillRangeRect.top &&
-											rsPlayInfo[cnt].Position.z<lpChar->smMonsterInfo.SkillRangeRect.bottom ) {
-
-												rsSendTransSkillAttack( lpChar , &rsPlayInfo[cnt] );
-											}
-									}
-									else {
-										if ( dist<lpChar->AttackSkillRange ) {
-											//상대 캐릭터에 기술 공격 가함 
-											rsSendTransSkillAttack( lpChar , &rsPlayInfo[cnt] );
-										}
-									}
-								}
 
 								if ( dist<MinDist && abs(rY)<140) {
 //									MinDist = dist;		// pluto 파이크 베니쉬 공격 버그 몹이 유저 인식못함
@@ -10075,7 +10024,6 @@ int srAutoCharMain( smCHAR *lpChar )
 					}
 
 					if ( lpChar->PlayStunCount ) lprsPlayInfo = 0;			//중립 모드 (로어)
-					if ( lpChar->AttackSkillRange ) lpChar->AttackSkillRange = 0;
 
 					if ( !lpChar->dwTargetLockTime ) {						//타겟 고정이 아닐경우
 						lpChar->lpTargetPlayInfo = lprsPlayInfo;
@@ -27078,10 +27026,17 @@ pRetry:
 			lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
 			if ( lpPlayInfo->szServerID[0] || rsServerConfig.DisableThrowItem ) break;													//멀티군 연동서버 거래금지
 			lpPlayInfo2 = srFindUserFromSerial( lpTransCommand->LParam );
-			if ( lpPlayInfo2 && lpPlayInfo2->lpsmSock ) {
-				//개인 상점 거래 처리
-				if ( rsTrade_PersonalShop( lpPlayInfo , lpPlayInfo2 , (smTRANS_COMMAND_BUFF *)SockInfo->Buff )==TRUE ) {
-					lpPlayInfo2->lpsmSock->Send2( (char *)lpTransCommand , lpTransCommand->size , TRUE );
+			if ( lpPlayInfo2 && lpPlayInfo2->lpsmSock &&
+				rsTrade_PersonalShop( lpPlayInfo , lpPlayInfo2 , (smTRANS_COMMAND_BUFF *)SockInfo->Buff )==TRUE ) {
+				lpPlayInfo2->lpsmSock->Send2( (char *)lpTransCommand , lpTransCommand->size , TRUE );
+			}
+			else {
+				// a refused sale (buyer gone or out of gold): the seller has already taken the item
+				// out of the bag - tell it (SendFlag 8) to put it back
+				sMYSHOP_ITEM_SERVER *lpShopItem = (sMYSHOP_ITEM_SERVER *)((smTRANS_COMMAND_BUFF *)SockInfo->Buff)->Buff;
+				if ( lpShopItem->SendFlag==2 && lpPlayInfo->lpsmSock ) {
+					lpShopItem->SendFlag = 8;
+					lpPlayInfo->lpsmSock->Send2( (char *)lpTransCommand , lpTransCommand->size , TRUE );
 				}
 			}
 			break;
@@ -32822,6 +32777,11 @@ int rsProcessSkillPartyUser( rsPLAYINFO *lpPlayInfo , TRANS_PARTY_SKILL *lpTrans
 	if ( point<0 || point>=10 ) return FALSE;
 
 	switch( lpTransPartySkill->dwSkillCode ) {
+		case SKILL_PLAY_NC_ALAS:			// the new classes' party buffs: stats are client-side, only relay
+		case SKILL_PLAY_NC_ADVENT_MIGAL:
+		case SKILL_PLAY_NC_ADVENT_MIDRANDA:
+		case SKILL_PLAY_NC_HARD_TRAINING:
+			return TRUE;
 		case SKILL_PLAY_HOLY_VALOR:
 			//홀리 밸러
 			lpPlayInfo->dwSkill_HolyValor_Time = dwPlayServTime + (Holy_Valor_Time[point]*1000);
@@ -33330,7 +33290,9 @@ int rsRecvProcessSkill( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND *lpTransCommand
 
 				lpPlayInfo->dwSkill_HallOfValhalla_Time = dwPlayServTime+Hall_Of_Valhalla_Time[point]*1000;
 				lpPlayInfo->wSkill_HallOfValhalla_Param[0] = Hall_Of_Valhalla_AddEvation[point];
-				lpPlayInfo->wSkill_HallOfValhalla_Param[1] = T_Of_Valhalla_Damage[lpTransCommand->SParam-1]+lv;
+				// SParam = Triumph rank; 0 (not learned) gives no damage bonus, as the client shows
+				int tvDamage = (lpTransCommand->SParam>0 && lpTransCommand->SParam<=10) ? T_Of_Valhalla_Damage[lpTransCommand->SParam-1]+lv : 0;
+				lpPlayInfo->wSkill_HallOfValhalla_Param[1] = tvDamage;
 
 				lpPlayInfo->dwSkill_TriumphOfValhalla_Time = 0;		//트라이엄프 초기화
 
@@ -33353,7 +33315,7 @@ int rsRecvProcessSkill( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND *lpTransCommand
 							if ( rsPlayInfo[cnt].dwSkill_TriumphOfValhalla_Time<dwPlayServTime ) {		//트라이엄프 발할라 시전시 불가
 								rsPlayInfo[cnt].dwSkill_HallOfValhalla_Time = dwPlayServTime+Hall_Of_Valhalla_Time[point]*1000;
 								rsPlayInfo[cnt].wSkill_HallOfValhalla_Param[0] = Hall_Of_Valhalla_AddEvation[point]/2;
-								rsPlayInfo[cnt].wSkill_HallOfValhalla_Param[1] = (T_Of_Valhalla_Damage[lpTransCommand->SParam-1]+lv)/2;
+								rsPlayInfo[cnt].wSkill_HallOfValhalla_Param[1] = tvDamage/2;
 								rsPlayInfo[cnt].lpsmSock->Send2( (char *)lpTransCommand , lpTransCommand->size , TRUE );
 							}
 						}
@@ -33476,8 +33438,8 @@ int rsProcessAttack_SkillHolyReflection( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar
 		lpPlayInfo->lpsmSock->Send2( (char *)&smTransCommand , smTransCommand.size , TRUE );
 	}
 
-	//return FALSE;
-	return TRUE;
+	// FALSE if the reflection killed the attacker: its hit must not land
+	return lpChar->smCharInfo.Life[0]>0;
 }
 
 /*
@@ -34827,6 +34789,9 @@ int	rsTrade_PersonalShop( rsPLAYINFO *lpPlayInfo , rsPLAYINFO *lpPlayInfo2 , smT
 				if ( lpPlayInfo->lpsmSock )
 					lpPlayInfo->lpsmSock->Send2( (char *)lpTransCommandBuff , lpTransCommandBuff->smTransCommand.size , TRUE );
 			}
+			return FALSE;
+
+		case 8:		// only the server sends this one (a client could make a seller restore a sold item)
 			return FALSE;
 
 		case 2:		//구매 실행

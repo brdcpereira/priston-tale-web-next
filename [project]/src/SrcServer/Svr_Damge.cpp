@@ -382,6 +382,7 @@ int rsRecvAttackData_Old( rsPLAYINFO *lpPlayInfo , TRANS_ATTACKDATA *lpTransAtta
 									if ( !lpChar->lpExpAttackPlayInfo ) {
 										//선공격 등록
 										lpChar->lpExpAttackPlayInfo = lpPlayInfo;
+										lpChar->dwExpAttackSerial = lpPlayInfo->dwObjectSerial;
 										lpChar->ExpAttackLife = 0;
 										lpChar->dwExpAttackTime = dwTime;
 									}
@@ -834,7 +835,7 @@ int rsSendAttackUser( rsPLAYINFO *lpPlayInfo , rsPLAYINFO *lpPlayInfo2, int Powe
 		if( rsServerConfig.Enable_PKField_All )
 		{
 			// pluto PK허용 필드 전부 수정
-			if ( !rsServerConfig.Enable_PK || lpPlayInfo->Position.Area < 11 && lpPlayInfo->Position.Area > 34 )
+			if ( !rsServerConfig.Enable_PK || lpPlayInfo->Position.Area < 11 || lpPlayInfo->Position.Area > 34 || lpPlayInfo->Position.Area == 21 )
 				return FALSE;			//현재 일반유저는 PK금지
 
 			if ( rsServerConfig.BlessCastleMode==2 && !lpPlayInfo->AdminMode ) return FALSE;
@@ -1435,6 +1436,10 @@ rsDisplayDamgeToClient( lpPlayInfo , szDispDamage );
 
 
 
+						// the new classes' area skills (dm_Critical_Temp is 0 for magic and debuffs)
+						if ( dm_Critical_Temp && NC_FindPlay( SkillCode ) && (rand()%100)<GetCritical2( lpPlayInfo , lpCharInfo , dm_Critical_Temp ) )
+							pow = (pow*170)/100;
+
 						Dmg3 = pow;
 
 						if ( pow>0 ) {
@@ -1899,6 +1904,10 @@ rsDisplayDamgeToClient( lpPlayInfo , szDispDamage );
 
 						lpChar->PlayStunCount = 0;			//중립모드 해제
 
+						// the new classes' area skills (dm_Critical_Temp is 0 for magic and debuffs)
+						if ( dm_Critical_Temp && NC_FindPlay( SkillCode ) && (rand()%100)<GetCritical( lpPlayInfo , lpChar , dm_Critical_Temp ) )
+							pow = (pow*170)/100;
+
 						if ( SkillCode==SKILL_PLAY_CIRCLE_TRAP && lpChar->smCharInfo.wPlayClass[0]!=MONSTER_CLASS_BOSS ) {
 							//Archer tier 5: Circle Trap slows (16 = one second)
 							lpChar->PlaySlowCount = (16*Circle_Trap_SlowTime10[SkillPoint])/10;
@@ -2087,6 +2096,7 @@ rsDisplayDamgeToClient( lpPlayInfo , szDispDamage );
 								//cnt = 12*1000;
 
 								lpChar->lpCompulsionPlayInfo = lpPlayInfo;
+								lpChar->dwCompulsionSerial = lpPlayInfo->dwObjectSerial;
 								lpChar->dwCompulsionTime = dwPlayServTime+cnt;
 
 #ifdef DISP_DAMAGE
@@ -2412,6 +2422,11 @@ int Distortion_UseMana[10]          = {105,110,115,120,125,130,135,140,145,150};
 							lpChar->PlaySlowCount = time;		//속도 느려짐
 							lpChar->PlaySlowSpeed = rs;
 							lpChar->PlayDistortion = time;
+							// less monster damage too, without replacing a stronger weaken
+							if ( lpChar->PlayHolyMind[1]<=0 || lpChar->PlayHolyMind[0]<=Distortion_DamageSubPercent[SkillPoint] ) {
+								lpChar->PlayHolyMind[0] = Distortion_DamageSubPercent[SkillPoint];
+								lpChar->PlayHolyMind[1] = time;
+							}
 
 							lpChar->PlayStunCount = 0;			//중립모드 해제
 
@@ -3077,6 +3092,7 @@ void NC_ServerRangeHit( int play , int pt , smCHAR *lpChar , rsPLAYINFO *lpPlayI
 			lpChar->lpTargetPlayInfo = 0;
 			lpChar->lpTargetChar = 0;
 			lpChar->lpCompulsionPlayInfo = lpPlayInfo;
+			lpChar->dwCompulsionSerial = lpPlayInfo->dwObjectSerial;
 			lpChar->dwCompulsionTime = dwPlayServTime+t*1000;
 		}
 		break;
@@ -3537,7 +3553,7 @@ int rsSetSkillAttack( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar , TRANS_ATTACKDATA
 			if ( lpPlayInfo->smCharInfo.JOB_CODE!=JOBCODE_FIGHTER ) return FALSE;		//파이터
 			lpTransAttackData->Power += (lpTransAttackData->Power*A_Crash_Damage[Point])/100;
 			if ( lpTransAttackData2->Power2[0]>0 && lpTransAttackData2->Power2[0]<=10 ) {
-				lpTransAttackData2->Critical[0] += B_Swing_Critical[ lpTransAttackData2->Power2[0] ]/2;
+				lpTransAttackData2->Critical[0] += B_Swing_Critical[ lpTransAttackData2->Power2[0]-1 ]/2;
 			}
 			break;
 
@@ -3961,6 +3977,7 @@ int rsSetSkillAttack( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar , TRANS_ATTACKDATA
 			if ( lpPlayInfo->smCharInfo.JOB_CODE!=JOBCODE_ATALANTA ) return FALSE;
 
 			lpTransAttackData->Power += (lpTransAttackData->Power*Vengeance_DamagePercent[Point])/100;
+			lpTransAttackData2->Critical[0] += Vengeance_AddCritical[Point];
 			break;
 
 		case SKILL_PLAY_SUMMON_MUSPELL:
@@ -4095,7 +4112,7 @@ int rsSetSkillPlus( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar , TRANS_ATTACKDATA *
 		lpTransAttackData->Power = pow;
 	}
 
-	if ( lpPlayInfo->dwSkill_HallOfValhalla_Time && !dwAttSkillCode ) {
+	if ( lpPlayInfo->dwSkill_HallOfValhalla_Time && lpPlayInfo->wSkill_HallOfValhalla_Param[1] && !dwAttSkillCode ) {
 		//홀오브 발할라
 		if ( lpPlayInfo->dwSkill_HallOfValhalla_Time<dwPlayServTime ) {
 			lpPlayInfo->dwSkill_HallOfValhalla_Time = 0;
@@ -4505,7 +4522,7 @@ int rsSendAttackDataToUser(  rsPLAYINFO *lpPlayInfo , rsPLAYINFO *lpPlayInfo2 , 
 		if( rsServerConfig.Enable_PKField_All )
 		{
 			// pluto PK허용 필드 전부 수정
-			if ( !rsServerConfig.Enable_PK || lpPlayInfo->Position.Area < 11 && lpPlayInfo->Position.Area > 34 ) 
+			if ( !rsServerConfig.Enable_PK || lpPlayInfo->Position.Area < 11 || lpPlayInfo->Position.Area > 34 || lpPlayInfo->Position.Area == 21 ) 
 				return FALSE;			//현재 일반유저는 PK금지
 		}
 		else
@@ -5290,7 +5307,7 @@ int rsSetSkillRangeAttack( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar , TRANS_ATTAC
 			pow += (pow*Perforation_Damage[Point])/100;
 			lpTransSkillAttackData->Power = pow;
 			lpTransSkillAttackData->AttackState = 0;
-			dm_Critical_Temp = lpTransRangeAttack->Critical[0];
+			dm_Critical_Temp = lpTransRangeAttack->Critical[0]+Perforation_Critical[Point];
 			return TRUE;
 /*
 		case SKILL_PLAY_FLAME_BRANDISH:			//프레임 브랜디쉬
@@ -5687,6 +5704,30 @@ rsDisplayDamgeToClient( lpPlayInfo , szDispDamage );
 	return FALSE;
 }
 
+// what rsRecvAttackData does to a single hit's power and an area skill needs too:
+// clan skill, invulnerability scroll, attack curse, Help Pet
+static int rsAreaAttackPower( rsPLAYINFO *lpPlayInfo , int Power )
+{
+	int pow = Power;
+
+	if ( lpPlayInfo->dwBlessSkill_Code==SKILL_PLAY_BLESS_DAMAGE && lpPlayInfo->dwBlessSkill_Time>dwPlayServTime )
+		pow += (pow*lpPlayInfo->dwBlessSkill_Param)/100;
+
+	if ( lpPlayInfo->dwSiegeItem_Scroll_Time>=dwPlayServTime && lpPlayInfo->dwSiegeItem_Scroll_Param &&
+		(lpPlayInfo->dwSiegeItem_Scroll_Code==(sinBI1|sin05) ||
+		(lpPlayInfo->dwSiegeItem_Scroll_Code==(sinBC1|sin01) && lpPlayInfo->Position.Area==rsCASTLE_FIELD)) )
+		pow /= (int)lpPlayInfo->dwSiegeItem_Scroll_Param;
+
+	if ( lpPlayInfo->dwCurse_Attack_Time>dwPlayServTime )
+		pow -= (pow*lpPlayInfo->dwCurse_Attack_Param)/100;
+
+	if ( lpPlayInfo->dwTime_PrimeItem_HelpPet>(DWORD)tServerTime && lpPlayInfo->smCharInfo.GravityScroolCheck[1]==2 )
+		pow += (pow*10)/100;
+
+	if ( pow<1 && Power>0 ) pow = 1;	// NC debuffs send 1
+	return pow;
+}
+
 //범위공격 수신 받음
 int rsRecvRangeAttackData( rsPLAYINFO *lpPlayInfo , TRANS_SKIL_ATTACKDATA2 *lpTransRangeAttackData )
 {
@@ -5802,6 +5843,14 @@ int rsRecvRangeAttackData( rsPLAYINFO *lpPlayInfo , TRANS_SKIL_ATTACKDATA2 *lpTr
 	if ( rsSetSkillRangeAttack( lpPlayInfo , lpChar , &TransAttackData , &TransSkillAttackData , lpTransRangeAttackData )==FALSE ) 
 		return FALSE;
 	
+	TransAttackData.Power = rsAreaAttackPower( lpPlayInfo , TransAttackData.Power );
+	switch( TransSkillAttackData.AttackState ) {
+	case 2: case 7: case 201:		// Roar, Distortion, Compulsion: Power is not damage
+		break;
+	default:
+		TransSkillAttackData.Power = rsAreaAttackPower( lpPlayInfo , TransSkillAttackData.Power );
+	}
+
 	// 박재원 - 매직 포스 추가, 빌링 매직 포스 추가(범위공격용 포스오브 파워업)
 	AddRangeForceOrbPower(lpPlayInfo, lpChar, &TransSkillAttackData, lpTransRangeAttackData->SkillCode, lpTransRangeAttackData->Power[0], lpTransRangeAttackData->Power[1]);
 

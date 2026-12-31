@@ -526,6 +526,7 @@ extern int	   sinInterHeight2;
 extern sELEMENT_ATTACK	sElement_Attack;
 extern int sinTempDamage2[2];
 extern int sinTempAbsorb;
+extern int sinBuffAbsorb;
 extern int sinTempBlock;
 ///////////임시 Extern 나중에 지울것
 extern int SendCheckItemToServer(sITEMINFO *lpItem);

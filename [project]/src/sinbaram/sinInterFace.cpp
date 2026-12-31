@@ -2857,7 +2857,7 @@ void cINTERFACE::CheckAllBox(int ButtonFlag)
 	if(MyShopSendButton || cMyShop.OpenFlag || cCharShop.OpenFlag){
 		if(ButtonFlag == SIN_TRADE ||ButtonFlag == SIN_SHOP || ButtonFlag == SIN_WAREHOUSE ||
 			ButtonFlag == SIN_CRAFTITEM || ButtonFlag == SIN_AGING  ||
-			ButtonFlag == SIN_CHARSHOP || ButtonFlag == SIN_SMELTING || ButtonFlag == SIN_MANUFACTURE )return;
+			ButtonFlag == SIN_CHARSHOP || ButtonFlag == SIN_SMELTING || ButtonFlag == SIN_MANUFACTURE || ButtonFlag == SIN_MIXTURE_RESET )return;
 
 	}
 	//다른 창이 떠있을때는 개인상점과 캐릭터상점을 열수가 없다
