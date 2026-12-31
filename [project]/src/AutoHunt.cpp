@@ -1,10 +1,13 @@
 // AutoHunt.cpp - "Auto Caça (Beta)" (web client): while it is on, the player attacks the nearest
-// monster with the normal attack, one after the other, and drinks a potion when HP, stamina or
-// mana falls below the percentage the player chose.
+// monster, one after the other, with the skills chosen for it (each from a number of monsters
+// close by) or else the normal attack, keeps the chosen buffs up, picks up the chosen kinds of
+// items between two monsters, and drinks a potion when HP, stamina or mana falls below the
+// percentage the player chose.
 //
-// It only does what a click on a monster and the potion keys do, so the server sees nothing new.
+// It only does what clicks and the potion keys do, so the server sees nothing new.
 // The window is in sinMain.cpp (sinHuntDraw); PlayPat3D calls AutoHunt_Main() before the player's
-// own Main(). The percentages are kept in the browser (localStorage, ptHunt).
+// own Main(), and AutoHunt_Skill() for the attack. The choices are kept in the browser
+// (localStorage: ptHunt, ptHuntSkill by skill code, ptHuntDrop).
 #ifdef PT_WEB
 
 #include <emscripten.h>
@@ -16,13 +19,26 @@
 #include "netplay.h"
 #include "field.h"
 #include "sinbaram\\sinlinkheader.h"
+#include "sinbaram\\NewClassSkill.h"
+#include "SkillSub.h"
 #include "AutoWalk.h"
 #include "AutoHunt.h"
 
 #define HEIGHT_MAX		(160*fONE)	// a monster this much higher or lower is on another floor
 #define CHASE_TICKS		140			// two seconds without getting nearer: out of reach,
 #define SKIP_MS			10000		// left alone for this long
+#ifndef SIN_SKILL_USE_NOT
+#define SIN_SKILL_USE_NOT	0x04000000	// a passive skill: as in sinSkill_Info.h, which also holds the tables
+#endif
 #define POT_TICKS		70			// between two potions
+#define CROWD_RANGE		150			// monsters this close to the target count for a skill
+#define AROUND_RANGE	110			// and to the player, for a skill cast around the player
+#define BUFF_MS			15000		// a buff is not cast again sooner, whatever the game says of it
+#define LOOT_RANGE		500
+#define LOOT_TICKS		25			// after picking one up: the server answers
+#define DROP_TICKS		40			// after a monster dies: its items appear
+#define LOOT_SKIP		16			// items just tried, left alone for SKIP_MS
+#define BAG_MS			60000		// with a full bag, only gold for this long
 
 extern int		MouseButton[3] , sinUsePotionDelayFlag;
 
@@ -31,6 +47,15 @@ static int		Pot[HUNT_POTS] = { 50 , 30 , 30 } , PotRead = 0;
 static DWORD	Owner;						// the character it was turned on for
 static smCHAR	*Prey = 0;
 static DWORD	SkipUntil[OTHER_PLAYER_MAX];
+
+static int		Use[SIN_MAX_USE_SKILL] , Chosen = 0;
+static DWORD	UseCode[SIN_MAX_USE_SKILL];	// the skill each Use[] was read for
+static DWORD	SkillWait[SIN_MAX_USE_SKILL];
+static int		Drops = -1;					// one bit for each kind; -1: not read yet
+static scITEM	*Loot = 0;
+static int		LootWait = 0 , Refused = 0 , SkipAt = 0;
+static DWORD	BagUntil = 0;
+static struct { int x , z; DWORD until; } Tried[LOOT_SKIP];
 
 int AutoHunt_Active() { return On; }
 
@@ -56,12 +81,125 @@ void AutoHunt_PotStep( int kind , int step )
 	EM_ASM({ try { localStorage.setItem( 'ptHunt' , $0+','+$1+','+$2 ); } catch( e ) {} } , Pot[0] , Pot[1] , Pot[2] );
 }
 
+// ---- skills
+static int Listed( const DWORD *list , DWORD code )
+{
+	while( *list && *list!=code ) list++;
+	return *list!=0;
+}
+
+int AutoHunt_SkillKind( int index )
+{
+	// what OpenPlaySkill (SkillSub.cpp) casts on the player; any other active skill needs a target
+	static const DWORD around[] = { SKILL_PIKE_WIND , SKILL_GROUND_PIKE , SKILL_VENOM_SPEAR , SKILL_ROAR , SKILL_COMPULSION ,
+		SKILL_DIVINE_LIGHTNING , SKILL_EXTINCTION , SKILL_DIASTROPHISM , SKILL_DISTORTION , 0 };
+	static const DWORD buff[] = { SKILL_EXTREME_SHIELD , SKILL_PHYSICAL_ABSORB , SKILL_MAXIMIZE , SKILL_AUTOMATION , SKILL_METAL_ARMOR ,
+		SKILL_SPARK_SHIELD , SKILL_MAGNETIC_SPHERE , SKILL_METAL_GOLEM , SKILL_CONCENTRATION , SKILL_SWIFT_AXE , SKILL_BERSERKER ,
+		SKILL_VAGUE , SKILL_SCOUT_HAWK , SKILL_FALCON , SKILL_GOLDEN_FALCON , SKILL_RECALL_WOLVERIN , SKILL_FORCE_OF_NATURE ,
+		SKILL_HOLY_BODY , SKILL_HOLY_VALOR , SKILL_DRASTIC_SPIRIT , SKILL_DIVINE_INHALATION , SKILL_GODLY_SHIELD , SKILL_GOD_BLESS ,
+		SKILL_WINDY , SKILL_TRIUMPH_OF_VALHALLA , SKILL_HALL_OF_VALHALLA , SKILL_FROST_JAVELIN , SKILL_HOLY_REFLECTION ,
+		SKILL_VIRTUAL_LIFE , SKILL_REGENERATION_FIELD , SKILL_SUMMON_MUSPELL , SKILL_ZENITH , SKILL_ENCHANT_WEAPON ,
+		SKILL_ENERGY_SHIELD , SKILL_SPIRIT_ELEMENTAL , SKILL_DANCING_SWORD , SKILL_FIRE_ELEMENTAL , 0 };
+	// healing and reviving, life for mana, hiding, and taming the monster
+	static const DWORD never[] = { SKILL_HEALING , SKILL_GRAND_HEALING , SKILL_RESURRECTION , SKILL_AGONY , SKILL_VANISH , SKILL_HOLY_INCANTATION , 0 };
+	sSKILL		*lpSkill;
+	sNCSKILL	*nc;
+
+	if ( index<1 || index>=SIN_TIER5_FIRST ) return HUNT_SKILL_NONE;		// ponytail: tier 5 is switched off on this server
+	lpSkill = &sinSkill.UseSkill[index];
+	if ( !lpSkill->Flag || lpSkill->Point<1 || lpSkill->Point>10 || lpSkill->Skill_Info.USECODE==SIN_SKILL_USE_NOT ) return HUNT_SKILL_NONE;
+	if ( ( nc = NC_FindCode( lpSkill->CODE ) )!=0 ) {
+		switch( nc->Kind ) {
+		case NCK_PENDING: case NCK_PASSIVE: return HUNT_SKILL_NONE;
+		case NCK_BUFF: case NCK_SUMMON: return HUNT_SKILL_BUFF;
+		case NCK_AREA_SELF: case NCK_DEBUFF_SELF: case NCK_POISON_SELF: case NCK_MAGIC_AREA_SELF: return HUNT_SKILL_AROUND;
+		}
+		return HUNT_SKILL_TARGET;
+	}
+	if ( Listed( never , lpSkill->CODE ) ) return HUNT_SKILL_NONE;
+	return Listed( buff , lpSkill->CODE ) ? HUNT_SKILL_BUFF : Listed( around , lpSkill->CODE ) ? HUNT_SKILL_AROUND : HUNT_SKILL_TARGET;
+}
+
+int AutoHunt_SkillUse( int index )
+{
+	DWORD code = sinSkill.UseSkill[index].CODE;
+
+	if ( UseCode[index]!=code ) {
+		UseCode[index] = code;
+		Use[index] = EM_ASM_INT({
+			try { return JSON.parse( localStorage.getItem('ptHuntSkill') || '{}' )[$0>>>0] | 0; } catch( e ) { return 0; }
+		} , code );
+		if ( Use[index]<0 || Use[index]>HUNT_CROWD_MAX ) Use[index] = 0;
+	}
+	return Use[index];
+}
+
+void AutoHunt_SkillStep( int index , int step )
+{
+	int to = AutoHunt_SkillUse( index )+step , kind = AutoHunt_SkillKind( index );
+
+	if ( kind==HUNT_SKILL_NONE || to<0 || to>( kind==HUNT_SKILL_BUFF ? 1 : HUNT_CROWD_MAX ) ) return;
+	Use[index] = to;
+	EM_ASM({
+		try {
+			var s = JSON.parse( localStorage.getItem('ptHuntSkill') || '{}' );
+			s[$0>>>0] = $1;
+			localStorage.setItem( 'ptHuntSkill' , JSON.stringify( s ) );
+		} catch( e ) {}
+	} , UseCode[index] , to );
+}
+
+// ---- items on the ground
+static void ReadDrops()
+{
+	if ( Drops<0 ) Drops = EM_ASM_INT({
+		try { var v = parseInt( localStorage.getItem('ptHuntDrop') ); } catch( e ) {}
+		return v>=0 ? v & $0 : $0;
+	} , (1<<HUNT_DROPS)-1 );
+}
+
+int AutoHunt_Drop( int kind ) { ReadDrops(); return ( Drops>>kind )&1; }
+
+void AutoHunt_DropFlip( int kind )
+{
+	ReadDrops();
+	Drops ^= 1<<kind;
+	EM_ASM({ try { localStorage.setItem( 'ptHuntDrop' , $0 ); } catch( e ) {} } , Drops );
+}
+
+int AutoHunt_BagFull() { return On && BagUntil>dwPlayTime; }
+
+static int DropKind( DWORD code )
+{
+	switch( code&sinITEM_MASK2 ) {
+	case sinGG1: return 0;
+	case sinOS1: case sinFO1: return 4;
+	case sinGP1: case sinGP2: return 5;
+	case sinOA1: case sinOA2: case sinOM1: case sinOR1: case sinOR2: return 3;
+	}
+	switch( code&sinITEM_MASK1 ) {
+	case sinPM1&sinITEM_MASK1: return 1;
+	case sinWA1&sinITEM_MASK1: case sinDA1&sinITEM_MASK1: return 2;
+	}
+	return 6;
+}
+
 // stop going after the monster; a walk the player started by hand goes on
 static void Leave()
 {
 	if ( Prey && lpCharMsTrace==Prey ) CancelAttack();
 	if ( Prey && !MsTraceMode && !MouseButton[0] ) lpCurPlayer->MoveFlag = FALSE;
 	Prey = 0;
+	Chosen = 0;
+}
+
+static void LeaveLoot()
+{
+	if ( Loot && lpMsTraceItem==Loot ) {
+		CancelAttack();
+		lpCurPlayer->MoveFlag = FALSE;
+	}
+	Loot = 0;
 }
 
 void AutoHunt_Set( int on )
@@ -73,10 +211,17 @@ void AutoHunt_Set( int on )
 		Owner = lpCurPlayer->dwObjectSerial;
 		Prey = 0;
 		PotWait = 0;
+		Loot = 0;
+		LootWait = 0;
+		BagUntil = 0;
+		Refused = sinOverWeightCnt;
 		ZeroMemory( SkipUntil , sizeof(SkipUntil) );
+		ZeroMemory( SkillWait , sizeof(SkillWait) );
+		ZeroMemory( Tried , sizeof(Tried) );
 	}
 	else {
 		Leave();
+		LeaveLoot();
 		AttAutoCont = FALSE;
 	}
 }
@@ -122,10 +267,106 @@ static int Alive( smCHAR *lpChar )
 		lpChar->smCharInfo.Life[0]>0 && lpChar->dwLastTransTime+DISPLAY_TRANS_TIME_OVER>=dwPlayTime;
 }
 
-static int Distance( smCHAR *lpChar )
+static int Between( int x1 , int z1 , int x2 , int z2 )
 {
-	double x = ( lpChar->pX-lpCurPlayer->pX )/(double)fONE , z = ( lpChar->pZ-lpCurPlayer->pZ )/(double)fONE;
+	double x = ( x1-x2 )/(double)fONE , z = ( z1-z2 )/(double)fONE;
 	return (int)sqrt( x*x+z*z );
+}
+
+static int Distance( smCHAR *lpChar ) { return Between( lpChar->pX , lpChar->pZ , lpCurPlayer->pX , lpCurPlayer->pZ ); }
+
+// How many monsters stand around a character (itself included, when it is one)
+static int Crowd( smCHAR *lpAt , int range )
+{
+	int count = 0;
+
+	for( int cnt=0;cnt<OTHER_PLAYER_MAX;cnt++ ) {
+		smCHAR *lpChar = &chrOtherPlayer[cnt];
+		if ( Alive( lpChar ) && abs( lpChar->pY-lpAt->pY )<=HEIGHT_MAX && Between( lpChar->pX , lpChar->pZ , lpAt->pX , lpAt->pZ )<=range ) count++;
+	}
+	return count;
+}
+
+// chosen, and the game would let it be cast now (weapon, mana, stamina, its gauge)
+static int Ready( int index , int kind )
+{
+	return AutoHunt_SkillKind( index )==kind && AutoHunt_SkillUse( index ) && SkillWait[index]<=dwPlayTime &&
+		sinCheckSkillUseOk( &sinSkill.UseSkill[index] );
+}
+
+// The later tiers go first. The caller attacks with it as if it were on a mouse button
+sSKILL *AutoHunt_Skill()
+{
+	Chosen = 0;
+	if ( !On || !Prey || lpCharMsTrace!=Prey ) return 0;
+	for( int cnt=SIN_TIER5_FIRST-1;cnt>0;cnt-- ) {
+		if ( !Ready( cnt , HUNT_SKILL_TARGET ) || Crowd( Prey , CROWD_RANGE )<AutoHunt_SkillUse( cnt ) ) continue;
+		Chosen = cnt;
+		return &sinSkill.UseSkill[cnt];
+	}
+	return 0;
+}
+
+// what the right button does with nobody under the mouse
+static int Cast( int index , DWORD wait )
+{
+	smCHAR	*under = lpCharSelPlayer;
+	int		done;
+
+	lpCharSelPlayer = 0;
+	done = OpenPlaySkill( &sinSkill.UseSkill[index] );
+	lpCharSelPlayer = under;
+	SkillWait[index] = dwPlayTime+( done ? wait : 3000 );
+	return done;
+}
+
+static int CastBuff()
+{
+	for( int cnt=1;cnt<SIN_TIER5_FIRST;cnt++ )
+		if ( Ready( cnt , HUNT_SKILL_BUFF ) && !cSkill.SearchContiueSkill( sinSkill.UseSkill[cnt].CODE ) && Cast( cnt , BUFF_MS ) ) return TRUE;
+	return FALSE;
+}
+
+static int CastAround()
+{
+	for( int cnt=SIN_TIER5_FIRST-1;cnt>0;cnt-- )
+		if ( Ready( cnt , HUNT_SKILL_AROUND ) && Crowd( lpCurPlayer , AROUND_RANGE )>=AutoHunt_SkillUse( cnt ) && Cast( cnt , 0 ) ) return TRUE;
+	return FALSE;
+}
+
+// Go for the nearest item of a chosen kind, as a click on it does
+static int SeekLoot()
+{
+	int		cnt , skip , dist , best = 0;
+
+	// with the inventory open the game puts the item on the mouse
+	if ( cInvenTory.OpenFlag || MouseItem.Flag || CheckRecvTrnsItemQue()!=TRUE ) return FALSE;
+	if ( sinOverWeightCnt>Refused ) BagUntil = dwPlayTime+BAG_MS;		// the last one did not fit and went back to the ground
+	Refused = sinOverWeightCnt;
+	for( cnt=0;cnt<DISP_ITEM_MAX;cnt++ ) {
+		scITEM *item = &scItems[cnt];
+		if ( !item->Flag || !AutoHunt_Drop( DropKind( item->ItemCode ) ) || abs( item->pY-lpCurPlayer->pY )>HEIGHT_MAX ) continue;
+		if ( BagUntil>dwPlayTime && DropKind( item->ItemCode )!=0 ) continue;
+		dist = Between( item->pX , item->pZ , lpCurPlayer->pX , lpCurPlayer->pZ );
+		if ( dist>LOOT_RANGE || ( Loot && dist>=best ) ) continue;
+		for( skip=0;skip<LOOT_SKIP;skip++ )
+			if ( Tried[skip].until>dwPlayTime && Tried[skip].x==item->pX && Tried[skip].z==item->pZ ) break;
+		if ( skip<LOOT_SKIP ) continue;
+		Loot = item;
+		best = dist;
+	}
+	if ( !Loot ) return FALSE;
+	Tried[SkipAt].x = Loot->pX;
+	Tried[SkipAt].z = Loot->pZ;
+	Tried[SkipAt].until = dwPlayTime+SKIP_MS;
+	SkipAt = ( SkipAt+1 )%LOOT_SKIP;
+	CancelAttack();
+	lpMsTraceItem = Loot;
+	MsTraceMode = TRUE;
+	MsTraceCount = 0;
+	Near = best;
+	Still = 0;
+	return TRUE;
 }
 
 static void Seek()
@@ -142,8 +383,9 @@ static void Seek()
 		best = dist;
 	}
 	if ( !Prey ) return;
-	// what a Shift+click on it does, with the normal attack
+	// what a Shift+click on it does
 	CancelAttack();
+	SelMouseButton = 3;			// neither button: AutoHunt_Skill() tells the skill
 	lpCharMsTrace = Prey;
 	MsTraceMode = TRUE;
 	MsTraceCount = 0;
@@ -154,29 +396,51 @@ static void Seek()
 
 void AutoHunt_Main()
 {
-	int		state;
+	int		state , busy;
 
 	if ( !On || !lpCurPlayer || !lpCurPlayer->MotionInfo ) return;
 	state = lpCurPlayer->MotionInfo->State;
 	if ( lpCurPlayer->dwObjectSerial!=Owner || state==CHRMOTION_STATE_DEAD || sinGetLife()<=0 ) { AutoHunt_Set( 0 ); return; }
 	if ( lpCurPlayer->PlayStunCount || lpCurPlayer->OnStageField<0 ) return;
-	if ( AutoWalk_Active() ) { Prey = 0; return; }			// "Ir até aqui" goes first
+	if ( AutoWalk_Active() ) { Prey = 0; Loot = 0; return; }			// "Ir até aqui" goes first
 	Drink();
-	if ( cTrade.OpenFlag || StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE ) { Leave(); return; }
+	if ( cTrade.OpenFlag || StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE ) { Leave(); LeaveLoot(); return; }
+
+	busy = state!=CHRMOTION_STATE_STAND && state!=CHRMOTION_STATE_WALK && state!=CHRMOTION_STATE_RUN;
+	if ( !busy && !MouseButton[0] && !MouseButton[1] && ( Prey || Loot || !lpCurPlayer->MoveFlag ) && CastBuff() ) return;
+
+	if ( Loot ) {
+		if ( MsTraceMode && lpMsTraceItem==Loot ) {
+			int dist = Between( Loot->pX , Loot->pZ , lpCurPlayer->pX , lpCurPlayer->pZ );
+			if ( busy || dist<Near-12 ) { Near = dist; Still = 0; }
+			else if ( ++Still>CHASE_TICKS ) LeaveLoot();		// out of reach
+			return;
+		}
+		Loot = 0;								// picked up, gone, or the player clicked something else
+		LootWait = LOOT_TICKS;
+	}
 
 	if ( Prey && MsTraceMode && lpCharMsTrace==Prey ) {
 		if ( state==CHRMOTION_STATE_ATTACK || state==CHRMOTION_STATE_SKILL || state==CHRMOTION_STATE_EAT ) { Still = 0; Near = Distance( Prey ); return; }
+		if ( !busy && CastAround() ) return;
 		int dist = Distance( Prey );
 		if ( dist<Near-12 ) { Near = dist; Still = 0; }
-		else if ( ++Still>CHASE_TICKS ) {
+		else if ( ++Still==CHASE_TICKS/2 && Chosen ) SkillWait[Chosen] = dwPlayTime+SKIP_MS;		// it does not come out: attack without it
+		else if ( Still>CHASE_TICKS ) {
 			SkipUntil[Prey-chrOtherPlayer] = dwPlayTime+SKIP_MS;
 			Leave();
 		}
 		return;
 	}
-	if ( Prey ) Leave();										// dead, or the player clicked something else
+	if ( Prey ) {												// dead, or the player clicked something else
+		Leave();
+		ReadDrops();
+		if ( Drops ) LootWait = DROP_TICKS;
+	}
 	if ( MsTraceMode || MouseButton[0] || MouseButton[1] || lpCurPlayer->MoveFlag ) return;		// by hand
-	if ( state==CHRMOTION_STATE_STAND || state==CHRMOTION_STATE_WALK || state==CHRMOTION_STATE_RUN ) Seek();
+	if ( busy ) return;
+	if ( LootWait>0 ) { LootWait--; return; }
+	if ( !SeekLoot() ) Seek();
 }
 
 #endif

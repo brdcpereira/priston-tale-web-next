@@ -487,24 +487,46 @@ void sinOptionDraw()
 	dsDrawOffsetArray = OldArray;
 }
 
-// ---- "Auto Caca (Beta)": the switch and the potion percentages of AutoHunt.cpp
+// ---- "Auto Caca (Beta)": the switch and the choices of AutoHunt.cpp, on three pages
 #define	HUNT_NAME		"Auto Ca\347a (Beta)"
+#define	HUNT_TABS		3
+#define	HUNT_ROWS		16				// as many as the learned skills, at the most
+#define	HUNT_ROW_H		25
 static int	sinHuntOpen = 0;
 #ifdef PT_WEB
+enum { HUNT_TAB_SKILL , HUNT_TAB_SAFE , HUNT_TAB_DROP };
+static int	sinHuntTab = HUNT_TAB_SKILL , sinHuntCount = 0;
+static int	sinHuntRow[HUNT_ROWS];		// the skill, potion or kind of item of each row
 static RECT	sinHuntCorner , sinHuntWindow , sinHuntCross , sinHuntGo , sinHuntOk;
-static RECT	sinHuntBack[HUNT_POTS] , sinHuntNext[HUNT_POTS];
+static RECT	sinHuntPage[HUNT_TABS] , sinHuntBack[HUNT_ROWS] , sinHuntNext[HUNT_ROWS];
 
 static void sinHuntLayout()
 {
-	int cnt , x , y , w = 440 , h = 262;
+	int cnt , x , y , w = 480 , h , rows;
 
+	sinHuntCount = 0;
+	if ( sinHuntTab==HUNT_TAB_SKILL ) {			// the attacks, then the buffs
+		for( int buff=0;buff<2;buff++ )
+			for( cnt=1;cnt<SIN_MAX_USE_SKILL && sinHuntCount<HUNT_ROWS;cnt++ ) {
+				int kind = AutoHunt_SkillKind( cnt );
+				if ( kind!=HUNT_SKILL_NONE && ( kind==HUNT_SKILL_BUFF )==buff ) sinHuntRow[sinHuntCount++] = cnt;
+			}
+	}
+	else {
+		sinHuntCount = sinHuntTab==HUNT_TAB_SAFE ? HUNT_POTS : HUNT_DROPS;
+		for( cnt=0;cnt<sinHuntCount;cnt++ ) sinHuntRow[cnt] = cnt;
+	}
+	rows = sinHuntCount>HUNT_DROPS ? sinHuntCount : HUNT_DROPS;
+	h = 116+rows*HUNT_ROW_H+68;
 	x = (WinSizeX-w)/2;
 	y = (WinSizeY-h)/2;
 	SetRect( &sinHuntWindow , x , y , x+w , y+h );
 	SetRect( &sinHuntCross , x+w-34 , y+11 , x+w-12 , y+33 );
-	for( cnt=0;cnt<HUNT_POTS;cnt++ ) {
-		SetRect( &sinHuntBack[cnt] , x+w-220 , y+88+cnt*OPTION_ROW_H , x+w-192 , y+88+cnt*OPTION_ROW_H+NOTICE_BUTTON_H );
-		SetRect( &sinHuntNext[cnt] , x+w-52 , y+88+cnt*OPTION_ROW_H , x+w-24 , y+88+cnt*OPTION_ROW_H+NOTICE_BUTTON_H );
+	for( cnt=0;cnt<HUNT_TABS;cnt++ )
+		SetRect( &sinHuntPage[cnt] , x+24+cnt*146 , y+56 , x+24+cnt*146+140 , y+56+NOTICE_BUTTON_H );
+	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
+		SetRect( &sinHuntBack[cnt] , x+w-232 , y+112+cnt*HUNT_ROW_H , x+w-204 , y+112+cnt*HUNT_ROW_H+NOTICE_BUTTON_H );
+		SetRect( &sinHuntNext[cnt] , x+w-52 , y+112+cnt*HUNT_ROW_H , x+w-24 , y+112+cnt*HUNT_ROW_H+NOTICE_BUTTON_H );
 	}
 	SetRect( &sinHuntGo , WinSizeX/2-170 , y+h-35 , WinSizeX/2-10 , y+h-35+NOTICE_BUTTON_H );
 	SetRect( &sinHuntOk , WinSizeX/2+10 , y+h-35 , WinSizeX/2+170 , y+h-35+NOTICE_BUTTON_H );
@@ -512,21 +534,64 @@ static void sinHuntLayout()
 
 static void sinHuntClick()
 {
+	int cnt , step;
+
 	if ( sinNoticeInside( &sinHuntOk ) || sinNoticeInside( &sinHuntCross ) ) sinHuntOpen = 0;
 	if ( sinNoticeInside( &sinHuntGo ) ) AutoHunt_Set( !AutoHunt_Active() );
-	for( int cnt=0;cnt<HUNT_POTS;cnt++ ) {
-		if ( sinNoticeInside( &sinHuntBack[cnt] ) ) AutoHunt_PotStep( cnt , -1 );
-		if ( sinNoticeInside( &sinHuntNext[cnt] ) ) AutoHunt_PotStep( cnt , 1 );
+	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
+		step = sinNoticeInside( &sinHuntBack[cnt] ) ? -1 : sinNoticeInside( &sinHuntNext[cnt] ) ? 1 : 0;
+		if ( !step ) continue;
+		if ( sinHuntTab==HUNT_TAB_SKILL ) AutoHunt_SkillStep( sinHuntRow[cnt] , step );
+		else if ( sinHuntTab==HUNT_TAB_SAFE ) AutoHunt_PotStep( sinHuntRow[cnt] , step );
+		else AutoHunt_DropFlip( sinHuntRow[cnt] );
+		return;
 	}
+	for( cnt=0;cnt<HUNT_TABS;cnt++ )
+		if ( sinNoticeInside( &sinHuntPage[cnt] ) ) sinHuntTab = cnt;
+}
+
+// a row's name and value; returns the value's colour (dim when it is off)
+static COLORREF sinHuntText( int row , char *name , char *value )
+{
+	static const char *pot[HUNT_POTS] = { "Po\347\343o de HP" , "Po\347\343o de RES" , "Po\347\343o de MANA" };
+	static const char *drop[HUNT_DROPS] = { "Gold" , "Po\347\365es" , "Armas e armaduras" , "An\351is, amuletos e braceletes" ,
+		"Sheltoms e Forces" , "Cristais" , "Outros itens" };
+	int use , index = sinHuntRow[row];
+
+	if ( sinHuntTab==HUNT_TAB_SKILL ) {
+		use = AutoHunt_SkillUse( index );
+		lstrcpy( name , sinSkill.UseSkill[index].sSkillName );
+		if ( AutoHunt_SkillKind( index )==HUNT_SKILL_BUFF ) {
+			lstrcat( name , " (buff)" );
+			lstrcpy( value , use ? "manter ativo" : "desligado" );
+		}
+		else if ( use>1 ) wsprintf( value , "%d monstros ou mais" , use );
+		else lstrcpy( value , use ? "sempre" : "desligada" );
+	}
+	else if ( sinHuntTab==HUNT_TAB_SAFE ) {
+		use = AutoHunt_Pot( index );
+		lstrcpy( name , pot[index] );
+		if ( use ) wsprintf( value , "abaixo de %d%%" , use );
+		else lstrcpy( value , "desligada" );
+	}
+	else {
+		use = AutoHunt_Drop( index );
+		lstrcpy( name , drop[index] );
+		lstrcpy( value , use ? "coletar" : "ignorar" );
+	}
+	return use ? RGB(255,240,210) : RGB(150,146,138);
 }
 
 static void sinHuntDraw()
 {
-	static const char *name[HUNT_POTS] = { "Po\347\343o de HP" , "Po\347\343o de RES" , "Po\347\343o de MANA" };
+	static const char *page[HUNT_TABS] = { "Habilidades" , "Seguran\347a" , "Drops" };
+	static const char *hint[HUNT_TABS] = { "A magia \351 usada com essa quantidade de monstros por perto." ,
+		"As po\347\365es s\343o usadas enquanto a ca\347a est\341 ligada." , "Coleta o que cair por perto, entre um monstro e outro." };
 	HDC		hdc;
 	int		cnt , left , top , village , OldArray;
 	RECT	rc;
-	char	szBuff[64];
+	COLORREF Color;
+	char	szName[64] , szValue[64];
 	const char *text;
 
 	if ( !sinHuntOpen ) return;
@@ -541,7 +606,8 @@ static void sinHuntDraw()
 	sinNoticeFrame( &sinHuntWindow );
 	dsDrawTexImage( MatSod2Box[9] , left+7 , top+37 , sinHuntWindow.right-left-14 , 16 , 255 );
 	lpD3DDevice->EndScene();
-	for( cnt=0;cnt<HUNT_POTS;cnt++ ) {
+	for( cnt=0;cnt<HUNT_TABS;cnt++ ) sinNoticeSkin( &sinHuntPage[cnt] );
+	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
 		sinNoticeSkin( &sinHuntBack[cnt] );
 		sinNoticeSkin( &sinHuntNext[cnt] );
 	}
@@ -553,22 +619,29 @@ static void sinHuntDraw()
 	SetBkMode( hdc , TRANSPARENT );
 	SetRect( &rc , left , top+8 , sinHuntWindow.right , top+38 );
 	sinNoticeLabel( hdc , &rc , HUNT_NAME , RGB(255,220,140) );
+	for( cnt=0;cnt<HUNT_TABS;cnt++ ) {
+		if ( cnt==sinHuntTab ) sinNoticeLabel( hdc , &sinHuntPage[cnt] , page[cnt] , RGB(255,220,140) );
+		else sinNoticeButtonLabel( hdc , &sinHuntPage[cnt] , page[cnt] );
+	}
 	village = lpCurPlayer && lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE;
-	SetRect( &rc , left , top+56 , sinHuntWindow.right , top+80 );
-	text = !AutoHunt_Active() ? "Pausada" : village ? "Ligada: come\347a ao sair da cidade" : "Ca\347ando";
+	SetRect( &rc , left , top+84 , sinHuntWindow.right , top+106 );
+	text = !AutoHunt_Active() ? "Pausada" : village ? "Ligada: come\347a ao sair da cidade" : AutoHunt_BagFull() ? "Ca\347ando: bolsa cheia, coletando s\363 gold" : "Ca\347ando";
 	sinNoticeLabel( hdc , &rc , text , AutoHunt_Active() ? RGB(150,230,130) : RGB(200,196,188) );
-	for( cnt=0;cnt<HUNT_POTS;cnt++ ) {
+	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
+		Color = sinHuntText( cnt , szName , szValue );
 		SetTextColor( hdc , RGB(228,228,232) );
-		dsTextLineOut( hdc , left+28 , sinHuntBack[cnt].top+4 , name[cnt] , lstrlen(name[cnt]) );
+		dsTextLineOut( hdc , left+28 , sinHuntBack[cnt].top+4 , szName , lstrlen(szName) );
 		SetRect( &rc , sinHuntBack[cnt].right , sinHuntBack[cnt].top , sinHuntNext[cnt].left , sinHuntBack[cnt].bottom );
-		if ( AutoHunt_Pot( cnt ) ) wsprintf( szBuff , "abaixo de %d%%" , AutoHunt_Pot( cnt ) );
-		else lstrcpy( szBuff , "desligada" );
-		sinNoticeLabel( hdc , &rc , szBuff , RGB(255,240,210) );
+		sinNoticeLabel( hdc , &rc , szValue , Color );
 		sinNoticeButtonLabel( hdc , &sinHuntBack[cnt] , "<" );
 		sinNoticeButtonLabel( hdc , &sinHuntNext[cnt] , ">" );
 	}
-	SetRect( &rc , left , top+178 , sinHuntWindow.right , top+200 );
-	sinNoticeLabel( hdc , &rc , "As po\347\365es s\343o usadas enquanto a ca\347a est\341 ligada." , RGB(170,166,158) );
+	if ( !sinHuntCount ) {
+		SetRect( &rc , left , top+112 , sinHuntWindow.right , top+212 );
+		sinNoticeLabel( hdc , &rc , "Nenhuma habilidade de ataque ou buff aprendida." , RGB(200,196,188) );
+	}
+	SetRect( &rc , left , sinHuntWindow.bottom-64 , sinHuntWindow.right , sinHuntWindow.bottom-42 );
+	sinNoticeLabel( hdc , &rc , hint[sinHuntTab] , RGB(170,166,158) );
 	sinNoticeButtonLabel( hdc , &sinHuntGo , AutoHunt_Active() ? "PAUSAR" : "INICIAR" );
 	sinNoticeButtonLabel( hdc , &sinHuntOk , "FECHAR" );
 	sinNoticeButtonLabel( hdc , &sinHuntCross , "X" );

@@ -2273,6 +2273,11 @@ int PlayPat3D()
 			if ( sinSkill.pRightSkill && sinSkill.pRightSkill->CODE!=SKILL_NORMAL_ATTACK )
 				lpAttackSkill = sinSkill.pRightSkill;
 			break;
+#ifdef PT_WEB
+		case 3:
+			lpAttackSkill = AutoHunt_Skill();		// "Auto Caca"
+			break;
+#endif
 		}
 
 		//마을에서 공격 스킬 불가
