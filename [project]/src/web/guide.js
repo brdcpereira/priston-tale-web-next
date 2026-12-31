@@ -602,6 +602,35 @@
 		close: function () { result = 0; hide(); }
 	};
 
+	// ---- the mouse: the game draws its own arrow in the canvas and hides the browser's. Over a
+	// window of the page (this one, the X menu, a message) the page draws that same arrow, in the
+	// same size, and the canvas still hears the mouse, so the game's arrow stays right under it.
+	// (Not a CSS cursor: Chrome shows the system's arrow instead of a large one near the edges.)
+	(function () {
+		var stage = document.querySelector('.pt-stage'), canvas = document.getElementById('canvas'), art = new Image(), passing = false;
+		if (!stage || !canvas) return;
+		art.alt = '';
+		art.style.cssText = 'position:absolute;left:0;top:0;z-index:2147483647;pointer-events:none;display:none;max-width:none';
+		art.onload = function () {
+			document.head.appendChild(document.createElement('style')).textContent = '.pt-stage,.pt-stage :not(canvas){cursor:none!important}';
+			stage.appendChild(art);
+		};
+		art.src = 'data/guide/cursor.png';
+		stage.addEventListener('mousemove', function (e) {
+			if (passing) return;
+			var own = e.target === canvas;
+			art.style.display = own ? 'none' : 'block';
+			if (own) return;
+			var game = window.Module && Module.ptGameSize, r = canvas.getBoundingClientRect(), a = stage.getBoundingClientRect();
+			art.style.width = 32 * r.height / (game ? game.h : 720) + 'px';
+			art.style.transform = 'translate(' + (e.clientX - a.left) + 'px,' + (e.clientY - a.top) + 'px)';
+			passing = true;
+			canvas.dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, buttons: e.buttons }));
+			passing = false;
+		}, true);
+		stage.addEventListener('mouseleave', function () { art.style.display = 'none'; });
+	})();
+
 	// ---- the X menu: planks on chains over the button, in the game's own art and pixel size
 	// (data/guide/menu.png, made by tools/guide/draw_menu.py: at rest on the left, lit on the
 	// right). sinInterFace.cpp calls frame() while it is open, with the point (0-1 of the

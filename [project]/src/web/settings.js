@@ -166,6 +166,7 @@
 		var res = resolveRes(s.resolution == 'auto' ? null : s.resolution);
 		var game = gameSize(res, s.uiLines|0);
 		Module.ptRenderSize = (game.w != res.w || game.h != res.h) ? { w: res.w, h: res.h } : null;
+		Module.ptGameSize = game;		// guide.js: how large the game's own cursor is on the page
 		Module.print('[web] game size ' + game.w + 'x' + game.h + (Module.ptRenderSize ? ', drawn at ' + res.w + 'x' + res.h : ' (not scaled)'));
 		var found = false;
 		var lines = readText(path).split(/\r?\n/).map(function (l) {
