@@ -204,7 +204,7 @@ char *sinMsgEliteSkillPoint = "Pontos Especiais : %d " ;
 char *sinStateName[5]={"H P : %d/%d  ","M P : %d/%d  ","R E S : %d/%d  ","E X P : %d/%d  ","E X P : %dM/%dM  "};
 
 
-char *TownName[3] = {"Voltar para Ricarten\r","Voltar paraNavisko\r","Voltar para Pillai\r"};
+char *TownName[3] = {"Voltar para Ricarten\r","Voltar para Navisko\r","Voltar para Pillai\r"};
 
 char *sinAbilityName[50] = {"Poder de Ataque:  \r","Vel. da Arma:\r","Alcance:  \r","Cr\355tico:  \r","Taxa de Defesa:  \r","Taxa de Ataque:\r",  // Crítico:  \r
 					"Absor\347\343o:  \r","Bloqueio:  \r","Velocidade:  \r","Integridade:\r","Regen de MP:  \r","Regen de HP :  \r",  // Absorção:  \r

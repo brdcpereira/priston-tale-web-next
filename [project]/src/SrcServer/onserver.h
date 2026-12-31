@@ -258,6 +258,7 @@ extern time_t		tServerTime;
 
 // the helper NPCs' beginner buff (OnSever.cpp)
 int rsBeginnerBuff_ExpUp( rsPLAYINFO *lpPlayInfo );
+INT64 rsLowLevelExp( INT64 Exp , int Level , int MonsterLevel );
 int rsBeginnerBuff_DropUp( rsPLAYINFO *lpPlayInfo );
 int rsBeginnerBuff_Send( rsPLAYINFO *lpPlayInfo );
 int rsBeginnerBuff_Npc( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar );

@@ -495,7 +495,9 @@ void sinOptionDraw()
 #define	SHOP_SIDE		130				// the category column
 #define	SHOP_ROW_H		30
 
-static TRANS_PT_SHOP	sinShopList;		// as the server sent it
+static TRANS_PT_SHOP	sinShopList;		// categories and the server's answer
+static PT_SHOP_ITEM	sinShopItem[PT_SHOP_MAX];
+static int	sinShopTotal = 0;
 static int	sinShopOpen = 0 , sinShopHave = 0 , sinShopBusy = 0;
 static int	sinShopConfirm = -1;			// the item waiting for a second click
 static int	sinShopCat = 0;					// 0: every item, else category+1
@@ -510,14 +512,14 @@ static RECT	sinShopCatRect[PT_SHOP_GROUPS+1] , sinShopCard[SHOP_CARDS] , sinShop
 // the item's inventory picture, as a material so it can be drawn twice its 22x22 size
 static int sinShopIcon( DWORD Code )
 {
-	static DWORD	code[PT_SHOP_ITEMS];
-	static int		mat[PT_SHOP_ITEMS] , count = 0;
+	static DWORD	code[PT_SHOP_MAX];
+	static int		mat[PT_SHOP_MAX] , count = 0;
 	char	szPath[128];
 	int		cnt;
 
 	for( cnt=0;cnt<count;cnt++ )
 		if ( code[cnt]==Code ) return mat[cnt];
-	if ( count>=PT_SHOP_ITEMS ) return 0;
+	if ( count>=PT_SHOP_MAX ) return 0;
 	for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
 		if ( sItem[cnt].CODE!=Code ) continue;
 		wsprintf( szPath , "Image\\sinImage\\Items\\%s\\it%s.bmp" , sItem[cnt].ItemFilePath , sItem[cnt].LastCategory );
@@ -537,7 +539,7 @@ static void sinShopSend( int What , int Item )
 	req.code = smTRANSCODE_PT_SHOP;
 	req.size = (int)( (char *)&req.Item[1] - (char *)&req );	// the server reads no more than one item
 	req.WParam = What;
-	if ( What==PT_SHOP_BUY ) memcpy( &req.Item[0] , &sinShopList.Item[Item] , sizeof(req.Item[0]) );
+	if ( What==PT_SHOP_BUY ) memcpy( &req.Item[0] , &sinShopItem[Item] , sizeof(req.Item[0]) );
 	if ( smWsockServer ) smWsockServer->Send( (char *)&req , req.size , TRUE );
 }
 
@@ -545,6 +547,7 @@ static void sinShopShow()
 {
 	sinShopOpen = 1;
 	sinShopHave = sinShopBusy = sinShopTyping = 0;
+	sinShopTotal = 0;
 	sinShopCat = sinShopPage = 0;
 	sinShopFind[0] = 0;
 	sinShopConfirm = -1;
@@ -555,13 +558,20 @@ static void sinShopShow()
 // netplay.cpp: the list, or the answer to a purchase
 void sinShop_Recv( TRANS_PT_SHOP *lpShop )
 {
-	int cnt;
+	int cnt , n = lpShop->Count;
+
+	if ( n<0 || n>PT_SHOP_ITEMS ) n = 0;
+	if ( lpShop->First==0 ) sinShopTotal = 0;		// a new list, it may come in several packets
+	else if ( lpShop->First!=sinShopTotal ) return;
+	if ( n>PT_SHOP_MAX-sinShopTotal ) n = PT_SHOP_MAX-sinShopTotal;
+	memcpy( &sinShopItem[sinShopTotal] , lpShop->Item , n*sizeof(PT_SHOP_ITEM) );
+	for( cnt=sinShopTotal;cnt<sinShopTotal+n;cnt++ )
+		sinShopItem[cnt].szName[sizeof(sinShopItem[cnt].szName)-1] = 0;
+	sinShopTotal += n;
+	if ( lpShop->First ) return;
 
 	memcpy( &sinShopList , lpShop , sizeof(sinShopList) );
-	if ( sinShopList.Count<0 || sinShopList.Count>PT_SHOP_ITEMS ) sinShopList.Count = 0;
 	if ( sinShopList.Groups<0 || sinShopList.Groups>PT_SHOP_GROUPS ) sinShopList.Groups = 0;
-	for( cnt=0;cnt<sinShopList.Count;cnt++ )
-		sinShopList.Item[cnt].szName[sizeof(sinShopList.Item[cnt].szName)-1] = 0;
 	for( cnt=0;cnt<sinShopList.Groups;cnt++ )
 		sinShopList.szGroup[cnt][sizeof(sinShopList.szGroup[cnt])-1] = 0;
 	if ( sinShopCat>sinShopList.Groups ) sinShopCat = 0;
@@ -602,10 +612,10 @@ static int sinShopHas( const char *text , const char *find )	// ignores case
 
 static int sinShopMatches( int item )
 {
-	int group = sinShopList.Item[item].Group;
+	int group = sinShopItem[item].Group;
 
 	if ( !sinShopFind[0] ) return !sinShopCat || group==sinShopCat-1;
-	return sinShopHas( sinShopList.Item[item].szName , sinShopFind ) ||
+	return sinShopHas( sinShopItem[item].szName , sinShopFind ) ||
 		( group>=0 && group<sinShopList.Groups && sinShopHas( sinShopList.szGroup[group] , sinShopFind ) );
 }
 
@@ -614,7 +624,7 @@ static void sinShopLayout()
 	int cnt , found = 0 , w , h , x , y , left , mid;
 
 	sinShopCount = 0;
-	for( cnt=0;sinShopHave && cnt<sinShopList.Count;cnt++ ) {
+	for( cnt=0;sinShopHave && cnt<sinShopTotal;cnt++ ) {
 		if ( !sinShopMatches( cnt ) ) continue;
 		if ( found/SHOP_CARDS==sinShopPage ) sinShopShown[sinShopCount++] = cnt;
 		found++;
@@ -683,7 +693,7 @@ static void sinShopClick()
 	for( cnt=0;cnt<sinShopCount;cnt++ ) {
 		if ( !sinNoticeInside( &sinShopBuy[cnt] ) ) continue;
 		item = sinShopShown[cnt];
-		if ( sinChar->Money<sinShopList.Item[item].Price ) {
+		if ( sinChar->Money<sinShopItem[item].Price ) {
 			lstrcpy( sinShopMsg , "Ouro insuficiente." );
 			sinShopConfirm = -1;
 		}
@@ -719,7 +729,7 @@ static void sinShopDraw()
 	sinShopLayout();
 	left = sinShopWindow.left;
 	top = sinShopWindow.top;
-	for( cnt=0;cnt<sinShopCount;cnt++ ) icon[cnt] = sinShopIcon( sinShopList.Item[sinShopShown[cnt]].dwCode );	// before BeginScene
+	for( cnt=0;cnt<sinShopCount;cnt++ ) icon[cnt] = sinShopIcon( sinShopItem[sinShopShown[cnt]].dwCode );	// before BeginScene
 
 	OldArray = dsDrawOffsetArray;
 	dsDrawOffsetArray = dsARRAY_TOP;
@@ -772,12 +782,12 @@ static void sinShopDraw()
 	for( cnt=0;cnt<sinShopCount;cnt++ ) {
 		RECT *card = &sinShopCard[cnt];
 		item = sinShopShown[cnt];
-		sinShopNumber( szGold , sinShopList.Item[item].Price );
+		sinShopNumber( szGold , sinShopItem[item].Price );
 		wsprintf( szLine , "%s ouro" , szGold );
 		sinShopCardText( hdc , card , 56 , szLine , lstrlen(szLine) ,
-			sinShopList.Item[item].Price<=sinChar->Money ? RGB(255,205,60) : RGB(190,100,90) );
+			sinShopItem[item].Price<=sinChar->Money ? RGB(255,205,60) : RGB(190,100,90) );
 		// the name, its "(1 hora)" part on a second line
-		szName = sinShopList.Item[item].szName;
+		szName = sinShopItem[item].szName;
 		len = lstrlen( szName );
 		for( cut=len-1;cut>0 && szName[cut]!='(';cut-- );
 		sinShopCardText( hdc , card , 72 , szName , cut>0 ? cut-1 : len , RGB(228,228,232) );

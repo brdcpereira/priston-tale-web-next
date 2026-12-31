@@ -560,6 +560,7 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 
 				//시간별 경험치 분배 ( 베트남 )
 				INT64 kill = smTransCommand.WParam;
+				kill = rsLowLevelExp( kill , lpPartyPlayers[cnt]->smCharInfo.Level , lpChar->smCharInfo.Level );
 				if ( rsServerConfig.ExpGameTimeMode ) {
 					kill = (kill*rsGetExp_GameTime( lpPartyPlayers[cnt] ))/100;
 				}

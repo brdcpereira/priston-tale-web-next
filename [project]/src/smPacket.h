@@ -510,17 +510,20 @@
 #define smTRANSCODE_PT_EVENTS		0x50326013
 // client <-> server: the Premium Shop (list and purchases paid in gold, struct TRANS_PT_SHOP)
 #define smTRANSCODE_PT_SHOP			0x5032601A
-#define PT_SHOP_ITEMS				128
+#define PT_SHOP_ITEMS				128		// per packet (the socket buffer is 8 KB)
+#define PT_SHOP_MAX					384		// in premium.txt
 #define PT_SHOP_GROUPS				10
 enum { PT_SHOP_LIST, PT_SHOP_BUY, PT_SHOP_BOUGHT, PT_SHOP_NOGOLD, PT_SHOP_GONE, PT_SHOP_FAIL };
+struct PT_SHOP_ITEM { DWORD dwCode; int Price; char szName[36]; int Group; };
 struct TRANS_PT_SHOP {
 	int		size , code;
 	int		WParam;				// to the server: LIST or BUY (Item[0]); back: LIST, BOUGHT, NOGOLD, GONE
 	int		Paid;				// BOUGHT: the gold the server took
-	int		Count;
+	int		Count;				// items in this packet
+	int		First;				// index of Item[0] in the whole list
 	int		Groups;				// the categories of premium.txt
 	char	szGroup[PT_SHOP_GROUPS][16];
-	struct { DWORD dwCode; int Price; char szName[36]; int Group; } Item[PT_SHOP_ITEMS];
+	PT_SHOP_ITEM Item[PT_SHOP_ITEMS];
 };
 // server -> client: the helper NPCs' beginner buff (rsBeginnerBuff_*, OnSever.cpp).
 // WParam = seconds left (0 = none), LParam = helper | tier<<8 | exp %<<16 | drop rate %<<24,
@@ -2627,6 +2630,7 @@ struct rsSERVER_CONFIG	{
 	int		Event_SantaGoblin;		//산타고블린 이벤트
 	int		Event_WorldCup;			//월드컵 이벤트
 	int		Event_ExpUp;			//경험치업 이벤트
+	int		LowExp_Level , LowExp_Times , LowExp_Gap;	// *LOW_LEVEL_EXP in server.ini
 	int		Event_CoupleRing;		// pluto 커플링 이벤트
 	int		Event_Watermelon;		// 박재원 - 수박 이벤트
 	int		Event_Star;				// 박재원 - 밤하늘의 소원이벤트

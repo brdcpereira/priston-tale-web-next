@@ -8705,6 +8705,13 @@ int rsSendPlayerInfoQuick( rsPLAYINFO *lpSndPlayInfo , smTRANS_COMMAND *lpTransC
 	return TRUE;
 }
 
+// *LOW_LEVEL_EXP (server.ini): extra experience for beginners, unless the monster is too far above them
+INT64 rsLowLevelExp( INT64 Exp , int Level , int MonsterLevel )
+{
+	if ( rsServerConfig.LowExp_Times<2 || Level>=rsServerConfig.LowExp_Level || MonsterLevel-Level>rsServerConfig.LowExp_Gap ) return Exp;
+	return Exp*rsServerConfig.LowExp_Times;
+}
+
 #ifdef _PLAY_MORYON
 //레벨 차이별 경험치 획득
 int srGetTotalExp( int Exp , int Level )
@@ -9484,6 +9491,7 @@ int rsOpen_MonsterItemExp( smCHAR *lpChar , rsPLAYINFO *lprsPlayInfo  )
 
 		//시간별 경험치 분배 ( 베트남 )
 		INT64 kill = smTransCommand.WParam;		// big monsters overflow an int with the bonuses
+		kill = rsLowLevelExp( kill , lprsPlayInfo->smCharInfo.Level , lpChar->smCharInfo.Level );
 		if ( rsServerConfig.ExpGameTimeMode ) {
 			kill = (kill*rsGetExp_GameTime( lprsPlayInfo ))/100;
 		}
@@ -18621,21 +18629,24 @@ int GetPostBoxFile( char *szID , char *szFileName );		// record.cpp
 
 #define	PT_SHOP_FILE	"premium.txt"
 
-static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
+// one packet of the list: up to PT_SHOP_ITEMS items starting at item "First"
+static void rsPtShop_Load( TRANS_PT_SHOP *lpShop , int First )
 {
 	int		group = -1;
 	FILE *fp;
 	char szLine[128] , szCode[16];
 	int price , n , len , cnt;
 	DWORD dwCode;
+	int total = 0;
 
 	ZeroMemory( lpShop , sizeof(TRANS_PT_SHOP) );
 	lpShop->code = smTRANSCODE_PT_SHOP;
 	lpShop->size = sizeof(TRANS_PT_SHOP);
+	lpShop->First = First;
 
 	fp = fopen( PT_SHOP_FILE , "r" );
 	if ( !fp ) return;
-	while( lpShop->Count<PT_SHOP_ITEMS && fgets( szLine , sizeof(szLine) , fp ) ) {
+	while( fgets( szLine , sizeof(szLine) , fp ) ) {	// read it all: every category goes in every packet
 		if ( szLine[0]=='[' ) {					// [Category]: the items below it
 			char *end = strchr( szLine , ']' );
 			if ( !end ) continue;
@@ -18658,14 +18669,15 @@ static void rsPtShop_Load( TRANS_PT_SHOP *lpShop )
 		while( len>0 && (szLine[n+len-1]=='\n' || szLine[n+len-1]=='\r' || szLine[n+len-1]==' ') ) szLine[n+--len] = 0;
 		if ( !len ) continue;
 
-		lpShop->Item[lpShop->Count].dwCode = dwCode;
-		lpShop->Item[lpShop->Count].Price = price;
-		lstrcpyn( lpShop->Item[lpShop->Count].szName , szLine+n , sizeof(lpShop->Item[0].szName) );
-		if ( group<0 ) {					// items above the first [Category]
+		if ( group<0 ) {
 			lstrcpy( lpShop->szGroup[0] , "Itens" );
 			lpShop->Groups = 1;
 			group = 0;
 		}
+		if ( total>=PT_SHOP_MAX || total++<First || lpShop->Count>=PT_SHOP_ITEMS ) continue;
+		lpShop->Item[lpShop->Count].dwCode = dwCode;
+		lpShop->Item[lpShop->Count].Price = price;
+		lstrcpyn( lpShop->Item[lpShop->Count].szName , szLine+n , sizeof(lpShop->Item[0].szName) );
 		lpShop->Item[lpShop->Count].Group = group;
 		lpShop->Count ++;
 	}
@@ -18719,30 +18731,40 @@ static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
 static void rsRecvPtShop( rsPLAYINFO *lpPlayInfo , TRANS_PT_SHOP *lpReq )
 {
 	TRANS_PT_SHOP shop;
-	int cnt;
+	int cnt , First , Result = PT_SHOP_LIST , Paid = 0;
 
 	if ( !lpPlayInfo || !lpPlayInfo->lpsmSock || !lpPlayInfo->smCharInfo.szName[0] ) return;
-	rsPtShop_Load( &shop );
 
 	if ( lpReq->WParam==PT_SHOP_BUY ) {
-		shop.WParam = PT_SHOP_GONE;		// removed or repriced since the client's list
-		for( cnt=0;cnt<shop.Count;cnt++ ) {
-			if ( shop.Item[cnt].dwCode!=lpReq->Item[0].dwCode || shop.Item[cnt].Price!=lpReq->Item[0].Price ) continue;
-			if ( lpPlayInfo->ServerMoney<shop.Item[cnt].Price )
-				shop.WParam = PT_SHOP_NOGOLD;
-			else if ( rsPtShop_Post( lpPlayInfo , shop.Item[cnt].dwCode ) ) {
-				lpPlayInfo->SubServerMoney( shop.Item[cnt].Price , WHERE_BUY_ITEM );
-				lpPlayInfo->UnsaveMoney = lpPlayInfo->ServerMoney;
-				shop.Paid = shop.Item[cnt].Price;
-				shop.WParam = PT_SHOP_BOUGHT;
+		Result = PT_SHOP_GONE;
+		for( First=0;First<PT_SHOP_MAX && Result==PT_SHOP_GONE;First+=PT_SHOP_ITEMS ) {
+			rsPtShop_Load( &shop , First );
+			for( cnt=0;cnt<shop.Count;cnt++ ) {
+				if ( shop.Item[cnt].dwCode!=lpReq->Item[0].dwCode || shop.Item[cnt].Price!=lpReq->Item[0].Price ) continue;
+				if ( lpPlayInfo->ServerMoney<shop.Item[cnt].Price )
+					Result = PT_SHOP_NOGOLD;
+				else if ( rsPtShop_Post( lpPlayInfo , shop.Item[cnt].dwCode ) ) {
+					lpPlayInfo->SubServerMoney( shop.Item[cnt].Price , WHERE_BUY_ITEM );
+					lpPlayInfo->UnsaveMoney = lpPlayInfo->ServerMoney;
+					Paid = shop.Item[cnt].Price;
+					Result = PT_SHOP_BOUGHT;
+				}
+				else
+					Result = PT_SHOP_FAIL;
+				break;
 			}
-			else
-				shop.WParam = PT_SHOP_FAIL;		// delivery failed, nothing was charged
-			break;
+			if ( shop.Count<PT_SHOP_ITEMS ) break;
 		}
 	}
 
-	lpPlayInfo->lpsmSock->Send2( (char *)&shop , shop.size , TRUE );
+	// the answer (and what was paid) goes only with the first packet
+	for( First=0;First<PT_SHOP_MAX;First+=PT_SHOP_ITEMS ) {
+		rsPtShop_Load( &shop , First );
+		if ( First && !shop.Count ) break;
+		if ( !First ) { shop.WParam = Result; shop.Paid = Paid; }
+		lpPlayInfo->lpsmSock->Send2( (char *)&shop , shop.size , TRUE );
+		if ( shop.Count<PT_SHOP_ITEMS ) break;
+	}
 }
 
 int rsPutItem( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )

@@ -2072,6 +2072,18 @@ int SetServerConfig( char *decode , char *lpPoint )
 		flag++;
 	}
 
+	// *LOW_LEVEL_EXP level times gap : below "level", monsters give "times" the experience,
+	// unless the monster is more than "gap" levels above the character
+	if ( !flag && lstrcmpi( decode , "*LOW_LEVEL_EXP" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsServerConfig.LowExp_Level = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		rsServerConfig.LowExp_Times = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		rsServerConfig.LowExp_Gap = atoi( strBuff );
+		flag++;
+	}
+
 	if ( !flag && ( lstrcmp( decode , "*\260\346\307\350\304\241\276\367_\300\314\272\245\306\256" )==0 ||
 		lstrcmpi( decode , "*EVENT_EXPUP" )==0 ) ) {
 
