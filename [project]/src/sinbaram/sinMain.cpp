@@ -491,7 +491,7 @@ void sinOptionDraw()
 #define	SHOP_COLS		4
 #define	SHOP_CARDS		12				// on one page: 3 rows fit the smallest screen (800x600)
 #define	SHOP_CARD_W		140
-#define	SHOP_CARD_H		128
+#define	SHOP_CARD_H		134
 #define	SHOP_GAP		8
 #define	SHOP_SIDE		130				// the category column
 #define	SHOP_ROW_H		30
@@ -633,24 +633,24 @@ static void sinShopLayout()
 	sinShopPages = found ? (found+SHOP_CARDS-1)/SHOP_CARDS : 1;
 
 	w = 18 + SHOP_SIDE + 10 + SHOP_COLS*SHOP_CARD_W + (SHOP_COLS-1)*SHOP_GAP + 18;
-	h = 570;
+	h = 584;
 	x = (WinSizeX-w)/2;
 	y = (WinSizeY-h)/2;
 	left = x+18+SHOP_SIDE+10;				// of the cards
 	mid = (left+x+w-18)/2;
 	SetRect( &sinShopWindow , x , y , x+w , y+h );
 	SetRect( &sinShopCross , x+w-34 , y+11 , x+w-12 , y+33 );
-	SetRect( &sinShopBox , left , y+48 , left+300 , y+70 );
+	SetRect( &sinShopBox , left , y+48 , x+w-18 , y+70 );
 	for( cnt=0;cnt<=PT_SHOP_GROUPS;cnt++ )
-		SetRect( &sinShopCatRect[cnt] , x+18 , y+48+cnt*SHOP_ROW_H , x+18+SHOP_SIDE , y+48+cnt*SHOP_ROW_H+NOTICE_BUTTON_H );
+		SetRect( &sinShopCatRect[cnt] , x+18 , y+78+cnt*SHOP_ROW_H , x+18+SHOP_SIDE , y+78+cnt*SHOP_ROW_H+NOTICE_BUTTON_H );
 	for( cnt=0;cnt<SHOP_CARDS;cnt++ ) {
 		int cx = left+(cnt%SHOP_COLS)*(SHOP_CARD_W+SHOP_GAP);
 		int cy = y+78+(cnt/SHOP_COLS)*(SHOP_CARD_H+SHOP_GAP);
 		SetRect( &sinShopCard[cnt] , cx , cy , cx+SHOP_CARD_W , cy+SHOP_CARD_H );
 		SetRect( &sinShopBuy[cnt] , cx+18 , cy+SHOP_CARD_H-NOTICE_BUTTON_H-4 , cx+SHOP_CARD_W-18 , cy+SHOP_CARD_H-4 );
 	}
-	SetRect( &sinShopPrev , mid-100 , y+486 , mid-66 , y+486+NOTICE_BUTTON_H );
-	SetRect( &sinShopNext , mid+66 , y+486 , mid+100 , y+486+NOTICE_BUTTON_H );
+	SetRect( &sinShopPrev , mid-100 , y+500 , mid-66 , y+500+NOTICE_BUTTON_H );
+	SetRect( &sinShopNext , mid+66 , y+500 , mid+100 , y+500+NOTICE_BUTTON_H );
 	SetRect( &sinShopOk , WinSizeX/2-80 , y+h-35 , WinSizeX/2+80 , y+h-35+NOTICE_BUTTON_H );
 }
 
@@ -747,9 +747,16 @@ static void sinShopDraw()
 		sinNoticeFill( RGBA_MAKE( 0,0,0,255 ) , card->left+SHOP_CARD_W/2-24 , card->top+4 , 48 , 48 );
 		if ( icon[cnt] ) dsDrawTexImage( icon[cnt] , card->left+SHOP_CARD_W/2-22 , card->top+6 , 44 , 44 , 255 );
 	}
+	// balance, then the categories: the chosen one is a lit row
+	sinNoticeFill( RGBA_MAKE( 150,115,55,255 ) , left+18 , sinShopBox.top , SHOP_SIDE , 22 );
+	sinNoticeFill( RGBA_MAKE( 24,20,16,255 ) , left+19 , sinShopBox.top+1 , SHOP_SIDE-2 , 20 );
+	for( cnt=0;sinShopHave && cnt<=sinShopList.Groups;cnt++ ) {
+		RECT *row = &sinShopCatRect[cnt];
+		if ( cnt!=( sinShopFind[0] ? 0 : sinShopCat ) ) continue;
+		sinNoticeFill( RGBA_MAKE( 170,130,60,255 ) , row->left , row->top , SHOP_SIDE , NOTICE_BUTTON_H );
+		sinNoticeFill( RGBA_MAKE( 52,40,22,255 ) , row->left+1 , row->top+1 , SHOP_SIDE-2 , NOTICE_BUTTON_H-2 );
+	}
 	lpD3DDevice->EndScene();
-
-	for( cnt=0;sinShopHave && cnt<=sinShopList.Groups;cnt++ ) sinNoticeSkin( &sinShopCatRect[cnt] );
 	for( cnt=0;cnt<sinShopCount;cnt++ ) sinNoticeSkin( &sinShopBuy[cnt] );
 	if ( sinShopPages>1 ) { sinNoticeSkin( &sinShopPrev ); sinNoticeSkin( &sinShopNext ); }
 	sinNoticeSkin( &sinShopOk );
@@ -760,8 +767,8 @@ static void sinShopDraw()
 	SetRect( &rc , left , top+8 , sinShopWindow.right , top+38 );
 	sinNoticeLabel( hdc , &rc , SHOP_NAME , RGB(255,220,140) );
 	sinShopNumber( szGold , sinChar->Money );
-	wsprintf( szLine , "Seu ouro: %s" , szGold );
-	SetRect( &rc , sinShopBox.right , sinShopBox.top , sinShopWindow.right-18 , sinShopBox.bottom );
+	wsprintf( szLine , "%s ouro" , szGold );
+	SetRect( &rc , left+18 , sinShopBox.top , left+18+SHOP_SIDE , sinShopBox.bottom );
 	sinNoticeLabel( hdc , &rc , szLine , RGB(255,205,60) );
 	if ( sinShopTyping || sinShopFind[0] ) {
 		wsprintf( szLine , "%s%s" , sinShopFind , sinShopTyping && (GetTickCount()/500&1) ? "_" : "" );
@@ -772,10 +779,18 @@ static void sinShopDraw()
 		SetTextColor( hdc , RGB(140,135,125) );
 	}
 	dsTextLineOut( hdc , sinShopBox.left+8 , sinShopBox.top+4 , szLine , lstrlen(szLine) );
-	for( cnt=0;sinShopHave && cnt<=sinShopList.Groups;cnt++ )
-		sinNoticeLabel( hdc , &sinShopCatRect[cnt] , cnt ? sinShopList.szGroup[cnt-1] : "Todos" ,
-			cnt==( sinShopFind[0] ? 0 : sinShopCat ) ? RGB(255,220,140) : sinNoticeInside( &sinShopCatRect[cnt] ) ? NOTICE_TEXT_HOVER : NOTICE_TEXT_IDLE );
-
+	for( cnt=0;sinShopHave && cnt<=sinShopList.Groups;cnt++ ) {
+		RECT *row = &sinShopCatRect[cnt];
+		int total = 0;
+		for( item=0;item<sinShopTotal;item++ )
+			if ( !cnt || sinShopItem[item].Group==cnt-1 ) total++;
+		szName = cnt ? sinShopList.szGroup[cnt-1] : (char *)"Todos";
+		SetTextColor( hdc , cnt==( sinShopFind[0] ? 0 : sinShopCat ) ? RGB(255,220,140) : sinNoticeInside( row ) ? NOTICE_TEXT_HOVER : NOTICE_TEXT_IDLE );
+		dsTextLineOut( hdc , row->left+8 , row->top+4 , szName , lstrlen(szName) );
+		wsprintf( szLine , "%d" , total );
+		SetTextColor( hdc , RGB(150,145,135) );
+		dsTextLineOut( hdc , row->right-8-sinNoticeWidth( hdc , szLine , lstrlen(szLine) ) , row->top+4 , szLine , lstrlen(szLine) );
+	}
 	if ( !sinShopCount ) {
 		SetRect( &rc , sinShopBox.left , sinShopCard[0].top , sinShopWindow.right-18 , sinShopCard[0].bottom );
 		sinNoticeLabel( hdc , &rc , !sinShopHave ? "Carregando..." : sinShopFind[0] ? "Nenhum item encontrado." : "Nada a venda no momento." , RGB(228,228,232) );
@@ -783,16 +798,22 @@ static void sinShopDraw()
 	for( cnt=0;cnt<sinShopCount;cnt++ ) {
 		RECT *card = &sinShopCard[cnt];
 		item = sinShopShown[cnt];
-		sinShopNumber( szGold , sinShopItem[item].Price );
-		wsprintf( szLine , "%s ouro" , szGold );
-		sinShopCardText( hdc , card , 56 , szLine , lstrlen(szLine) ,
-			sinShopItem[item].Price<=sinChar->Money ? RGB(255,205,60) : RGB(190,100,90) );
-		// the name, its "(1 hora)" part on a second line
 		szName = sinShopItem[item].szName;
 		len = lstrlen( szName );
 		for( cut=len-1;cut>0 && szName[cut]!='(';cut-- );
-		sinShopCardText( hdc , card , 72 , szName , cut>0 ? cut-1 : len , RGB(228,228,232) );
-		if ( cut>0 ) sinShopCardText( hdc , card , 86 , szName+cut , len-cut , RGB(170,165,155) );
+		lstrcpyn( szLine , szName , cut>0 ? cut : len+1 );		// without the "(time)" at the end
+		{
+			int fit = sinNoticeFit( hdc , szLine , SHOP_CARD_W-8 );
+			const char *rest = szLine+fit;
+			while( *rest==' ' ) rest++;
+			sinShopCardText( hdc , card , 52 , szLine , fit , RGB(235,235,240) );
+			if ( *rest ) sinShopCardText( hdc , card , 66 , rest , sinNoticeFit( hdc , rest , SHOP_CARD_W-8 ) , RGB(235,235,240) );
+		}
+		if ( cut>0 && len-cut>2 ) sinShopCardText( hdc , card , 80 , szName+cut+1 , len-cut-2 , RGB(150,200,235) );
+		sinShopNumber( szGold , sinShopItem[item].Price );
+		wsprintf( szLine , "%s ouro" , szGold );
+		sinShopCardText( hdc , card , 93 , szLine , lstrlen(szLine) ,
+			sinShopItem[item].Price<=sinChar->Money ? RGB(255,205,60) : RGB(190,100,90) );
 		sinNoticeButtonLabel( hdc , &sinShopBuy[cnt] , sinShopConfirm==item ? "CONFIRMAR" : "COMPRAR" );
 	}
 	if ( sinShopPages>1 ) {
@@ -824,7 +845,7 @@ void sinQuest_Show()
 static void sinCornerDraw()
 {
 	HDC		hdc;
-	int		w1 , w2 , w , x , y , room , OldArray;
+	int		w1 , w2 , w , x , y , OldArray;
 
 	if ( sinNoticeOpen || sinOptionOpen || sinShopOpen || sinQuestOpen ) return;
 	lpDDSBack->GetDC( &hdc );
@@ -833,23 +854,13 @@ static void sinCornerDraw()
 	w2 = sinNoticeWidth( hdc , SHOP_NAME , lstrlen(SHOP_NAME) )+24;
 	lpDDSBack->ReleaseDC( hdc );
 
-	x = dsHudCenterX()+800+6;			// the HUD is laid out 800 wide
-	room = WinSizeX-x-4;
-	y = WinSizeY-38;					// level with the HUD's buttons
-	if ( room>=w1+w2+4 ) {
-		SetRect( &sinNoticeCorner , x , y , x+w1 , y+NOTICE_BUTTON_H );
-		SetRect( &sinShopCorner , x+w1+4 , y , x+w1+4+w2 , y+NOTICE_BUTTON_H );
-	}
-	else if ( room>=w1 && room>=w2 ) {
-		w = w1>w2 ? w1 : w2;
-		SetRect( &sinNoticeCorner , x , y-26 , x+w , y-26+NOTICE_BUTTON_H );
-		SetRect( &sinShopCorner , x , y , x+w , y+NOTICE_BUTTON_H );
-	}
-	else {
-		x = (WinSizeX-w1-w2-4)/2;
-		SetRect( &sinNoticeCorner , x , 4 , x+w1 , 4+NOTICE_BUTTON_H );
-		SetRect( &sinShopCorner , x+w1+4 , 4 , x+w1+4+w2 , 4+NOTICE_BUTTON_H );
-	}
+	// top right, stacked, just left of the target's portrait (playmain.cpp DrawEachPlayer: its
+	// middle is at 92% of the width, it is WinSizeY*1.34/8+10 wide)
+	w = w1>w2 ? w1 : w2;
+	x = (int)( WinSizeX*0.92f ) - ( (int)( WinSizeY*1.34f/8 )+10 )/2 - 8 - w;
+	y = 8;
+	SetRect( &sinNoticeCorner , x , y , x+w , y+NOTICE_BUTTON_H );
+	SetRect( &sinShopCorner , x , y+NOTICE_BUTTON_H+4 , x+w , y+NOTICE_BUTTON_H*2+4 );
 	if ( sinNoticeCount<=0 ) SetRect( &sinNoticeCorner , 0 , 0 , 0 , 0 );
 
 	OldArray = dsDrawOffsetArray;
