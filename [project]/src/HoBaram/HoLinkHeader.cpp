@@ -551,7 +551,7 @@ BOOL HoStopCharMotion()
 	if(InterfaceParty.PartyPosState == PARTY_PROCESS)
 	{
 		//if(pCursorPos.x >=638 && pCursorPos.x <= 800 && pCursorPos.y >= 125+33 && pCursorPos.y <= 371+33)
-		if(600<=pCursorPos.x  && pCursorPos.x <= 800 && pCursorPos.y >= 125+33 && pCursorPos.y <= 371+33)
+		if(600<=pCursorPos.x  && pCursorPos.x <= 800 && pCursorPos.y >= 125+1 && pCursorPos.y <= 371+1)
 			return TRUE;
 	}
 
@@ -559,7 +559,7 @@ BOOL HoStopCharMotion()
 	//퀘스트용
 	if(QuestnotCharMove) {
 		//if(pCursorPos.x >=(638-180) && pCursorPos.x <= 800 && pCursorPos.y >= 125+33 && pCursorPos.y <= 371+33)
-		if(600<= pCursorPos.x && pCursorPos.x <= 800 && pCursorPos.y >= 125+33 && pCursorPos.y <= 371+33)
+		if(600<= pCursorPos.x && pCursorPos.x <= 800 && pCursorPos.y >= 125+1 && pCursorPos.y <= 371+1)
 			return TRUE;
 	}
 

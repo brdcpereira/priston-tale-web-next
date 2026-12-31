@@ -379,7 +379,7 @@ HoParty::HoParty()
 {
 	MessageBoxDrawCount = 0;
 	BackStartPos.x = 800;
-	BackStartPos.y = 155;
+	BackStartPos.y = 123;
 	
 	TextStartPos.x = BackStartPos.x+102;
 	TextStartPos.y = BackStartPos.y+38;
@@ -1392,7 +1392,7 @@ HoParty_KTJ::HoParty_KTJ()
 {
 	//ktj :
 	BackStartPos.x = 800;
-	BackStartPos.y = 155;
+	BackStartPos.y = 123;
 
 
 	xLeft = BackStartPos.x-100;		//ktj : left,right스크롤애니를 위해 설정.
@@ -1416,7 +1416,7 @@ HoParty_KTJ::HoParty_KTJ()
 	
 	MessageBoxDrawCount = 0;
 	//BackStartPos.x = 800;
-	//BackStartPos.y = 155;
+	//BackStartPos.y = 123;
 	
 	//TextStartPos.x = BackStartPos.x+102;
 	//TextStartPos.y = BackStartPos.y+38;
