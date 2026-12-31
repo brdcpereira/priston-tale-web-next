@@ -472,7 +472,7 @@ void sinOptionDraw()
 	SelectObject( hdc , sinBoldFont );
 	SetBkMode( hdc , TRANSPARENT );
 	SetRect( &rc , left , sinOptionWindow.top+8 , sinOptionWindow.right , sinOptionWindow.top+38 );
-	sinNoticeLabel( hdc , &rc , "Settings" , RGB(255,220,140) );
+	sinNoticeLabel( hdc , &rc , "Configura\347\365es" , RGB(255,220,140) );
 	for( cnt=0;cnt<sinOptionCount;cnt++ ) {
 		SetTextColor( hdc , RGB(228,228,232) );
 		dsTextLineOut( hdc , left+28 , sinOptionBack[cnt].top+4 , sinOptionName[cnt] , lstrlen(sinOptionName[cnt]) );
@@ -571,6 +571,10 @@ static COLORREF sinHuntText( int row , char *name , char *value )
 	if ( sinHuntTab==HUNT_TAB_SKILL ) {
 		use = AutoHunt_SkillUse( index );
 		lstrcpy( name , sinSkill.UseSkill[index].Skill_Info.SkillName );	// as the skill window; sSkillName is the table's, in Korean
+		if ( AutoHunt_SkillClash( index ) ) {
+			lstrcpy( value , "conflita com outro" );
+			return RGB(240,170,100);
+		}
 		if ( AutoHunt_SkillKind( index )==HUNT_SKILL_BUFF ) lstrcpy( value , use ? "manter buff ativo" : "buff desligado" );
 		else if ( use>1 ) wsprintf( value , "%d monstros ou mais" , use );
 		else lstrcpy( value , use ? "sempre" : "desligada" );
@@ -595,11 +599,10 @@ static void sinHuntDraw()
 	static const char *hint[HUNT_TABS] = { "A magia \351 usada com essa quantidade de monstros por perto." ,
 		"As po\347\365es s\343o usadas enquanto a ca\347a est\341 ligada." , "Coleta o que cair por perto, entre um monstro e outro." };
 	HDC		hdc;
-	int		cnt , left , top , village , OldArray;
+	int		cnt , left , top , OldArray;
 	RECT	rc;
 	COLORREF Color;
 	char	szName[64] , szValue[64];
-	const char *text;
 
 	if ( !sinHuntOpen ) return;
 	sinHuntLayout();
@@ -631,10 +634,8 @@ static void sinHuntDraw()
 		if ( cnt==sinHuntTab ) sinNoticeLabel( hdc , &sinHuntPage[cnt] , page[cnt] , RGB(255,220,140) );
 		else sinNoticeButtonLabel( hdc , &sinHuntPage[cnt] , page[cnt] );
 	}
-	village = lpCurPlayer && lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE;
 	SetRect( &rc , left , top+84 , sinHuntWindow.right , top+106 );
-	text = !AutoHunt_Active() ? "Pausada" : village ? "Ligada: come\347a ao sair da cidade" : AutoHunt_BagFull() ? "Ca\347ando: bolsa cheia, coletando s\363 gold" : "Ca\347ando";
-	sinNoticeLabel( hdc , &rc , text , AutoHunt_Active() ? RGB(150,230,130) : RGB(200,196,188) );
+	sinNoticeLabel( hdc , &rc , AutoHunt_Status() , AutoHunt_Active() ? RGB(150,230,130) : RGB(200,196,188) );
 	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
 		Color = sinHuntText( cnt , szName , szValue );
 		SetTextColor( hdc , RGB(228,228,232) );
@@ -742,7 +743,7 @@ static void sinShopPostAsk()
 {
 	if ( cTrade.OpenFlag || cWareHouse.OpenFlag || cCraftItem.OpenFlag || cShop.OpenFlag || cMixtureReset.OpenFlag ||
 		cMyShop.OpenFlag || cCharShop.OpenFlag || MyShopSendButton || SmeltingItem.OpenFlag || ManufactureItem.m_OpenFlag ) {
-		lstrcpy( sinShopMsg , "Feche a troca, loja ou armazem antes de retirar." );
+		lstrcpy( sinShopMsg , "Feche a troca, loja ou armaz\351m antes de retirar." );
 		return;
 	}
 	if ( sinShopPostTime ) return;
@@ -754,10 +755,11 @@ static void sinShopPostAsk()
 // netplay.cpp: the distributor answered. Its box is under this window: out of its way
 void sinShop_PostAnswer( int Show )
 {
+	if ( Show ) sinShopOpen = 0;		// a late answer too
 	if ( !sinShopPostTime ) return;
 	sinShopPostTime = 0;
-	if ( Show ) sinShopOpen = 0;
-	else lstrcpy( sinShopMsg , "Nenhum item para retirar." );
+	if ( Show ) return;
+	lstrcpy( sinShopMsg , "Nenhum item para retirar." );
 }
 
 // netplay.cpp: the list, or the answer to a purchase
@@ -790,8 +792,8 @@ void sinShop_Recv( TRANS_PT_SHOP *lpShop )
 		lstrcpy( sinShopMsg , "Comprado! Clique em DISTRIBUIDOR para retirar." );
 	}
 	if ( sinShopList.WParam==PT_SHOP_NOGOLD ) lstrcpy( sinShopMsg , "Ouro insuficiente." );
-	if ( sinShopList.WParam==PT_SHOP_GONE ) lstrcpy( sinShopMsg , "A lista mudou. Confira os precos." );
-	if ( sinShopList.WParam==PT_SHOP_FAIL ) lstrcpy( sinShopMsg , "Nao foi possivel entregar. Ouro nao cobrado." );
+	if ( sinShopList.WParam==PT_SHOP_GONE ) lstrcpy( sinShopMsg , "A lista mudou. Confira os pre\347os." );
+	if ( sinShopList.WParam==PT_SHOP_FAIL ) lstrcpy( sinShopMsg , "N\343o foi poss\355vel entregar. Ouro n\343o cobrado." );
 }
 
 static void sinShopNumber( char *out , int value )
@@ -1030,7 +1032,7 @@ static void sinShopDraw()
 		sinNoticeButtonLabel( hdc , &sinShopBuy[cnt] , sinShopConfirm==item ? "CONFIRMAR" : "COMPRAR" );
 	}
 	if ( sinShopPages>1 ) {
-		wsprintf( szLine , "Pagina %d de %d" , sinShopPage+1 , sinShopPages );
+		wsprintf( szLine , "P\341gina %d de %d" , sinShopPage+1 , sinShopPages );
 		SetRect( &rc , sinShopPrev.right , sinShopPrev.top , sinShopNext.left , sinShopPrev.bottom );
 		sinNoticeLabel( hdc , &rc , szLine , RGB(170,165,155) );
 		sinNoticeButtonLabel( hdc , &sinShopPrev , "<" );

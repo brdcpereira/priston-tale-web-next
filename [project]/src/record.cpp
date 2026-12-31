@@ -369,7 +369,31 @@ static int GetUserDataBackupFile( char *szName , char *szFileName )
 	return TRUE;
 }
 
+// Writes a file whole or not at all: into a temporary file, which takes the file's place only
+// if every byte got to the disk. szBackup (0 = none) receives the file being replaced.
+int rsRecordWriteFile( char *szFile , void *lpData , int size , char *szBackup )
+{
+	char	szTemp[300];
+	FILE	*fp;
+	BOOL	Done;
+
+	wsprintf( szTemp , "%s.tmp" , szFile );
+	fp = fopen( szTemp , "wb" );
+	if ( !fp ) return FALSE;
+	Done = fwrite( lpData , size , 1 , fp )==1;
+	if ( fclose( fp ) ) Done = FALSE;
+
+	if ( Done && szBackup ) CopyFile( szFile , szBackup , FALSE );
 #ifdef PT_WEB
+	if ( Done ) Done = CopyFile( szTemp , szFile , FALSE );		// has no MoveFileEx
+	DeleteFile( szTemp );
+#else
+	if ( Done ) Done = MoveFileEx( szTemp , szFile , MOVEFILE_REPLACE_EXISTING );
+	if ( !Done ) DeleteFile( szTemp );
+#endif
+	return Done;
+}
+
 // Character select: a character file that does not read back as that character is
 // replaced by its backup if the backup is good. The original deletes the character;
 // that stays only for a new character's placeholder (zeros, never saved, never played).
@@ -411,7 +435,6 @@ static BOOL WebCheckCharFile( char *szName , char *szFile )
 	printf( "[saves] character %s: never saved (created, not played) - removed\n" , szName );
 	return TRUE;
 }
-#endif
 
 static int GetWareHouseFile( char *szName , char *szFileName )
 {
@@ -3032,7 +3055,7 @@ int rsRECORD_DBASE::RecvRecordDataFromClient( TRANS_RECORD_DATAS *lpTransRecord 
 				memcpy( lpRecordMemBuff , &TransRecordData , TransRecordData.size );	//메모리 보관후 저장 방식
 			}
 			else {
-				CopyVal = CopyFile( szFile, szBackupFile , FALSE );		//파일백업
+				CopyVal = TRUE;		//파일백업
 
 				lpBuff = lpPlayInfo->lpRecordDataBuff;
 				lpPlayInfo->lpRecordDataBuff = (char *)&TransRecordData;
@@ -3040,11 +3063,7 @@ int rsRECORD_DBASE::RecvRecordDataFromClient( TRANS_RECORD_DATAS *lpTransRecord 
 				rsSaveThrowData( lpPlayInfo );
 				rsRecordMemoryBuff_CheckInvenItem( lpPlayInfo );
 
-				fp = fopen( szFile , "wb" );
-				if ( fp ) {
-					cnt = fwrite( &TransRecordData , size , 1, fp );
-					fclose( fp );
-				}
+				rsRecordWriteFile( szFile , &TransRecordData , size , szBackupFile );
 
 				lpPlayInfo->lpRecordDataBuff = lpBuff;
 
@@ -3067,7 +3086,6 @@ int rsRecordMemoryBuffToFile( rsPLAYINFO *lpPlayInfo , char *szName ,  char *lpR
 {
 	char szFile[256];
 	char szBackupFile[256];
-	FILE	*fp;
 	int		size;
 
 	if ( !szName || !szName[0] ) return FALSE;
@@ -3079,7 +3097,6 @@ int rsRecordMemoryBuffToFile( rsPLAYINFO *lpPlayInfo , char *szName ,  char *lpR
 		GetUserDataFile( szName , szFile );
 		GetUserDataBackupFile( szName , szBackupFile );
 
-		CopyFile( szFile, szBackupFile , FALSE );		//파일백업
 
 		size = ((TRANS_RECORD_DATA *)lpRecordMemBuff)->size;
 		if ( size<srRECORD_DEFAULT_SIZE ) size=srRECORD_DEFAULT_SIZE;
@@ -3093,13 +3110,7 @@ int rsRecordMemoryBuffToFile( rsPLAYINFO *lpPlayInfo , char *szName ,  char *lpR
 
 
 
-		fp = fopen( szFile , "wb" );
-		if ( fp ) {
-			fwrite( lpRecordMemBuff , size , 1, fp );
-			fclose( fp );
-			//((TRANS_RECORD_DATA *)lpRecordMemBuff)->size = 0;
-			return TRUE;
-		}
+		return rsRecordWriteFile( szFile , lpRecordMemBuff , size , szBackupFile );
 	}
 
 	return FALSE;
@@ -3188,6 +3199,9 @@ int rsRecordMemoryBuff_CheckInvenItem( rsPLAYINFO *lpPlayInfo , int Mode )
 					//거래 물약 제거 (거래직후 게임이 저장되지 않은 경우 , 거래했던 물약과 같은 종류 모두 제거 )
 					if ( rsGetTradePotionInfo( lpPlayInfo , sRecordItem.sItemInfo.CODE )==TRUE ) {
 						flag = 0;
+					}
+					else {
+						flag = -1;		// not among the traded ones: stays
 					}
 				}
 				else {
@@ -3547,10 +3561,7 @@ int rsRECORD_DBASE::SendUserDataToClient( char *szID , smWINSOCK *lpsmSock , cha
 		lstrcpy( sPlayUserData.szID , szID );
 		lstrcpy( sPlayUserData.szHeader , "PS_TAILID 1.10" );
 
-		fp = fopen( szFileInfo , "wb" );
-		if ( !fp ) return FALSE;
-		fwrite( &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 1, fp );
-		fclose(fp);
+		if ( !rsRecordWriteFile( szFileInfo , &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 0 ) ) return FALSE;
 	}
 	else {
 		ZeroMemory( &sPlayUserData , sizeof( sPLAY_USER_DATA ) );
@@ -3561,21 +3572,16 @@ int rsRECORD_DBASE::SendUserDataToClient( char *szID , smWINSOCK *lpsmSock , cha
 		fclose(fp);
 
 		if ( lstrcmpi( sPlayUserData.szID , szID )!=0 ) {
-#ifdef PT_WEB
 			char szBad[300];			// keep the unreadable account file next to the new one
 			wsprintf( szBad , "%s.bad" , szFileInfo );
 			CopyFile( szFileInfo , szBad , FALSE );
 			printf( "[saves] account %s: file unreadable, started a new one (old one kept as .bad)\n" , szID );
-#endif
 			//파일이 없을때 신규 생성
 			ZeroMemory( &sPlayUserData , sizeof( sPLAY_USER_DATA ) );
 			lstrcpy( sPlayUserData.szID , szID );
 			lstrcpy( sPlayUserData.szHeader , "PS_TAILID 1.10" );
 
-			fp = fopen( szFileInfo , "wb" );
-			if ( !fp ) return FALSE;
-			fwrite( &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 1, fp );
-			fclose(fp);
+			if ( !rsRecordWriteFile( szFileInfo , &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 0 ) ) return FALSE;
 		}
 	}
 
@@ -3594,11 +3600,7 @@ int rsRECORD_DBASE::SendUserDataToClient( char *szID , smWINSOCK *lpsmSock , cha
 			GetUserDataFile( sPlayUserData.szCharName[cnt] , szFile );
 
 			ZeroMemory( &TransRecordData , sizeof(TRANS_RECORD_DATA) );
-#ifdef PT_WEB
 			BOOL bWebDrop = WebCheckCharFile( sPlayUserData.szCharName[cnt] , szFile );
-#else
-			BOOL bWebDrop = TRUE;
-#endif
 
 			fp = fopen( szFile , "rb" );
 			if ( fp ) {
@@ -3647,7 +3649,7 @@ int rsRECORD_DBASE::SendUserDataToClient( char *szID , smWINSOCK *lpsmSock , cha
 
 					FindCnt++;
 				}
-				else if ( bWebDrop ) {		// web build: only a never-saved new character (WebCheckCharFile)
+				else if ( bWebDrop ) {		// only a never-saved new character (WebCheckCharFile)
 					if ( TransRecordData.size ) {
 						//오류캐릭파일 백업
 						GetDeleteDataFile( sPlayUserData.szCharName[cnt] , szFile2 );
@@ -3680,11 +3682,7 @@ int rsRECORD_DBASE::SendUserDataToClient( char *szID , smWINSOCK *lpsmSock , cha
 
 	//오류난 데이타 복구시 다시 저정
 	if ( DeleteCnt ) {
-		fp = fopen( szFileInfo , "wb" );
-		if ( fp ) {
-			fwrite( &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 1, fp );
-			fclose(fp);
-		}
+		rsRecordWriteFile( szFileInfo , &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 0 );
 	}
 
 
@@ -3714,22 +3712,17 @@ int rsRECORD_DBASE::InsertCharData( char *szID , char *szName , int Mode )
 	for( cnt=0;cnt<sPLAY_CHAR_MAX;cnt++) {
 		if ( !sPlayUserData.szCharName[cnt][0] ) {
 			lstrcpy( sPlayUserData.szCharName[cnt] , szName );
-			fp = fopen( szFile , "wb" );
-			if ( fp ) {
-				fwrite( &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 1, fp );
-				fclose(fp);
-			}
+			if ( !rsRecordWriteFile( szFile , &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 0 ) ) return FALSE;
 
 			////////// 여기에 임시 유저 데이타 파일 삽입 ( 모든 메모리 Zero 세팅 ) //////////////
 			if ( !Mode ) {
 				GetUserDataFile( sPlayUserData.szCharName[cnt] , szFile );
 				ZeroMemory( &TransRecordData , sizeof(TRANS_RECORD_DATA) );
 
-				fp = fopen( szFile , "wb" );
-				if ( fp ) {
-					fwrite( &TransRecordData , srRECORD_MEMORY_SIZE , 1, fp );
-					fclose( fp );
-				}
+				rsRecordWriteFile( szFile , &TransRecordData , srRECORD_MEMORY_SIZE , 0 );
+				// an older character of this name must not come back in the new one's place
+				GetUserDataBackupFile( sPlayUserData.szCharName[cnt] , szFile );
+				DeleteFile( szFile );
 			}
 
 			return TRUE;
@@ -3778,10 +3771,7 @@ int rsRECORD_DBASE::DeleteCharData( char *szID , char *szName )
 			
 			sPlayUserData.szCharName[cnt][0] = 0;
 
-			fp = fopen( szFile , "wb" );
-			if ( fp ) {
-				fwrite( &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 1, fp );
-				fclose(fp);
+			if ( rsRecordWriteFile( szFile , &sPlayUserData , sizeof( sPLAY_USER_DATA ) , 0 ) ) {
 				if ( TransRecordData.smCharInfo.Level>=10 ) {
 					//레벨 10이상의 캐릭터는 백업 받음
 					GetDeleteDataFile( szName , szDelBackupFile );
@@ -3860,13 +3850,7 @@ int rsRECORD_DBASE::SaveThrowData( char *szName , sTHROW_ITEM_INFO *lpThrowItemL
 		TransRecordData.GameSaveInfo.LastMoeny = SaveMoney+1;			//돈 기록
 
 
-	fp = fopen( szFile , "wb" );
-	if ( !fp ) return FALSE;
-
-	fwrite( &TransRecordData , sizeof(TRANS_RECORD_DATA) , 1 , fp );
-	fclose(fp);
-
-	return TRUE;
+	return rsRecordWriteFile( szFile , &TransRecordData , sizeof(TRANS_RECORD_DATA) , 0 );
 }
 
 
@@ -3885,18 +3869,38 @@ int rsSaveWareHouseData( char *szID , TRANS_WAREHOUSE *lpTransWareHouse )
 	if ( (DWORD)lpTransWareHouse->size>sizeof(TRANS_WAREHOUSE) ) return FALSE;
 
 	char szFileName[128];
-	FILE	*fp;
+	char szBackup[136];
 
 	GetWareHouseFile( szID , szFileName );
 
 	//CreateDirectory( szRecordWareHouseDir , NULL );			//디렉토리 생성
 
-	fp = fopen( szFileName , "wb" );
-	if ( !fp ) return FALSE;
-	fwrite( lpTransWareHouse , lpTransWareHouse->size , 1 , fp );
-	fclose(fp);
+	wsprintf( szBackup , "%s.bak" , szFileName );
+	return rsRecordWriteFile( szFileName , lpTransWareHouse , lpTransWareHouse->size , szBackup );
+}
 
-	return TRUE;
+// reads a warehouse file; FALSE = cut short or damaged
+static BOOL rsReadWareHouseFile( char *szFileName , TRANS_WAREHOUSE *lpTransWareHouse )
+{
+	FILE		*fp;
+	sWAREHOUSE	*lpCheck;
+	DWORD		dwChkSum = 0;
+	int			cnt , size;
+
+	ZeroMemory( lpTransWareHouse , sizeof(TRANS_WAREHOUSE) );
+	fp = fopen( szFileName , "rb" );
+	if ( !fp ) return FALSE;
+	size = (int)fread( lpTransWareHouse , 1 , sizeof(TRANS_WAREHOUSE) , fp );
+	fclose( fp );
+	if ( size<(int)(sizeof(TRANS_WAREHOUSE)-sizeof(sWAREHOUSE)) || size<lpTransWareHouse->size ) return FALSE;
+	if ( !lpTransWareHouse->DataSize ) return TRUE;
+
+	lpCheck = new sWAREHOUSE;
+	DecodeCompress( (BYTE *)lpTransWareHouse->Data , (BYTE *)lpCheck , sizeof(sWAREHOUSE) );
+	for( cnt=0;cnt<(int)sizeof(sWAREHOUSE);cnt++ )
+		dwChkSum += ((char *)lpCheck)[cnt]*(cnt+1);
+	delete lpCheck;
+	return dwChkSum==lpTransWareHouse->dwChkSum;
 }
 
 //창고 데이타 송출
@@ -3923,10 +3927,15 @@ int rsLoadWareHouseData( rsPLAYINFO *lpPlayInfo )
  	hFind = FindFirstFile( szFileName , &ffd );
 	FindClose( hFind );
 	if ( hFind!=INVALID_HANDLE_VALUE ) {
-		fp = fopen( szFileName , "rb" );
-		if ( fp ) {
-			fread( &TransWareHouse , sizeof(TRANS_WAREHOUSE), 1 , fp );
-			fclose(fp);
+		if ( !rsReadWareHouseFile( szFileName , &TransWareHouse ) ) {
+			// the copy of the save before it; failing that nothing opens, so nothing overwrites the file
+			char szBackup[136];
+			wsprintf( szBackup , "%s.bak" , szFileName );
+			if ( !rsReadWareHouseFile( szBackup , &TransWareHouse ) ) {
+				lpPlayInfo->OpenWarehouseInfoFlag = FALSE;
+				lpPlayInfo->dwDataError |= rsDATA_ERROR_WAREHOUSE;
+				return 0;
+			}
 		}
 	}
 	else {

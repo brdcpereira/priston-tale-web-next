@@ -261,7 +261,7 @@ public:
 	int ReFormInvenItem();		//맞으면 데이타를 다시 셋팅 	
 
 	////////////////////// 돈에 대한 무개 제한
-	int CheckMoneyLimit(int Money);
+	int CheckMoneyLimit(int Money , int Quiet=0);
 	
 	////////////////////// 포션 갯수 조작방지
 	int CheckPotionNumForm();

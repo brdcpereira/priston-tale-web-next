@@ -11578,6 +11578,11 @@ void RemoveAll()
 	for(cnt=0;cnt<CONNECTMAX;cnt++) {
 		if ( rsPlayInfo[cnt].lpRecordDataBuff ) {
 			if ( rsPlayInfo[cnt].lpsmSock && rsPlayInfo[cnt].szName[0] ) {
+				// first what was dropped, sold or traded since the last save, as at a logout
+				if ( rsServerConfig.ServerInventoryMode && ((TRANS_RECORD_DATA *)rsPlayInfo[cnt].lpRecordDataBuff)->size>0 ) {
+					rsSaveThrowData( &rsPlayInfo[cnt] );
+					rsRecordMemoryBuff_CheckInvenItem( &rsPlayInfo[cnt] , 1 );
+				}
 				if ( rsRecordMemoryBuffToFile( &rsPlayInfo[cnt] , rsPlayInfo[cnt].szName ,  rsPlayInfo[cnt].lpRecordDataBuff )==TRUE ) {
 					if ( lstrcmpi( rsPlayInfo[cnt].szName , ((TRANS_RECORD_DATA *)rsPlayInfo[cnt].lpRecordDataBuff)->smCharInfo.szName )!=0 ) {
 
@@ -11588,10 +11593,6 @@ void RemoveAll()
 
 					}
 
-					//버려진 아이템 메모리버퍼 데이타에 저장 
-					rsSaveThrowData( &rsPlayInfo[cnt] );
-					//저장할 메모리버퍼의 아이템이 올바른지 전부 확인
-					rsRecordMemoryBuff_CheckInvenItem( &rsPlayInfo[cnt] , 1 );
 
 				}
 			}
@@ -12689,7 +12690,7 @@ int rsGetServerPotion( rsPLAYINFO *lpPlayInfo , DWORD dwPotionCode )
 	if ( x>=0 && y>=0 ) 
 		return lpPlayInfo->ServerPotion[x][y];
 
-	return 0;
+	return 0x7FFF;		// a kind that is not counted: never short
 
 }
 
@@ -12745,6 +12746,8 @@ int rsAddServerPotion( rsPLAYINFO *lpPlayInfo , DWORD dwPotionCode , int PotionC
 			x=2;y=3;
 			break;
 	}
+
+	if ( x<0 || y<0 ) return 0;		// a kind that is not counted
 
 	pos = lpPlayInfo->ServerPotion[x][y] + Count;
 
@@ -12894,6 +12897,22 @@ int	rsTradeInvenItem( rsPLAYINFO *lpPlayInfo , rsPLAYINFO *lpPlayInfo2 , TRANS_T
 			}
 		}
 		return TRUE;
+	}
+
+	// every potion is checked before anything changes hands: a refusal half way lost gold and items
+	if ( rsServerConfig.PotionMonitor ) {
+		for( cnt=0;cnt<MAX_TRADE_ITEM;cnt++) {
+			if ( !lpTransTradeItemKey->dwItemCode[cnt] ||
+				(lpTransTradeItemKey->dwItemCode[cnt]&sinITEM_MASK1)!=(sinPM1&sinITEM_MASK1) ) continue;
+			PotionCount = 0;
+			for( int cnt2=0;cnt2<=cnt;cnt2++ )
+				if ( lpTransTradeItemKey->dwItemCode[cnt2]==lpTransTradeItemKey->dwItemCode[cnt] )
+					PotionCount += (0x5cbc^(lpTransTradeItemKey->dwItemSum[cnt2]>>16)^lpTransTradeItemKey->dwItemSum[cnt2])&0xFFFF;
+			if ( rsGetServerPotion( lpPlayInfo , lpTransTradeItemKey->dwItemCode[cnt] )<PotionCount ) {
+				rsServerPotionErrorLog( lpPlayInfo ,  lpTransTradeItemKey->dwItemCode[cnt] , -PotionCount , 100 );
+				return FALSE;
+			}
+		}
 	}
 
 	lpPlayInfo->TradePotionInfoCount = 0;	//물약 거래 정보 초기화
@@ -18664,6 +18683,7 @@ static void rsPtShop_Load( TRANS_PT_SHOP *lpShop , int First )
 			if ( sItem[cnt].CODE && lstrcmpi( szCode , sItem[cnt].LastCategory )==0 ) break;
 		if ( cnt>=MAX_ITEM ) continue;
 		dwCode = sItem[cnt].CODE;
+		if ( (dwCode&sinITEM_MASK1)==(sinPM1&sinITEM_MASK1) ) continue;		// potions need a count, which a line has not
 
 		len = lstrlen( szLine+n );
 		while( len>0 && (szLine[n+len-1]=='\n' || szLine[n+len-1]=='\r' || szLine[n+len-1]==' ') ) szLine[n+--len] = 0;
@@ -23511,11 +23531,7 @@ pRetry:
 				Server_DebugCount = 501;
 			}
 
-#ifdef PT_WEB
-			if ( TRUE ) {		// browser: the tab can close any time - write every save to the file
-#else
-			if ( abs(dwTime-lpPlayInfo->dwRecordDataTime)>30*60*1000 ) {
-#endif
+			if ( TRUE ) {		// every save goes to the file: a stop or a crash loses nothing older
 				//30분 마다 진짜로 저장
 				Server_DebugCount = 600;
 				if ( lpPlayInfo->lpRecordDataBuff && ((TRANS_RECORD_DATA *)lpPlayInfo->lpRecordDataBuff)->size>0 ) {
@@ -28098,6 +28114,10 @@ static LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam
 				if ( (dwTimeCounter&0x3F)==0 ) {
 					rsTimeRecData();
 				}
+
+				// run_c_server_wine.sh asks for a stop that saves everybody (RemoveAll)
+				if ( DeleteFile( "stop.now" ) )
+					PostMessage( hWnd , WM_COMMAND , ID_QUIT , 0 );
 			}
 			dwTimeCounter++;
 			break;
@@ -34886,15 +34906,18 @@ int	rsUseLovelyItem( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode )
 	smTRANS_COMMAND	smTransCommand;
 
 	JobCode = lpPlayInfo->smCharInfo.JOB_CODE;
+	// the same classes as the client (sinInvenTory.cpp)
+	int Female = JobCode==JOBCODE_ATALANTA || JobCode==JOBCODE_ARCHER || JobCode==JOBCODE_PRIESTESS ||
+		JobCode==JOBCODE_ASSASSIN || JobCode==JOBCODE_MARTIALARTIST;
 
 	switch( dwItemCode ) {
 		case (sinCH1|sin01):		//초꼬렛
 			
 #ifdef _LANGUAGE_ENGLISH
-			if ( JobCode!=JOBCODE_ATALANTA && JobCode!=JOBCODE_ARCHER && JobCode!=JOBCODE_PRIESTESS ) return FALSE;
+			if ( !Female ) return FALSE;
 			Level = 10;
 #else
-			if ( JobCode==JOBCODE_ATALANTA || JobCode==JOBCODE_ARCHER || JobCode==JOBCODE_PRIESTESS ) return FALSE;
+			if ( Female ) return FALSE;
 			Level = 4;
 #endif
 			break;
@@ -34902,22 +34925,22 @@ int	rsUseLovelyItem( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode )
 		case (sinCH1|sin02):		//쪼꼬렛
 
 #ifdef _LANGUAGE_ENGLISH
-			if ( JobCode==JOBCODE_ATALANTA || JobCode==JOBCODE_ARCHER || JobCode==JOBCODE_PRIESTESS ) return FALSE;
+			if ( Female ) return FALSE;
 			Level = 10;
 #else
-			if ( JobCode==JOBCODE_ATALANTA || JobCode==JOBCODE_ARCHER || JobCode==JOBCODE_PRIESTESS ) return FALSE;			
+			if ( Female ) return FALSE;			
 			Level = 8;
 #endif
 
 			break;
 
 		case (sinCH1|sin03):		//사탕
-			if ( JobCode!=JOBCODE_ATALANTA && JobCode!=JOBCODE_ARCHER && JobCode!=JOBCODE_PRIESTESS ) return FALSE;
+			if ( !Female ) return FALSE;
 			Level = 4;
 			break;
 
 		case (sinCH1|sin04):		//사탕
-			if ( JobCode!=JOBCODE_ATALANTA && JobCode!=JOBCODE_ARCHER && JobCode!=JOBCODE_PRIESTESS ) return FALSE;
+			if ( !Female ) return FALSE;
 			Level = 8;
 			break;
 
@@ -35427,6 +35450,12 @@ int rsInit_Castle()
 	ZeroMemory( &rsBlessCastleOpenLeauge , sizeof( BLESS_CASTLE_OPEN_LEAUGE ) );
 
 	rsLoadCastleInfo();		//블레스 캐슬 로딩
+
+	// the end of the siege is in milliseconds since the machine started: after a reboot it says nothing
+	if ( rsBlessCastle.CastleMode && (int)(rsBlessCastle.dwBattleOverTime-GetCurrentTime())>3*60*60*1000 ) {
+		rsBlessCastle.CastleMode = 0;
+		rsBlessCastle.dwBattleOverTime = 0;
+	}
 
 	rsBlessCastle.dwSoulFountainTime = 0;
 	rsBlessCastle.dwSoulFountainTime2 = 0;
@@ -36313,12 +36342,7 @@ int	rsSaveCastleInfo()
 	if ( !StageArea[rsCASTLE_FIELD].dwActiveMode && !UseDLL_Code ) 
 		return FALSE;
 
-	fp = fopen( "BlessCastle.dat" , "wb" );
-	if ( fp ) {
-		fwrite( &rsBlessCastle , sizeof(rsBLESS_CASTLE) , 1 , fp );
-		fclose( fp );
-		return TRUE;
-	}
+	return rsRecordWriteFile( "BlessCastle.dat" , &rsBlessCastle , sizeof(rsBLESS_CASTLE) , 0 );
 #endif
 	return FALSE;
 }

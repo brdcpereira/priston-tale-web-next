@@ -132,6 +132,22 @@ stop_pid() {
 	wait "$pid" 2>/dev/null || true
 }
 
+# server.exe saves everybody and leaves by itself when it finds stop.now (it looks every 1.6 s);
+# killed only if it does not
+stop_server() {
+	local pid="$1" i
+	[[ -n "$pid" ]] || return 0
+	if kill -0 "$pid" 2>/dev/null; then
+		: >"$RUNTIME_DIR/stop.now"
+		for i in {1..80}; do
+			kill -0 "$pid" 2>/dev/null || break
+			sleep 0.1
+		done
+	fi
+	stop_pid "$pid"
+	rm -f -- "$RUNTIME_DIR/stop.now"
+}
+
 stop_saved() {
 	local any=0 name pidfile pid
 	for name in site server; do
@@ -139,7 +155,7 @@ stop_saved() {
 		[[ -f "$pidfile" ]] || continue
 		pid="$(cat -- "$pidfile" 2>/dev/null || true)"
 		if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
-			stop_pid "$pid"
+			if [[ "$name" == server ]]; then stop_server "$pid"; else stop_pid "$pid"; fi
 			any=1
 		fi
 		rm -f -- "$pidfile"
@@ -216,8 +232,8 @@ cleanup() {
 	((CLEANED)) && return 0
 	CLEANED=1
 	trap - EXIT INT TERM
+	stop_server "$SERVER_PID"
 	stop_pid "$SITE_PID"
-	stop_pid "$SERVER_PID"
 	if command -v wineserver >/dev/null 2>&1; then
 		WINEPREFIX="$WINE_PREFIX" WINEDEBUG=-all wineserver -k >/dev/null 2>&1 || true
 	fi
@@ -250,6 +266,7 @@ start_server() {
 			die "já existe uma instância deste runtime rodando (pid $old); use --stop antes"
 		fi
 	fi
+	rm -f -- "$RUNTIME_DIR/stop.now"
 	echo "Subindo servidor C++ (Wine) em $RUNTIME_DIR ..."
 	(
 		cd -- "$RUNTIME_DIR"
@@ -273,16 +290,21 @@ start_server() {
 	exit 1
 }
 
-start_site() {
-	local start
-	echo "Subindo cliente web em http://127.0.0.1:$SITE_PORT/ ..."
+launch_site() {
 	(
 		cd -- "$REPO_ROOT"
 		exec env PT_GAME_PORTS="$GAME_PORT" PYTHONUNBUFFERED=1 \
-			"$PYTHON_CMD" "$WEB_SERVE" "$SITE_PORT" "$REPO_ROOT" >"$RUNTIME_DIR/serve.log" 2>&1
+			"$PYTHON_CMD" "$WEB_SERVE" "$SITE_PORT" "$REPO_ROOT" >>"$RUNTIME_DIR/serve.log" 2>&1
 	) &
 	SITE_PID=$!
 	echo "$SITE_PID" >"$RUNTIME_DIR/site.pid"
+}
+
+start_site() {
+	local start
+	echo "Subindo cliente web em http://127.0.0.1:$SITE_PORT/ ..."
+	: >"$RUNTIME_DIR/serve.log"
+	launch_site
 	start=$SECONDS
 	while ((SECONDS - start < 30)); do
 		if "$PYTHON_CMD" - "$SITE_PORT" >/dev/null 2>&1 <<'PY'
@@ -329,8 +351,10 @@ echo
 
 while kill -0 "$SERVER_PID" 2>/dev/null; do
 	if [[ -n "$SITE_PID" ]] && ! kill -0 "$SITE_PID" 2>/dev/null; then
-		echo "erro: serve.py encerrou; veja $RUNTIME_DIR/serve.log" >&2
-		exit 1
+		# only the page and its downloads: the game server must not go down with it
+		echo "serve.py encerrou; subindo de novo (veja $RUNTIME_DIR/serve.log)" >&2
+		sleep 2
+		launch_site
 	fi
 	sleep 1
 done

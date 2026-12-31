@@ -276,6 +276,7 @@ int GetUserDataFile( char *szName , char *szFileName );
 
 //메모리 버퍼를 파일로 저장
 int rsRecordMemoryBuffToFile( rsPLAYINFO *lpPlayInfo , char *szName ,  char *lpRecordMemBuff );
+int rsRecordWriteFile( char *szFile , void *lpData , int size , char *szBackup );
 //int rsRecordMemoryBuffToFile( char *szName ,  char *lpRecordMemBuff );
 
 //저장할 메모리버퍼의 아이템이 올바른지 전부 확인

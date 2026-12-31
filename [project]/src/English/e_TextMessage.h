@@ -75,7 +75,7 @@ char *mgYahoo = "Yes!";
 char *mgContinueChat = "%s : I talk too much, my tongue has got frozen! WOW -_-;";
 char *mgRecvItem = "  You have received the item( %s )  ";
 
-char *mgItemTimeOut = "The item was deleted by the item( %s )'s time of validity";
+char *mgItemTimeOut = "O item ( %s ) foi removido: o prazo de validade acabou";
 char *mgSOD_Clear = " Congratulations!!! You win the price of ( %dGold) ";
 
 

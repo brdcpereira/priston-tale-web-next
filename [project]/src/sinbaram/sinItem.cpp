@@ -3479,6 +3479,23 @@ int cITEM::ShowItemInfo(sITEM *pItem ,int Flag,int Index)
 				lstrcat(szInfoBuff2,szTemp2);
 				ItemInfoCol++;	
 	}
+	// costumes: the same days as DeleteEventItem_TimeOut (netplay.cpp)
+	{
+		#include "sinItem_CostumeDays.h"
+		for(int k=0; sinCostumeDays[k][0]; k++){
+			if(pItem->sItemInfo.CODE != sinCostumeDays[k][0])continue;
+			DWORD Time = (60*60*24*sinCostumeDays[k][1])-(GetPlayTime_T()-pItem->sItemInfo.dwCreateTime);
+			lstrcpy(szTemp,sinContinueTimeItem);
+			if( DeleteEventItem_TimeOut( &pItem->sItemInfo )==TRUE )
+				wsprintf(szTemp2,"%s\r", ExpireItem);
+			else
+				wsprintf(szTemp2,"%d%s%d%s%d%s\r",(Time/60/60)/24,sinDay4,(Time/60/60)%24,sinHour4,(Time/60)%60,sinMinute2);
+			lstrcat(szInfoBuff,szTemp);
+			lstrcat(szInfoBuff2,szTemp2);
+			ItemInfoCol++;
+			break;
+		}
+	}
 	//프리미엄 유료화 아이템
 	if((sInfo.CODE & sinITEM_MASK2) == sinBI1 ){	
 		for(int i=0;i<7;i++){ 

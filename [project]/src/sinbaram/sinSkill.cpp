@@ -6712,8 +6712,10 @@ int cSKILL::SetVirtualLife(int Time , int Point)
 // 박재원 - 부스터 아이템
 int cSKILL::UseBoosterItem(sITEM *pItem)
 {
-	if(lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->State == FIELD_STATE_VILLAGE)
+	if(lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->State == FIELD_STATE_VILLAGE){
+		cMessageBox.ShowMessageEvent("Boosters s\363 funcionam fora da cidade.");
 		return FALSE; //마을에서는 못사용한다
+	}
 
 	DWORD BoosterCODE;
 	DWORD ItemMask;

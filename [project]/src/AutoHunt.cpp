@@ -54,7 +54,8 @@ static DWORD	SkillWait[SIN_MAX_USE_SKILL];
 static int		Drops = -1;					// one bit for each kind; -1: not read yet
 static scITEM	*Loot = 0;
 static int		LootWait = 0 , Refused = 0 , SkipAt = 0;
-static DWORD	BagUntil = 0;
+static DWORD	BagUntil = 0 , GoldUntil = 0;	// GoldUntil: a pile over the character's gold limit was left on the ground
+static int		NoPotion = 0 , Alone = 0;	// told about the missing HP potions; no monster found
 static struct { int x , z; DWORD until; } Tried[LOOT_SKIP];
 
 int AutoHunt_Active() { return On; }
@@ -167,8 +168,6 @@ void AutoHunt_DropFlip( int kind )
 	EM_ASM({ try { localStorage.setItem( 'ptHuntDrop' , $0 ); } catch( e ) {} } , Drops );
 }
 
-int AutoHunt_BagFull() { return On && BagUntil>dwPlayTime; }
-
 static int DropKind( DWORD code )
 {
 	switch( code&sinITEM_MASK2 ) {
@@ -214,6 +213,9 @@ void AutoHunt_Set( int on )
 		Loot = 0;
 		LootWait = 0;
 		BagUntil = 0;
+		GoldUntil = 0;
+		NoPotion = 0;
+		Alone = 0;
 		Refused = sinOverWeightCnt;
 		ZeroMemory( SkipUntil , sizeof(SkipUntil) );
 		ZeroMemory( SkillWait , sizeof(SkillWait) );
@@ -240,6 +242,21 @@ static sITEM *FindPotion( DWORD code )
 	return bag;
 }
 
+// for the window: what it is doing, or why it is not
+const char *AutoHunt_Status()
+{
+	if ( !On ) return "Pausada";
+	if ( AutoWalk_Active() ) return "Em espera: indo at\351 o destino";
+	if ( cTrade.OpenFlag ) return "Em espera: troca aberta";
+	if ( lpCurPlayer && lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE ) return "Ligada: come\347a ao sair da cidade";
+	if ( Alone ) return "Ligada: nenhum monstro por perto";
+	if ( AutoHunt_Pot( 0 ) && !FindPotion( sinPL1 ) ) return "Ca\347ando: sem po\347\365es de HP";
+	if ( cInvenTory.OpenFlag ) return "Ca\347ando: invent\341rio aberto, sem coletar";
+	if ( BagUntil>dwPlayTime ) return "Ca\347ando: bolsa cheia, coletando s\363 gold";
+	if ( GoldUntil>dwPlayTime ) return "Ca\347ando: limite de gold atingido";
+	return "Ca\347ando";
+}
+
 static void Drink()
 {
 	static const DWORD CODE[HUNT_POTS] = { sinPL1 , sinPS1 , sinPM1 };
@@ -248,9 +265,17 @@ static void Drink()
 	sITEM	*item;
 
 	if ( PotWait>0 ) { PotWait--; return; }
-	if ( MouseItem.Flag || cTrade.OpenFlag ) return;		// items are being moved
+	if ( cTrade.OpenFlag || ( MouseItem.Flag && MouseItem.Class==ITEM_CLASS_POTION ) ) return;		// potions are being moved
 	for( int kind=0;kind<HUNT_POTS;kind++ ) {
-		if ( have[kind]*100>=full[kind]*AutoHunt_Pot( kind ) || !( item = FindPotion( CODE[kind] ) ) ) continue;
+		if ( have[kind]*100>=full[kind]*AutoHunt_Pot( kind ) ) continue;
+		item = FindPotion( CODE[kind] );
+		if ( kind==0 && !item && !NoPotion ) {
+			static char text[] = "Auto Ca\347a: sem po\347\365es de HP";
+			cMessageBox.ShowMessageEvent( text );
+			AddChatBuff( text , 0 );
+		}
+		if ( kind==0 ) NoPotion = !item;		// once, until there are some again
+		if ( !item ) continue;
 		if ( sinActionPotion() ) {
 			pUsePotion = item;
 			sinUsePotionDelayFlag = 1;
@@ -320,10 +345,44 @@ static int Cast( int index , DWORD wait )
 	return done;
 }
 
+// two buffs that cancel each other (SwitchSkill, Tempskron.cpp)
+static int Rivals( DWORD a , DWORD b )
+{
+	extern DWORD sinSkillswitchCODE[10][10];
+	int		row , cnt , found;
+
+	if ( !a || !b || a==b ) return FALSE;
+	for( row=0;row<10;row++ ) {
+		for( found=0,cnt=0;cnt<10;cnt++ )
+			if ( sinSkillswitchCODE[row][cnt]==a || sinSkillswitchCODE[row][cnt]==b ) found++;
+		if ( found==2 ) return TRUE;
+	}
+	return FALSE;
+}
+
+// a chosen buff that an earlier chosen one shuts out
+int AutoHunt_SkillClash( int index )
+{
+	if ( AutoHunt_SkillKind( index )!=HUNT_SKILL_BUFF || !AutoHunt_SkillUse( index ) ) return FALSE;
+	for( int cnt=1;cnt<index;cnt++ )
+		if ( AutoHunt_SkillKind( cnt )==HUNT_SKILL_BUFF && AutoHunt_SkillUse( cnt ) && Rivals( sinSkill.UseSkill[cnt].CODE , sinSkill.UseSkill[index].CODE ) ) return TRUE;
+	return FALSE;
+}
+
+// already on, or a rival is: casting it would end that one, and so on for ever
+static int BuffOn( DWORD code )
+{
+	for( int cnt=1;cnt<SIN_TIER5_FIRST;cnt++ ) {
+		DWORD other = sinSkill.UseSkill[cnt].CODE;
+		if ( ( other==code || Rivals( other , code ) ) && cSkill.SearchContiueSkill( other ) ) return TRUE;
+	}
+	return FALSE;
+}
+
 static int CastBuff()
 {
 	for( int cnt=1;cnt<SIN_TIER5_FIRST;cnt++ )
-		if ( Ready( cnt , HUNT_SKILL_BUFF ) && !cSkill.SearchContiueSkill( sinSkill.UseSkill[cnt].CODE ) && Cast( cnt , BUFF_MS ) ) return TRUE;
+		if ( Ready( cnt , HUNT_SKILL_BUFF ) && !BuffOn( sinSkill.UseSkill[cnt].CODE ) && Cast( cnt , BUFF_MS ) ) return TRUE;
 	return FALSE;
 }
 
@@ -347,6 +406,7 @@ static int SeekLoot()
 		scITEM *item = &scItems[cnt];
 		if ( !item->Flag || !AutoHunt_Drop( DropKind( item->ItemCode ) ) || abs( item->pY-lpCurPlayer->pY )>HEIGHT_MAX ) continue;
 		if ( BagUntil>dwPlayTime && DropKind( item->ItemCode )!=0 ) continue;
+		if ( DropKind( item->ItemCode )==0 && !cInvenTory.CheckMoneyLimit( atoi( item->szName ) , TRUE ) ) { GoldUntil = dwPlayTime+SKIP_MS; continue; }
 		dist = Between( item->pX , item->pZ , lpCurPlayer->pX , lpCurPlayer->pZ );
 		if ( dist>LOOT_RANGE || ( Loot && dist>=best ) ) continue;
 		for( skip=0;skip<LOOT_SKIP;skip++ )
@@ -356,10 +416,15 @@ static int SeekLoot()
 		best = dist;
 	}
 	if ( !Loot ) return FALSE;
-	Tried[SkipAt].x = Loot->pX;
-	Tried[SkipAt].z = Loot->pZ;
-	Tried[SkipAt].until = dwPlayTime+SKIP_MS;
-	SkipAt = ( SkipAt+1 )%LOOT_SKIP;
+	for( skip=0;skip<LOOT_SKIP;skip++ )
+		if ( Tried[skip].x==Loot->pX && Tried[skip].z==Loot->pZ ) break;
+	if ( skip<LOOT_SKIP ) Tried[skip].until = dwPlayTime+BAG_MS;		// still there after a try: the game refuses it
+	else {
+		Tried[SkipAt].x = Loot->pX;
+		Tried[SkipAt].z = Loot->pZ;
+		Tried[SkipAt].until = dwPlayTime+SKIP_MS;
+		SkipAt = ( SkipAt+1 )%LOOT_SKIP;
+	}
 	CancelAttack();
 	lpMsTraceItem = Loot;
 	MsTraceMode = TRUE;
@@ -382,6 +447,7 @@ static void Seek()
 		Prey = lpChar;
 		best = dist;
 	}
+	Alone = !Prey;
 	if ( !Prey ) return;
 	// what a Shift+click on it does
 	CancelAttack();
@@ -402,13 +468,14 @@ void AutoHunt_Main()
 	state = lpCurPlayer->MotionInfo->State;
 	if ( lpCurPlayer->dwObjectSerial!=Owner || state==CHRMOTION_STATE_DEAD || sinGetLife()<=0 ) { AutoHunt_Set( 0 ); return; }
 	if ( lpCurPlayer->PlayStunCount || lpCurPlayer->OnStageField<0 ) return;
-	if ( AutoWalk_Active() ) { Prey = 0; Loot = 0; return; }			// "Ir até aqui" goes first
 	Drink();
+	if ( AutoWalk_Active() ) { Prey = 0; Loot = 0; return; }			// "Ir até aqui" goes first
 	if ( cTrade.OpenFlag || StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE ) { Leave(); LeaveLoot(); return; }
 
 	busy = state!=CHRMOTION_STATE_STAND && state!=CHRMOTION_STATE_WALK && state!=CHRMOTION_STATE_RUN;
 	if ( !busy && !MouseButton[0] && !MouseButton[1] && ( Prey || Loot || !lpCurPlayer->MoveFlag ) && CastBuff() ) return;
 
+	if ( Loot && cInvenTory.OpenFlag ) LeaveLoot();		// it would end up on the mouse
 	if ( Loot ) {
 		if ( MsTraceMode && lpMsTraceItem==Loot ) {
 			int dist = Between( Loot->pX , Loot->pZ , lpCurPlayer->pX , lpCurPlayer->pZ );

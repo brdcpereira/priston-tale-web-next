@@ -1453,6 +1453,15 @@ void cINVENTORY::RButtonDown(int x , int y)
 	
 	if(SelectInvenItemIndex){ //귀환 아아템 
 		cHelpPet.PetMessage("*InvenTory_Item",2);
+		// nothing thrown reaches the server from the quest arena (sinThrowItemToFeild): these would be lost
+		if(lpCurPlayer->OnStageField>=0 && StageField[lpCurPlayer->OnStageField]->FieldCode==QUEST_ARENA_FIELD){
+			DWORD Code = InvenItem[SelectInvenItemIndex-1].CODE;
+			DWORD Kind = Code&sinITEM_MASK2;
+			if(Kind==sinGP1 || Kind==sinGP2 || Kind==sinBC1 || Kind==sinBI1 || Kind==sinBI2 || Code==(sinSP1|sin40) || Code==(sinSP1|sin70)){
+				cMessageBox.ShowMessageEvent("Este item n\343o pode ser usado na arena.");
+				return;
+			}
+		}
 		//복주머니를 퍼즐로 바꾼다
 		if((InvenItem[SelectInvenItemIndex-1].sItemInfo.CODE & sinITEM_MASK2) == sinPZ1 || (InvenItem[SelectInvenItemIndex-1].sItemInfo.CODE & sinITEM_MASK2) == sinPZ2){
 			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.PotionCount <= 1){
@@ -1608,7 +1617,7 @@ void cINVENTORY::RButtonDown(int x , int y)
 					return;
 				}
 			}
-			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.Level > sinChar->Level)return;
+			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.Level > sinChar->Level){ cMessageBox.ShowMessageEvent("N\355vel insuficiente para usar este item."); return; }
 	
 			//클랜 크리스탈은 클랜원만 사용할수있다 
 			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.CODE  == (sinGP1|sin10) ||
@@ -1623,8 +1632,12 @@ void cINVENTORY::RButtonDown(int x , int y)
 				}
 			}
 			if(!sinItemPickUpDelayFlag){ //무한으로 사용할수있음을 방지한다
+				int Count = InvenItem[SelectInvenItemIndex-1].sItemInfo.PotionCount;
 				InvenItem[SelectInvenItemIndex-1].sItemInfo.PotionCount = 100;
-				sinThrowItemToFeild(&InvenItem[SelectInvenItemIndex-1]);
+				if(!sinThrowItemToFeild(&InvenItem[SelectInvenItemIndex-1])){	// refused: the crystal stays
+					InvenItem[SelectInvenItemIndex-1].sItemInfo.PotionCount = Count;
+					return;
+				}
 				InvenItem[SelectInvenItemIndex-1].Flag = 0;
 				cInvenTory.CheckWeight();//무게를 보정해준다
 				ReFormInvenItem();
@@ -1644,7 +1657,7 @@ void cINVENTORY::RButtonDown(int x , int y)
 				return;
 			}
 
-			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.Level > sinChar->Level)return;
+			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.Level > sinChar->Level){ cMessageBox.ShowMessageEvent("N\355vel insuficiente para usar este item."); return; }
 			
 			if(!sinItemPickUpDelayFlag){ //무한으로 사용할수있음을 방지한다
 			InvenItem[SelectInvenItemIndex-1].sItemInfo.PotionCount = 100;
@@ -1674,13 +1687,16 @@ void cINVENTORY::RButtonDown(int x , int y)
 		/////////공성전 전용 아이템 
 		if((InvenItem[SelectInvenItemIndex-1].CODE &sinITEM_MASK2 ) == sinBC1)
 		{ 
+			haCastleSkillUseFlag = 0;	// used up only if this click sets it
 			if(lpCurPlayer->OnStageField>=0 && StageField[lpCurPlayer->OnStageField]->FieldCode!=rsCASTLE_FIELD &&
 				(InvenItem[SelectInvenItemIndex-1].CODE &sinITEM_MASK3)<=sin16)  // 박재원 - 부스터 아이템은 공성필드외에도 사용할 수 있다.
 			{
+				cMessageBox.ShowMessageEvent("Este item s\363 pode ser usado no Bless Castle.");
 				return ;
 			}
 		
 			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.CODE==(sinBC1|sin05)){
+				cMessageBox.ShowMessage(MESSAGE_NO_USE_ITEM);
 				return ;
 			}
 			for(i = 0; i < 16 ; i++){ 
@@ -1718,8 +1734,10 @@ void cINVENTORY::RButtonDown(int x , int y)
 				/*if( (InvenItem[SelectInvenItemIndex-1].CODE &sinITEM_MASK2 ) == sinBI2 )  
 					return;*/
 				for(int i=0;i<3;i++){
-					if(InvenItem[SelectInvenItemIndex-1].sItemInfo.CODE == dwNotUseVillageItemCODE[i])
+					if(InvenItem[SelectInvenItemIndex-1].sItemInfo.CODE == dwNotUseVillageItemCODE[i]){
+						cMessageBox.ShowMessageEvent("Este item n\343o pode ser usado na cidade.");
 						return;
+					}
 				}
 			}
 			//--------------------------------------------------------------------------------------------------------------
@@ -7649,7 +7667,7 @@ int cINVENTORY::ReFormInvenItem()
 }
 
 //돈을 셋팅할수있는지를 체크한다 
-int cINVENTORY::CheckMoneyLimit(int Money)
+int cINVENTORY::CheckMoneyLimit(int Money , int Quiet)
 {
 
 	int CheckMoney = 0;  
@@ -7682,7 +7700,7 @@ int cINVENTORY::CheckMoneyLimit(int Money)
 		}
 	}
 
-	cMessageBox.ShowMessage(MESSAGE_OVER_MONEY);
+	if(!Quiet)cMessageBox.ShowMessage(MESSAGE_OVER_MONEY);
 	return FALSE;
 
 /*
@@ -9169,6 +9187,8 @@ int cINVENTORY::CheckInvenEmpty(sITEM *pItem)
 	//돈과경험치는 공간을 체크하지않는다
 	if(pItem->CODE == (sinGG1|sin01)||pItem->CODE == (sinGG1|sin02))return TRUE;
 
+	ChangeSpecialItem(2);	// while the quest page shows, the bag's items are off the box and it looks empty
+
 	char szFilePath[256];
 	for(int j=0 ; j < MAX_ITEM ; j++){
 		if(pItem->CODE == sItem[j].CODE){	
@@ -9234,6 +9254,9 @@ int cINVENTORY::SetInvenToItemInfo(sITEMINFO *pItemInfo)
 	if(LoadItemImage(pItemInfo , &TempItem)){
 		if(cInvenTory.CheckRequireItemToSet(&TempItem)){         //곧바로 셋팅될수있는지를 체크한다  
 			if(!cInvenTory.AutoSetInvenItem(&TempItem,1)){
+				// no room after all, and the server has handed it over: to the ground, as sinSetInvenItem does
+				if(TempItem.sItemInfo.PotionCount <= 0)TempItem.sItemInfo.PotionCount = 1;
+				sinThrowItemToFeild(&TempItem);
 				TempItem.Flag = 0;
 				return FALSE;
 			}

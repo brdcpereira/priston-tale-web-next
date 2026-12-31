@@ -16,7 +16,8 @@ int AutoHunt_SkillUse( int index );				// 0: never; a buff: 1; an attack: with t
 void AutoHunt_SkillStep( int index , int step );
 int AutoHunt_Drop( int kind );					// picked up from the ground?
 void AutoHunt_DropFlip( int kind );
-int AutoHunt_BagFull();
+int AutoHunt_SkillClash( int index );			// a chosen buff that cancels an earlier chosen one: not cast with it
+const char *AutoHunt_Status();					// in Portuguese, for the window
 struct sSKILL *AutoHunt_Skill();				// the skill of the coming attack (PlayPat3D), or 0
 void AutoHunt_Main();
 

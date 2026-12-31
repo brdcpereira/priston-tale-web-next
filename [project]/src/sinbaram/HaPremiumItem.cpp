@@ -803,22 +803,22 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 19:  // pluto 뱀피릭 커스핏 3시간
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::VAMPIRIC_CUS,SINITEM_TIME_3HOURS,true,UpKeepItemName[2]);
-			SetVampiricCuspidTime(SINITEM_TIME_3HOURS);
+			if(haCastleSkillUseFlag) SetVampiricCuspidTime(SINITEM_TIME_3HOURS);
 		break;
 		case 20:  // pluto 뱀피릭 커스핏 1일
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::VAMPIRIC_CUS,SINITEM_TIME_ONEDAY,true,UpKeepItemName[2]);
-			SetVampiricCuspidTime(SINITEM_TIME_ONEDAY);
+			if(haCastleSkillUseFlag) SetVampiricCuspidTime(SINITEM_TIME_ONEDAY);
 		break;
 		case 21:  // pluto 마나 리차징 포션 3시간
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::MANA_RECHAR_P,SINITEM_TIME_3HOURS,true,UpKeepItemName[3]);
-			SetManaRechargingPTime(SINITEM_TIME_3HOURS);
+			if(haCastleSkillUseFlag) SetManaRechargingPTime(SINITEM_TIME_3HOURS);
 		break;
 		case 22:  // pluto 마나 리차징 포션 1일
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::MANA_RECHAR_P,SINITEM_TIME_ONEDAY,true,UpKeepItemName[3]);	
-			SetManaRechargingPTime(SINITEM_TIME_ONEDAY);
+			if(haCastleSkillUseFlag) SetManaRechargingPTime(SINITEM_TIME_ONEDAY);
 		break;
 		case 23:  //폭죽
 			haCastleSkillUseFlag = 1;		
@@ -1206,7 +1206,7 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 99:	// 박재원 - 빌링 도우미 펫 추가(테리)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_TERRY, SINITEM_TIME_30DAY, true, UpKeepItemName[7], 30, 3);
-			sinChar->GravityScroolCheck[1] = 1;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 1;
 			break;
 		case 100:	// 박재원 - 빌링 도우미 펫 추가(넵시스)
 			haCastleSkillUseFlag = 1;
@@ -1219,13 +1219,13 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 102:	// 박재원 - 빌링 도우미 펫 추가(무트)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_MUTE, SINITEM_TIME_30DAY, true, UpKeepItemName[10], 30, 3);
-			sinChar->GravityScroolCheck[1] = 2;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 2;
 			break;
 
 		case 103:	// 장별 - 빌링 도우미 펫 추가(테리) // 1일
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_TERRY, SINITEM_TIME_ONEDAY, true, UpKeepItemName[7], 30, 3);
-			sinChar->GravityScroolCheck[1] = 1;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 1;
 			break;
 		case 104:	// 장별 - 빌링 도우미 펫 추가(넵시스)
 			haCastleSkillUseFlag = 1;
@@ -1238,7 +1238,7 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 106:	// 장별 - 빌링 도우미 펫 추가(무트)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_MUTE, SINITEM_TIME_ONEDAY, true, UpKeepItemName[10], 30, 3);
-			sinChar->GravityScroolCheck[1] = 2;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 2;
 			break;
 		
 		case 107:   // 장별 - 경험치증가 포션(100% 1시간)
@@ -1254,7 +1254,7 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 109:	// 장별 - 빌링 도우미 펫 추가(테리)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_TERRY, SINITEM_TIME_SEVENDAY, true, UpKeepItemName[7], 30, 3);
-			sinChar->GravityScroolCheck[1] = 1;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 1;
 			break;
 		case 110:	// 장별 - 빌링 도우미 펫 추가(넵시스)
 			haCastleSkillUseFlag = 1;
@@ -1267,7 +1267,7 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 112:	// 장별 - 빌링 도우미 펫 추가(무트)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_MUTE, SINITEM_TIME_SEVENDAY, true, UpKeepItemName[10], 30, 3);
-			sinChar->GravityScroolCheck[1] = 2;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 2;
 		break;
 		case 113:	// 박재원 - 에이징 마스터(2차) - 암릿
 			haCastleSkillUseFlag = UseAgingMaster(3);
@@ -1304,7 +1304,7 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 117:	// 장별 - 빌링 도우미 펫 추가(테리 1시간) 
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_TERRY, SINITEM_TIME_1HOURS, true, UpKeepItemName[7], 30, 3);
-			sinChar->GravityScroolCheck[1] = 1;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 1;
 			break;
 		case 118:	// 장별 - 빌링 도우미 펫 추가(넵시스 1시간)
 			haCastleSkillUseFlag = 1;
@@ -1317,7 +1317,7 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 120:	// 장별 - 빌링 도우미 펫 추가(무트 1시간)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::HELP_PET_MUTE, SINITEM_TIME_1HOURS, true, UpKeepItemName[10], 30, 3); 
-			sinChar->GravityScroolCheck[1] = 2;
+			if(haCastleSkillUseFlag) sinChar->GravityScroolCheck[1] = 2;
 		break;
 
 		case 121:   // 장별 - 써드 아이즈(1시간)
@@ -1338,13 +1338,13 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 124:  // 장별 - 뱀피릭 커스핏(1시간)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::VAMPIRIC_CUS,SINITEM_TIME_1HOURS,true,UpKeepItemName[2]);
-			SetVampiricCuspidTime(SINITEM_TIME_1HOURS);
+			if(haCastleSkillUseFlag) SetVampiricCuspidTime(SINITEM_TIME_1HOURS);
 		break;
 		
 		case 125:  // 장별 - 마나 리차징 포션(1시간)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::MANA_RECHAR_P,SINITEM_TIME_1HOURS,true,UpKeepItemName[3]);
-			SetManaRechargingPTime(SINITEM_TIME_1HOURS);
+			if(haCastleSkillUseFlag) SetManaRechargingPTime(SINITEM_TIME_1HOURS);
 		break;
 
 		case 126:	// 장별 - 마나 리듀스(1시간)
@@ -1355,19 +1355,19 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 127:  // 장별 - 뱀피릭 커스핏 EX
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::VAMPIRIC_CUS_EX,SINITEM_TIME_1HOURS,true,UpKeepItemName[11]); 
-			SetVampiricCuspidEXTime(SINITEM_TIME_1HOURS);
+			if(haCastleSkillUseFlag) SetVampiricCuspidEXTime(SINITEM_TIME_1HOURS);
 		break;
 
 		case 128:  // 장별 - 뱀피릭 커스핏 EX
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::VAMPIRIC_CUS_EX,SINITEM_TIME_3HOURS,true,UpKeepItemName[11]);
-			SetVampiricCuspidEXTime(SINITEM_TIME_3HOURS);
+			if(haCastleSkillUseFlag) SetVampiricCuspidEXTime(SINITEM_TIME_3HOURS);
 		break;
 
 		case 129:  // 장별 - 뱀피릭 커스핏 EX
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem(nsPremiumItem::VAMPIRIC_CUS_EX,SINITEM_TIME_ONEDAY,true,UpKeepItemName[11]);
-			SetVampiricCuspidEXTime(SINITEM_TIME_ONEDAY);
+			if(haCastleSkillUseFlag) SetVampiricCuspidEXTime(SINITEM_TIME_ONEDAY);
 		break;
 		case 130:	// 석지용 - 믹스쳐 리셋 스톤
 			haCastleSkillUseFlag = 0;
@@ -1382,6 +1382,10 @@ int cHaPremiumItem::UsePremiumItem(int kind)
 		case 133: // 박재원 - 근력 리듀스 포션(7일)
 			haCastleSkillUseFlag = 1;
 			SetUpKeepItem( nsPremiumItem::STAMINA_REDUCE_P, SINITEM_TIME_SEVENDAY, true, UpKeepItemName[12], 30 ); //SINITEM_TIME_SEVENDAY
+			break;
+		case 134: // Field Core (1 day, 7 days): it has no effect yet
+		case 135:
+			cMessageBox.ShowMessageEvent("Este item ainda n\343o est\341 dispon\355vel.");
 			break;
 	}
 	return TRUE;
