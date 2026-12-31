@@ -108,6 +108,7 @@ public:
 	void Load();
 	void Close();
 
+	int	 QuestPanelOpen();
 	int	 Draw();
 	int	 Main();
 	

@@ -924,6 +924,10 @@ void sinNotice_Wheel( int delta )
 
 int sinNotice_LButtonDown()
 {
+	if ( sinQuestMiniShown() && sinNoticeInside( &sinQuestMore ) ) {
+		sinQuest_Show();
+		return TRUE;
+	}
 	if ( sinQuestOpen ) {
 		sinQuestClick();
 		return TRUE;
@@ -1181,6 +1185,7 @@ void sinDraw()
 	sinNoticeDraw();
 	sinOptionDraw();
 	sinShopDraw();
+	sinQuestMiniDraw();
 	sinQuestDraw();
 
 	dsDrawOffsetArray = dsARRAY_TOP;

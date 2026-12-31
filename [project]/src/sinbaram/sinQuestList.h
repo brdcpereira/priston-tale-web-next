@@ -344,3 +344,33 @@ static void sinQuestDraw()
 	lpDDSBack->ReleaseDC( hdc );
 	dsDrawOffsetArray = OldArray;
 }
+
+// under the small quest panel (bottom-right anchored, like the panel): open the big window
+static RECT	sinQuestMore;
+
+static int sinQuestMiniShown()
+{
+	extern int DispInterface;
+
+	if ( !DispInterface || sinQuestOpen || sinNoticeOpen || sinOptionOpen || sinShopOpen || !InterfaceParty.QuestPanelOpen() )
+		return FALSE;
+	SetRect( &sinQuestMore , WinSizeX-165 , WinSizeY-187 , WinSizeX-35 , WinSizeY-187+NOTICE_BUTTON_H );
+	return TRUE;
+}
+
+static void sinQuestMiniDraw()
+{
+	HDC		hdc;
+	int		OldArray;
+
+	if ( !sinQuestMiniShown() ) return;
+	OldArray = dsDrawOffsetArray;
+	dsDrawOffsetArray = dsARRAY_TOP;
+	sinNoticeSkin( &sinQuestMore );
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	sinNoticeButtonLabel( hdc , &sinQuestMore , "Expandir" );
+	lpDDSBack->ReleaseDC( hdc );
+	dsDrawOffsetArray = OldArray;
+}

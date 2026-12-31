@@ -725,6 +725,12 @@ extern int	PartyButton( int Num , int Button );
 BOOL faceFlag = FALSE;
 BOOL whisperFlag = FALSE;
 BOOL buttonMessageFlag = FALSE;
+// the quest tab of the small panel is up (sinMain.cpp puts the "expand" button under it)
+int HoParty::QuestPanelOpen()
+{
+	return PartyPosState==PARTY_PROCESS && InterfaceParty_KTJ.PmenuN==0;
+}
+
 int HoParty::Draw()
 {
 	/*
