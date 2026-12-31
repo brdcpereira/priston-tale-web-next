@@ -680,7 +680,8 @@ static int	sinShopTyping = 0;				// the search box has the keyboard
 static char	sinShopFind[24];				// searched in every category
 static int	sinShopCount = 0 , sinShopShown[SHOP_CARDS];	// the items on this page
 static char	sinShopMsg[96];
-static RECT	sinShopWindow , sinShopCross , sinShopOk , sinShopCorner , sinShopBox , sinShopPrev , sinShopNext;
+static DWORD	sinShopPostTime = 0;		// asked the Item Distributor at this time, 0: not waiting
+static RECT	sinShopWindow , sinShopCross , sinShopOk , sinShopPost , sinShopCorner , sinShopBox , sinShopPrev , sinShopNext;
 static RECT	sinShopCatRect[PT_SHOP_GROUPS+1] , sinShopCard[SHOP_CARDS] , sinShopBuy[SHOP_CARDS];
 
 // the item's inventory picture, as a material so it can be drawn twice its 22x22 size
@@ -731,7 +732,32 @@ static void sinShopShow()
 	sinShopFind[0] = 0;
 	sinShopConfirm = -1;
 	sinShopMsg[0] = 0;
+	sinShopPostTime = 0;
 	sinShopSend( PT_SHOP_LIST , 0 );
+}
+
+// The Item Distributor from anywhere: the same request the server sends itself when that NPC is
+// clicked. Its answer opens the NPC's own box, one item after the other.
+static void sinShopPostAsk()
+{
+	if ( cTrade.OpenFlag || cWareHouse.OpenFlag || cCraftItem.OpenFlag || cShop.OpenFlag || cMixtureReset.OpenFlag ||
+		cMyShop.OpenFlag || cCharShop.OpenFlag || MyShopSendButton || SmeltingItem.OpenFlag || ManufactureItem.m_OpenFlag ) {
+		lstrcpy( sinShopMsg , "Feche a troca, loja ou armazem antes de retirar." );
+		return;
+	}
+	if ( sinShopPostTime ) return;
+	SendItemExpress( 0 , 0 , TRUE );
+	sinShopPostTime = GetTickCount()|1;
+	lstrcpy( sinShopMsg , "Consultando o Distribuidor..." );
+}
+
+// netplay.cpp: the distributor answered. Its box is under this window: out of its way
+void sinShop_PostAnswer( int Show )
+{
+	if ( !sinShopPostTime ) return;
+	sinShopPostTime = 0;
+	if ( Show ) sinShopOpen = 0;
+	else lstrcpy( sinShopMsg , "Nenhum item para retirar." );
 }
 
 // netplay.cpp: the list, or the answer to a purchase
@@ -761,7 +787,7 @@ void sinShop_Recv( TRANS_PT_SHOP *lpShop )
 	if ( sinShopList.WParam==PT_SHOP_BOUGHT && sinShopList.Paid>0 ) {
 		sinMinusMoney( sinShopList.Paid );	// the server has taken it already
 		SaveGameData();
-		lstrcpy( sinShopMsg , "Comprado! Retire no Distribuidor de Itens." );
+		lstrcpy( sinShopMsg , "Comprado! Clique em DISTRIBUIDOR para retirar." );
 	}
 	if ( sinShopList.WParam==PT_SHOP_NOGOLD ) lstrcpy( sinShopMsg , "Ouro insuficiente." );
 	if ( sinShopList.WParam==PT_SHOP_GONE ) lstrcpy( sinShopMsg , "A lista mudou. Confira os precos." );
@@ -829,6 +855,7 @@ static void sinShopLayout()
 	}
 	SetRect( &sinShopPrev , mid-100 , y+500 , mid-66 , y+500+NOTICE_BUTTON_H );
 	SetRect( &sinShopNext , mid+66 , y+500 , mid+100 , y+500+NOTICE_BUTTON_H );
+	SetRect( &sinShopPost , x+18 , y+500 , x+18+SHOP_SIDE , y+500+NOTICE_BUTTON_H );
 	SetRect( &sinShopOk , WinSizeX/2-80 , y+h-35 , WinSizeX/2+80 , y+h-35+NOTICE_BUTTON_H );
 }
 
@@ -858,7 +885,9 @@ static void sinShopClick()
 		sinShopOpen = 0;
 		return;
 	}
-	if ( !sinShopHave || sinShopBusy ) return;
+	if ( sinShopBusy ) return;
+	if ( sinNoticeInside( &sinShopPost ) ) { sinShopPostAsk(); return; }
+	if ( !sinShopHave ) return;
 	sinShopTyping = sinNoticeInside( &sinShopBox );
 	for( cnt=0;cnt<=sinShopList.Groups;cnt++ ) {
 		if ( !sinNoticeInside( &sinShopCatRect[cnt] ) ) continue;
@@ -906,6 +935,7 @@ static void sinShopDraw()
 	char	szGold[24] , szLine[64] , *szName;
 
 	if ( !sinShopOpen ) return;
+	if ( sinShopPostTime && GetTickCount()-sinShopPostTime>4000 ) sinShop_PostAnswer( FALSE );	// an account without a box gets no answer
 	sinShopLayout();
 	left = sinShopWindow.left;
 	top = sinShopWindow.top;
@@ -936,6 +966,7 @@ static void sinShopDraw()
 	lpD3DDevice->EndScene();
 	for( cnt=0;cnt<sinShopCount;cnt++ ) sinNoticeSkin( &sinShopBuy[cnt] );
 	if ( sinShopPages>1 ) { sinNoticeSkin( &sinShopPrev ); sinNoticeSkin( &sinShopNext ); }
+	sinNoticeSkin( &sinShopPost );
 	sinNoticeSkin( &sinShopOk );
 	for( cnt=0;cnt<sinShopCount;cnt++ ) {
 		if ( !icon[cnt] || !icon[cnt]->lpDDS ) continue;
@@ -1007,6 +1038,7 @@ static void sinShopDraw()
 	}
 	SetRect( &rc , left , sinShopWindow.bottom-60 , sinShopWindow.right , sinShopWindow.bottom-40 );
 	sinNoticeLabel( hdc , &rc , sinShopMsg , RGB(255,240,210) );
+	sinNoticeButtonLabel( hdc , &sinShopPost , "DISTRIBUIDOR" );
 	sinNoticeButtonLabel( hdc , &sinShopOk , "FECHAR" );
 	sinNoticeButtonLabel( hdc , &sinShopCross , "X" );
 	lpDDSBack->ReleaseDC( hdc );
@@ -1103,6 +1135,16 @@ static int sinMapSend()
 	EM_ASM({ window.ptGuide.map( UTF8ToString($0) , $1 , $2 , $3 , $4 ); } , lpField->szNameMap ,
 		rc.left>>FLOATNS , rc.top>>FLOATNS , rc.right>>FLOATNS , rc.bottom>>FLOATNS );
 
+	for( cnt=0;cnt<FIELD_MAX;cnt++ ) {		// areas closed to the character's level: no way leads through them
+		lpTo = &sField[cnt];
+		if ( lpTo->szNameMap[0] && lpTo->LimitLevel>lpCurPlayer->smCharInfo.Level )
+			EM_ASM({ window.ptGuide.level( UTF8ToString($0) , $1 ); } , lpTo->szNameMap , lpTo->LimitLevel );
+		for( out=0;out<lpTo->WarpGateCount;out++ ) {
+			sWARPGATE *lpGate = &lpTo->WarpGate[out];
+			if ( lpGate->OutGateCount && lpGate->OutGate[0].lpsField!=lpTo && lpGate->LimitLevel>lpCurPlayer->smCharInfo.Level )
+				EM_ASM({ window.ptGuide.level( UTF8ToString($0) , $1 ); } , lpGate->OutGate[0].lpsField->szNameMap , lpGate->LimitLevel );
+		}
+	}
 	for( cnt=0;cnt<lpField->GateCount;cnt++ ) {
 		lpTo = lpField->FieldGate[cnt].lpsField;
 		if ( lpTo ) EM_ASM({ window.ptGuide.exit( $0 , $1 , UTF8ToString($2) , 0 ); } ,
@@ -1153,7 +1195,7 @@ static void sinMapDraw()
 	result = EM_ASM_INT({ return window.ptGuide.frame( $0 , $1 , $2 ); } ,
 		lpCurPlayer->pX>>FLOATNS , lpCurPlayer->pZ>>FLOATNS , lpCurPlayer->Angle.y&ANGCLIP );
 	if ( result!=1 ) sinMapOpen = 0;
-	if ( result==3 ) AutoWalk_Start( EM_ASM_INT({ return window.ptGuide.goal[0]; }) , EM_ASM_INT({ return window.ptGuide.goal[1]; }) );		// "Ir ate aqui"
+	if ( result==3 ) AutoWalk_Start();		// "Ir ate aqui"
 	if ( result==2 ) SetFullZoomMap( 1 );		// "Mapa-mundi"
 }
 #else

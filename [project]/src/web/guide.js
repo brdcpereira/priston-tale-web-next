@@ -72,6 +72,7 @@
 		'.pg button:hover{color:#fff3b8;filter:brightness(1.25)}.pg button:active{transform:translateY(1px)}' +
 		'.pg .pg-x{position:absolute;right:-6px;top:-6px;width:34px;height:34px;padding:5px;z-index:4}' +
 		'.pg-x svg{display:block;width:100%;height:100%}' +
+		'.pg button:disabled{color:#b3a688;cursor:default;filter:none;transform:none}' +
 		'.pg-go{position:absolute;z-index:9;width:0;height:0}.pg-go:before{content:"";position:absolute;left:-9px;top:-9px;width:12px;height:12px;border:3px solid #ffd84f;border-radius:50%;box-shadow:0 0 0 2px #1a0c03,inset 0 0 0 2px #1a0c03}' +
 		'.pg-go div{position:absolute;left:0;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:#0b0c0bf2;border:2px solid #9a6440;border-radius:5px;box-shadow:0 0 0 2px #160c06,0 4px 12px #000b}' +
 		'.pg-go button{white-space:nowrap}.pg-go.low div{bottom:auto;top:16px}.pg-go.left div{left:-24px;transform:none}.pg-go.right div{left:auto;right:-24px;transform:none}' +
@@ -227,23 +228,53 @@
 		legendEl.style.maxHeight = stage.clientHeight - 40 + 'px';
 	}
 
-	// a click on the player's own area: offer to walk there (AutoWalk.cpp)
+	// ---- walking to a place of any area: AutoWalk.cpp does it in legs, from exit to exit
+	var trip = null, limits = {};
+	function bare(key) { return key.replace(/^o_/, ''); }
+	// [areas left to cross, distance, exit] of the exit to take next from an area at x, z; undefined: no way
+	function exitTo(from, to, x, z, shut) {
+		function open(e) { return shut.indexOf(e) < 0 && !limits[e[0]]; }
+		function hops(key) {
+			var seen = {}, list = [key], n = 0;
+			for (seen[key] = 1; list.length; n++) {
+				if (seen[to]) return n;
+				list = list.reduce(function (out, k) {
+					((ways && ways[k]) || []).filter(open).forEach(function (e) { if (!seen[e[0]]) { seen[e[0]] = 1; out.push(e[0]); } });
+					return out;
+				}, []);
+			}
+			return seen[to] ? n : Infinity;
+		}
+		return ((ways && ways[from]) || []).filter(open).map(function (e) { return [hops(e[0]), Math.hypot(e[1] - x, e[2] - z), e]; })
+			.filter(function (v) { return v[0] < Infinity; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })[0];
+	}
+	function denied(to) {		// why one cannot walk to an area, '' when one can
+		var from = bare(own.key);
+		if (from === to || exitTo(from, to, 0, 0, [])) return '';
+		return limits[to] ? 'Exige nível ' + limits[to] : 'Sem caminho a pé daqui';
+	}
+	function walkTo(to, goal) {		// goal: [x, z], or null for just inside the area
+		trip = { to: to, goal: goal, shut: [], away: to !== bare(own.key) };
+		result = 3; hide();
+	}
+
+	// a click on an area: offer to walk there
 	var goEl = null;
 	function pick(e) {
 		if (goEl && goEl.contains(e.target)) return;
 		if (goEl) { goEl.remove(); goEl = null; }
-		if (!map || map !== own) return;
+		if (!map || !own) return;
+		var to = bare(map.key), why = denied(to);
 		var r = mapEl.getBoundingClientRect(), v = view(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
 		if (px < 0 || px > 1 || py < 0 || py > 1) return;
 		goEl = add(mapEl, 'pg-go' + (py < .2 ? ' low' : '') + (px < .2 ? ' left' : px > .8 ? ' right' : ''));
 		place(goEl, [px * 100, py * 100]);
 		var bar = add(goEl, '');
-		[['Ir até aqui', function () {
-			window.ptGuide.goal = [Math.round(v.l + px * (v.r - v.l)), Math.round(v.b - py * (v.b - v.t))];
-			result = 3; hide();
-		}], ['Cancelar', function () { goEl.remove(); goEl = null; }]].forEach(function (b) {
+		[[why || 'Ir até aqui', function () {
+			walkTo(to, [Math.round(v.l + px * (v.r - v.l)), Math.round(v.b - py * (v.b - v.t))]);
+		}, why], ['Cancelar', function () { goEl.remove(); goEl = null; }]].forEach(function (b) {
 			var el = bar.appendChild(document.createElement('button'));
-			el.textContent = b[0]; el.onclick = b[1];
+			el.textContent = b[0]; el.onclick = b[1]; el.disabled = !!b[2];
 		});
 	}
 
@@ -488,6 +519,14 @@
 				people.slice(0, 14).forEach(function (n) { line(n[0], (TYPES[n[1]] || TYPES.other)[2]); });
 				if (people.length > 14) line('e mais ' + (people.length - 14));
 			}
+			if (own && bare(own.key) !== key) {
+				var why = denied(key), go = side.appendChild(document.createElement('button'));
+				go.textContent = why || 'Ir até lá'; go.disabled = !!why;
+				go.onclick = function () {		// in a town: to the NPC nearest its middle
+					var c = a.c, spots = /^village|^pilai|^ice_ura/.test(key) && c ? people.map(function (n) { return [n[2], n[3]]; }) : [];
+					walkTo(key, spots.sort(function (p, q) { return Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(q[0] - c[0], q[1] - c[1]); })[0] || null);
+				};
+			}
 			if (a.r && crops && crops[key]) {
 				var b = side.appendChild(document.createElement('button')); b.textContent = 'Abrir mapa';
 				b.onclick = function () { api.show(false); showArea(own && own.key.replace(/^o_/, '') === key ? own : { key: key, l: a.r[0], t: a.r[1], r: a.r[2], b: a.r[3], exits: [] }); };
@@ -609,6 +648,7 @@
 		map: function (path, l, t, r, b) {
 			if (!box && !build()) return;
 			own = { key: keyOf(path), l: l, t: t, r: r, b: b, exits: [] };
+			limits = {};
 			result = 1;
 			last = performance.now();
 			loadLists();
@@ -642,11 +682,31 @@
 			return result;
 		},
 		close: function () { result = 0; hide(); },
+		level: function (path, level) { var k = bare(keyOf(path)); limits[k] = Math.max(limits[k] || 0, level); },	// an area closed to the player
+		// AutoWalk.cpp: the next leg. from: 0 the start, 1 out of the last exit, 2 that exit cannot be reached.
+		// Returns 0 no way, 1 walk to goal, 2 to a passage, 3 to a portal, 4 arrived
+		leg: function (from, path, x, z) {
+			if (!trip) return 0;
+			if (from === 0) trip.at = bare(keyOf(path));
+			if (from === 1) trip.at = bare(trip.exit[0]);
+			if (from === 2) trip.shut.push(trip.exit);
+			if (trip.at === trip.to) {
+				if (trip.goal) this.goal = trip.goal;
+				return trip.goal ? 1 : 4;
+			}
+			var next = exitTo(trip.at, trip.to, x, z, trip.shut);
+			if (!next || (from === 2 && next[0] > trip.left)) return 0;		// another door to the same place, not a tour of the world
+			trip.left = next[0];
+			trip.exit = next[2];
+			this.goal = [trip.exit[1], trip.exit[2]];
+			return trip.exit.length < 4 ? 3 : 2;
+		},
+		here: function (path) { return trip && trip.at === bare(keyOf(path)) ? 1 : 0; },
 		goal: [0, 0]
 	};
 
 	// ---- the walk to that point: AutoWalk.cpp tells how it goes
-	var WALK = [null, ['Caminhando até o destino selecionado, para cancelar ', 'ESC'], ['Não há caminho até esse ponto'], ['Você chegou ao destino']];
+	var WALK = [null, ['Caminhando até ', 'ESC'], ['Não há caminho até esse ponto'], ['Você chegou ao destino']];
 	var walkEl = null, walkTimer = 0;
 	window.ptWalk = function (what) {
 		var stage = document.querySelector('.pt-stage'), text = WALK[what];
@@ -661,7 +721,7 @@
 			walkEl.setAttribute('role', 'status');
 		}
 		clearTimeout(walkTimer);
-		walkEl.textContent = text ? text[0] : '';
+		walkEl.textContent = text ? what === 1 ? text[0] + (trip && trip.away ? areaName(trip.to) : 'o destino selecionado') + ', para cancelar ' : text[0] : '';
 		if (text && text[1]) walkEl.appendChild(document.createElement('b')).textContent = text[1];
 		walkEl.style.display = text ? '' : 'none';
 		if (what > 1) walkTimer = setTimeout(function () { walkEl.style.display = 'none'; }, 2500);

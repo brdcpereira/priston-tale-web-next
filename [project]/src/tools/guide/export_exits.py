@@ -20,6 +20,7 @@ from export_world import fields  # noqa: E402
 
 UNIT = 32           # game units per cell
 STEP = 40           # the most two grounds differ in height where one walks across
+LEVEL = 4           # and where they are one ground
 NEAR = 2500         # a passage this far from the gate is another one
 AROUND = 20         # cells around the passage that tell its direction
 
@@ -64,10 +65,14 @@ def walkable(out):
     return {c: out[c] for c in best}
 
 
+def gap(a, b, c):
+    """The difference in height between cell c of a and the ground of b next to it."""
+    return min(abs(b.get((c[0] + dx, c[1] + dy), 1e9) - a[c]) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+
+
 def passages(a, b):
     """Groups of cells of a that touch the ground of b."""
-    touch = {c for c, h in a.items() for dx in (-1, 0, 1) for dy in (-1, 0, 1)
-             if abs(b.get((c[0] + dx, c[1] + dy), 1e9) - h) < STEP}
+    touch = {c for c in a if gap(a, b, c) < STEP}
     out = []
     while touch:
         todo, group = [touch.pop()], []
@@ -108,7 +113,8 @@ def main(folder, field_cpp, target):
                 continue
             for a, b in zip(land(n), land(to)):     # a seam can cut the way in two: then any ground
                 found = [(round(math.dist(middle(g), (x / UNIT, z / UNIT)) * UNIT), g) for g in passages(a, b) if len(g) > 2]
-                found.sort(key=lambda g: g[0])
+                # where the two are one ground first (a bridge), not where they just pass close (the ditch under it)
+                found.sort(key=lambda g: (g[0] >= NEAR, sum(gap(a, b, c) < LEVEL for c in g[1]) * 2 < len(g[1]), g[0]))
                 if found and found[0][0] < NEAR:
                     break
             print(area['pic'], '->', areas[to]['pic'], (x, z),
@@ -121,7 +127,8 @@ def main(folder, field_cpp, target):
             near = [middle([c for c in g if math.dist(c, (mx, mz)) < AROUND]) for g in (a, b)]
             dx, dz = near[1][0] - near[0][0], near[1][1] - near[0][1]
             angle = round(math.degrees(math.atan2(-dz, dx)) / 45) * 45
-            here = [round(mx * UNIT), round(mz * UNIT)]
+            # the middle of a bent passage may be a cliff: the ground nearest to it, one walks there
+            here = [v * UNIT for v in min(found[0][1], key=lambda c: math.dist(c, (mx, mz)))]
             out.setdefault(area['pic'], []).append([areas[to]['pic'], *here, angle])
             out.setdefault(areas[to]['pic'], []).append([area['pic'], *here, (angle + 360) % 360 - 180])
         for warp in area['warps']:

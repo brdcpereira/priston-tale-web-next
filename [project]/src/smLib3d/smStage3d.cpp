@@ -656,7 +656,7 @@ static int smMakeTLine( POINT3D *Posi , POINT3D *Angle , int dist , int ObjWidth
 	int width;
 
 	int dist2 = dist+fONE*12;
-	int PosiMinY = fONE*12;
+	int PosiMinY = fONE*12+fONE/2;		// (was 12: the ramp of the bridge from fore-1 to ruin-4 is 12.1 high)
 	int PosiMaxY = ObjHeight-(ObjHeight>>2);
 
 	width = ObjWidth>>2;

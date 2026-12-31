@@ -424,7 +424,7 @@ int ReformSkillInfo();
 int SaveCheckSkill();
 
 //아이템 택배 서비스 수신 요구
-int	SendItemExpress( DWORD	dwItemCode , char *szPassCode );
+int	SendItemExpress( DWORD	dwItemCode , char *szPassCode , int Open=FALSE );
 //아이템 택배 서비스 수신 요구
 int	SendItemExpress( DWORD	dwItemCode );
 

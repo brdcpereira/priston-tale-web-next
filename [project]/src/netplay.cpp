@@ -287,6 +287,7 @@ LPFN_CheckMem	fnChkMem2;
 //경험치와 돈 거래 금액을 토탈에 기록한다
 static int	CompWareHouseMoney = 0;
 
+void sinShop_PostAnswer( int Show );				// sinbaram\sinMain.cpp
 void sinShop_Recv( TRANS_PT_SHOP *lpShop );		// sinbaram\sinMain.cpp
 
 #ifdef PT_WEB
@@ -3889,6 +3890,7 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 				}
 				SaveGameData();
 			}
+			sinShop_PostAnswer( lpTransPostItem->dwItemCode!=0 );
 
 			if ( lpCurPlayer->smCharInfo.Weight[0]>lpCurPlayer->smCharInfo.Weight[1] ) {
 				cMessageBox.ShowMessage(MESSAGE_OVER_WEIGHT);    //무게초과 메세지
@@ -11815,7 +11817,7 @@ int SendPCBangPetDamage( smCHAR *lpChar , int petType )
 
 
 //아이템 택배 서비스 수신 요구
-int	SendItemExpress( DWORD	dwItemCode , char *szPassCode )
+int	SendItemExpress( DWORD	dwItemCode , char *szPassCode , int Open )
 {
 	smTRANS_COMMAND	smTransCommand;
 
@@ -11823,7 +11825,7 @@ int	SendItemExpress( DWORD	dwItemCode , char *szPassCode )
 	smTransCommand.code = smTRANSCODE_ITEM_EXPRESS;
 	smTransCommand.size = sizeof( smTRANS_COMMAND );
 	smTransCommand.WParam = dwItemCode;
-	smTransCommand.SParam = dwItemCode ? 0 : 1;	// no code: "No", ask for the next one
+	smTransCommand.SParam = dwItemCode || Open ? 0 : 1;	// no code: "No", ask for the next one; Open: from the first
 
 	if ( szPassCode )
 		smTransCommand.LParam = GetSpeedSum( szPassCode );
