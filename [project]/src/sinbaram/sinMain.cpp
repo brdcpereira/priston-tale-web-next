@@ -811,12 +811,21 @@ static void sinShopDraw()
 
 // The updates and Premium Shop buttons, right after the HUD's last button (the X). Where the
 // window has no room beside the HUD they are stacked, or else sit at the top of the screen.
+#include "sinQuestList.h"
+
+// Q and the quest button on the bottom bar
+void sinQuest_Show()
+{
+	sinNoticeOpen = sinOptionOpen = sinShopOpen = 0;
+	sinQuestShow();
+}
+
 static void sinCornerDraw()
 {
 	HDC		hdc;
 	int		w1 , w2 , w , x , y , room , OldArray;
 
-	if ( sinNoticeOpen || sinOptionOpen || sinShopOpen ) return;
+	if ( sinNoticeOpen || sinOptionOpen || sinShopOpen || sinQuestOpen ) return;
 	lpDDSBack->GetDC( &hdc );
 	SelectObject( hdc , sinBoldFont );
 	w1 = sinNoticeWidth( hdc , NOTICE_NAME , lstrlen(NOTICE_NAME) )+24;
@@ -857,13 +866,19 @@ static void sinCornerDraw()
 
 int sinNotice_Open()
 {
-	return sinShopOpen || sinOptionOpen || (sinNoticeCount>0 && sinNoticeOpen);
+	return sinShopOpen || sinOptionOpen || sinQuestOpen || (sinNoticeCount>0 && sinNoticeOpen);
 }
 
 int sinNotice_KeyDown( int key )
 {
 	if ( !sinNotice_Open() ) return FALSE;		// open: no key reaches the game
 	if ( key>='1' && key<='3' && !(sinShopOpen && sinShopTyping) ) return FALSE;	// except the potion hotkeys
+	if ( sinQuestOpen ) {
+		if ( key==VK_ESCAPE || key==VK_RETURN || key=='Q' ) sinQuestOpen = 0;
+		if ( key==VK_LEFT || key==VK_PRIOR ) sinQuestTurn( -1 );
+		if ( key==VK_RIGHT || key==VK_NEXT ) sinQuestTurn( 1 );
+		return TRUE;
+	}
 	if ( sinShopOpen ) {
 		if ( key==VK_ESCAPE && sinShopFind[0] ) { sinShopFind[0] = 0; sinShopSearch(); }
 		else if ( key==VK_RETURN && sinShopTyping ) sinShopTyping = 0;
@@ -904,10 +919,15 @@ void sinNotice_Char( int c )
 void sinNotice_Wheel( int delta )
 {
 	if ( sinShopOpen ) sinShopTurn( delta>0 ? -1 : 1 );
+	if ( sinQuestOpen ) sinQuestTurn( delta>0 ? -1 : 1 );
 }
 
 int sinNotice_LButtonDown()
 {
+	if ( sinQuestOpen ) {
+		sinQuestClick();
+		return TRUE;
+	}
 	if ( sinShopOpen ) {		// the Premium Shop takes every click
 		sinShopClick();
 		return TRUE;
@@ -1161,6 +1181,7 @@ void sinDraw()
 	sinNoticeDraw();
 	sinOptionDraw();
 	sinShopDraw();
+	sinQuestDraw();
 
 	dsDrawOffsetArray = dsARRAY_TOP;
 

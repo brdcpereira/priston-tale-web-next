@@ -2716,43 +2716,11 @@ int ShowParty()
 }
 
 //퀘스트 창을 보여준다 
+void sinQuest_Show();		// sinMain.cpp: the Quests window
+
 int ShowQuest()
 {
-	int ls;
-
-	
-	InterfaceParty.qN_Pressf_CLEAR();
-
-	if ( InterfaceParty.PartyPosState==PARTY_START || InterfaceParty.PartyPosState==PARTY_END ) 
-		return FALSE;
-
-	ls = LastPartyMode;
-
-	LastPartyMode = 0;
-
-	if ( InterfaceParty.PartyPosState==PARTY_PROCESS && LastPartyMode!=ls ) {
-		InterfaceParty.Main_menuSet(0);
-		return TRUE;
-	}
-
-	InterfaceParty.InitMenuSet(0);
-	
-	switch(InterfaceParty.PartyPosState){
-	case PARTY_NONE:
-		InterfaceParty.PartyPosState =PARTY_START;
-		//퀘스트 창이 열리면 보드를 닫아준다.
-		haSiegeBoardTempFlag = 1;	
-		break;
-	case PARTY_PROCESS:
-		InterfaceParty.PartyPosState =PARTY_END;
-		haSiegeBoardTempFlag = 0;		
-		break;
-	/*case PARTY_END:
-		InterfaceParty.PartyPosState =PARTY_START;
-		break;*/
-
-	}
-	
+	sinQuest_Show();
 	return TRUE;
 }
 
