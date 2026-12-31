@@ -11,7 +11,7 @@
 	faces.forEach(function (f) {
 		for (var k = 0; k < 3; k++) { var v = V[f[k]]; minx = Math.min(minx, v[0]); maxx = Math.max(maxx, v[0]); minz = Math.min(minz, v[2]); maxz = Math.max(maxz, v[2]); }
 	});
-	var pad = (maxx - minx) * 0.07;
+	var pad = (maxx - minx) * G.pad;
 	minx -= pad; maxx += pad; minz -= pad; maxz += pad;
 	var W = 2200, S = W / (maxx - minx), H = Math.round((maxz - minz) * S);
 	function px(v) { return (v[0] - minx) * S; }
@@ -57,21 +57,27 @@
 			return (t[j] * (1 - tx) + t[j + 1] * tx) * (1 - ty) + (t[j + gw] * (1 - tx) + t[j + gw + 1] * tx) * ty;
 		};
 	}
-	var n1 = noise(260), n2 = noise(70), n3 = noise(3);
+	var n1 = noise(260), n2 = noise(70), n3 = noise(3), grain = noise(2), grain2 = noise(5);
+	var kv = (H - 1) / ((W + H) * .7072);		// the diagonal, squeezed into the noise's range
+	function streak(n, x, y) { return n((x + H - y) * .022, (x + y) * .7071 * kv) - .5; }
 	var img = g.createImageData(W, H), D = img.data;
 	for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
 		i = y * W + x;
-		var t = 1 + (n1(x, y) - .5) * .20 + (n2(x, y) - .5) * .09 + (n3(x, y) - .5) * .05;
+		var t = 1 + (n1(x, y) - .5) * .20 + (n2(x, y) - .5) * .09 + (n3(x, y) - .5) * .06 + streak(grain, x, y) * .12 + streak(grain2, x, y) * .06;
 		var r = 212, gr = 184, bl = 128;
 		if (land[i]) {
 			var up = Math.max(-1, Math.min(1, (Z[i] - ground) / 260));
 			// ground is the lightest paper; what stands above it gets a warm wash
-			if (rock[i]) { r = 214; gr = 184; bl = 126; }
-			else if (up > .28) { r = 204 - 26 * up; gr = 168 - 30 * up; bl = 112 - 28 * up; }
-			else { r = 232; gr = 209; bl = 156; }
+			if (rock[i]) { r = 217; gr = 189; bl = 132; }
+			else if (up > .28) { r = 206 - 16 * up; gr = 174 - 18 * up; bl = 116 - 16 * up; }
+			else { r = 226; gr = 201; bl = 147; }
 			// soft light from the north-west
 			if (x > 2 && y > 2 && land[i - 2 * W - 2] && !rock[i]) t *= 1 + Math.max(-.14, Math.min(.12, (Z[i] - Z[i - 2 * W - 2]) / 420));
 		}
+		if (rock[i] && x > 9 && y > 9 && land[i - 9 * W - 9]) t *= 1 + Math.max(-.20, Math.min(.10, (Z[i] - Z[i - 9 * W - 9]) / 420));
+		// worn, darker edge of the sheet
+		var rim = Math.min(x, y, W - 1 - x, H - 1 - y) + (n2(x, y) - .5) * 70;
+		if (rim < 70) t *= 1 - (70 - Math.max(rim, 0)) / 70 * .24;
 		var vg = Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2));
 		t *= 1 - Math.max(0, vg - .7) * .28;
 		D[4 * i] = r * t; D[4 * i + 1] = gr * t; D[4 * i + 2] = bl * t; D[4 * i + 3] = 255;
@@ -79,7 +85,7 @@
 	g.putImageData(img, 0, 0);
 
 	// ---- strokes -----------------------------------------------------------------------
-	var INK = '#2e1c0c';
+	var INK = '#1f1308';
 	g.lineCap = 'round'; g.lineJoin = 'round';
 	// a pen stroke: the line, slightly unsteady
 	function pen(pts, width, alpha, wob) {
@@ -91,12 +97,29 @@
 		}
 		g.stroke(); g.globalAlpha = 1;
 	}
-	function split(a, b, step) {
-		var n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)), out = [];
-		for (var i = 0; i <= n; i++) out.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
-		return out;
+	// a brush stroke: swells and thins, wanders a little, and ends in points when tapered
+	function brush(pts, width, alpha, wob, taper) {
+		var p = [], total = 0, d = [0];
+		for (var i = 1; i < pts.length; i++) {
+			var a = pts[i - 1], b = pts[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
+			for (var k = i > 1 ? 1 : 0; k <= n; k++) p.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+		}
+		for (i = 1; i < p.length; i++) d.push(total += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+		if (total < 2) return;
+		var f1 = rr(0, 7), f2 = rr(0, 7), f3 = rr(0, 7), l = [], r = [];
+		for (i = 0; i < p.length; i++) {
+			var q = p[Math.max(0, i - 1)], s = p[Math.min(p.length - 1, i + 1)], m = Math.hypot(s[0] - q[0], s[1] - q[1]) || 1;
+			var nx = -(s[1] - q[1]) / m, ny = (s[0] - q[0]) / m;
+			var off = wob * (Math.sin(d[i] / 31 + f1) * .7 + Math.sin(d[i] / 11 + f2) * .4) + rr(-.35, .35);
+			var w = width / 2 * (.78 + .34 * Math.sin(d[i] / 19 + f3) + rr(-.1, .1));
+			if (taper) w *= Math.pow(Math.max(.02, taper === 1 ? 1 - d[i] / total : Math.sin(Math.PI * d[i] / total)), .6);
+			l.push([p[i][0] + nx * (off + w), p[i][1] + ny * (off + w)]);
+			r.push([p[i][0] + nx * (off - w), p[i][1] + ny * (off - w)]);
+		}
+		g.fillStyle = INK; g.globalAlpha = alpha; g.beginPath();
+		l.concat(r.reverse()).forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); });
+		g.closePath(); g.fill(); g.globalAlpha = 1;
 	}
-
 	// hatched shadow on the far side of everything tall (light from the north-west)
 	var shade = new Uint8Array(N);
 	for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
@@ -108,13 +131,13 @@
 			if (land[j] && Z[j] - Z[i] > 45 + s * 3.2) { shade[i] = 1; break; }
 		}
 	}
-	for (var c = 0; c < W + H; c += 7) {		// 45 degree hatch lines
+	for (var c = 0; c < W + H; c += 9) {		// 45 degree hatch lines
 		var from = null;
 		for (x = Math.max(0, c - H + 1); x <= Math.min(W, c); x++) {
 			y = c - x;
 			var on = x < W && y >= 0 && y < H && shade[y * W + x];
 			if (on && !from) from = [x, y];
-			if (!on && from) { if (Math.abs(x - from[0]) > 2) pen([from, [x, y]], 1.3, .55, .6); from = null; }
+			if (!on && from) { if (Math.abs(x - from[0]) > 2) brush([from, [x, y]], rr(1.6, 2.8), rr(.42, .62), .8, 1); from = null; }
 		}
 	}
 
@@ -144,7 +167,7 @@
 	function zAt(x, y) { x |= 0; y |= 0; return x < 0 || y < 0 || x >= W || y >= H ? -1e9 : Z[y * W + x]; }
 	var drawn = new Set();
 	edges.forEach(function (e) {
-		if (G.rock[e.m] || (e.faces > 1 && e.sharp < .22 && !e.mat)) return;
+		if ((e.faces > 1 && e.sharp < .22 && !e.mat)) return;
 		var ax = px(e.a), ay = py(e.a), bx = px(e.b), by = py(e.b), len = Math.hypot(bx - ax, by - ay);
 		if (len < 5) return;
 		var pk = [ax, ay, bx, by].map(function (v) { return Math.round(v / 3); }).join(',');
@@ -154,8 +177,10 @@
 		var steps = Math.ceil(len / 3);
 		function flush() {
 			if (run.length > 1) {
-				var w = step > 130 ? 2.7 : step > 45 ? 1.9 : 1.0, al = step > 45 ? .92 : step > 12 ? .6 : .28;
-				pen(run.length > 2 ? [run[0], run[run.length >> 1], run[run.length - 1]] : run, w, al, .7);
+				var w = step > 130 ? 5.2 : step > 45 ? 3.6 : 1.6, al = step > 45 ? .92 : step > 12 ? .6 : .2;
+				var ends = [run[0], run[run.length - 1]];
+				if (!G.rock[e.m]) brush(ends, w, al, 1.3, 0);
+				else if (e.sharp > .1 && len > 16) brush(ends, 1.6 + Math.min(3.4, e.sharp * 7), .8, 5, 2);	// a crag's rib
 			}
 			run = []; step = 0;
 		}
@@ -176,20 +201,19 @@
 		for (var yy = -8; yy <= 8; yy += 4) for (var xx = -8; xx <= 8; xx += 4) { var v = zAt(x + xx, y + yy); if (v > -1e8) { sum += v; n++; } }
 		return n ? sum / n : ground;
 	}
-	for (y = 6; y < H - 6; y += 11) for (x = 6; x < W - 6; x += 11) {
-		var hx = x + rr(-4, 4), hy = y + rr(-4, 4);
+	for (y = 6; y < H - 6; y += 17) for (x = 6; x < W - 6; x += 17) {
+		var hx = x + rr(-7, 7), hy = y + rr(-7, 7);
 		if (!rock[(hy | 0) * W + (hx | 0)]) continue;
 		var gx = smooth(hx + 7, hy) - smooth(hx - 7, hy), gy = smooth(hx, hy + 7) - smooth(hx, hy - 7), m = Math.hypot(gx, gy);
 		if (m < 4) continue;
-		var dx = -gx / m, dy = -gy / m, len = Math.min(22, 7 + m * .22);
-		// darker on the side away from the light
-		var dark = (dx + dy) > 0;
-		pen([[hx - dx * len / 2, hy - dy * len / 2], [hx + rr(-1.5, 1.5), hy + rr(-1.5, 1.5)], [hx + dx * len / 2, hy + dy * len / 2]], dark ? 1.7 : 1.0, dark ? .72 : .45, .6);
+		var dx = -gx / m, dy = -gy / m, len = Math.min(44, 12 + m * .5);
+		if (dx + dy < .2 && rnd() < .8) continue;		// lit side: mostly bare paper
+		brush([[hx - dx * len / 2, hy - dy * len / 2], [hx + rr(-3, 3), hy + rr(-3, 3)], [hx + dx * len / 2, hy + dy * len / 2]], rr(1.8, 3.2), .62, 1.5, 1);
 	}
 	for (y = 2; y < H - 2; y += 2) for (x = 2; x < W - 2; x += 2) {
 		i = y * W + x;
 		if (rock[i] && (!rock[i - 2] || !rock[i + 2] || !rock[i - 2 * W] || !rock[i + 2 * W])) {
-			g.fillStyle = INK; g.globalAlpha = .7; g.beginPath(); g.arc(x + rr(-.6, .6), y + rr(-.6, .6), rr(.9, 1.7), 0, 7); g.fill(); g.globalAlpha = 1;
+			g.fillStyle = INK; g.globalAlpha = .8; g.beginPath(); g.arc(x + rr(-.6, .6), y + rr(-.6, .6), rr(1.1, 2.5), 0, 7); g.fill(); g.globalAlpha = 1;
 		}
 	}
 
@@ -223,59 +247,58 @@
 		});
 		sm.push(sm[0]);
 		var thin = sm.filter(function (_, i) { return i % 2 === 0 || i === sm.length - 1; });
-		pen(thin, 3.6, .95, 1.1);
-		pen(thin, 1.1, .6, 3.2);
+		brush(thin, 7.5, .95, 2.5, 0);
+		brush(thin, 2, .55, 6, 0);
 		for (var i = 2; i < thin.length - 2; i += 2) {
 			var a = thin[i - 1], b = thin[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
 			var nx = -dy / l, ny = dx / l;
 			if (zAt(thin[i][0] + nx * 9, thin[i][1] + ny * 9) > -1e8) { nx = -nx; ny = -ny; }
-			if (rnd() < .75) {
-				var len = rr(6, 20);
-				pen([[thin[i][0] + nx * 3, thin[i][1] + ny * 3], [thin[i][0] + nx * len + rr(-3, 3), thin[i][1] + ny * len + rr(2, 8)]], rr(.8, 1.6), .55, .5);
+			if (rnd() < .22) {
+				var len = rr(14, 46);
+				brush([[thin[i][0] + nx * 3, thin[i][1] + ny * 3], [thin[i][0] + nx * len + rr(-3, 3), thin[i][1] + ny * len + rr(2, 12)]], rr(2, 4.5), .75, 2, 1);
 			}
 		}
 	});
 
-	// ---- mountains on the empty paper ----------------------------------------------------
+	// ---- mountains on the empty paper: a few large ones, ridges running down and forking ---
 	function free(x, y, r) {
-		for (var yy = y - r; yy <= y + r * .4; yy += 10) for (var xx = x - r; xx <= x + r; xx += 10)
+		for (var yy = y - r * .25; yy <= y + r; yy += 12) for (var xx = x - r; xx <= x + r; xx += 12)
 			if (xx >= 0 && yy >= 0 && xx < W && yy < H && land[(yy | 0) * W + (xx | 0)]) return false;
 		return true;
 	}
+	function open(x, y) { x |= 0; y |= 0; return x < 0 || y < 0 || x >= W || y >= H || !land[y * W + x]; }
+	function ridge(x, y, dir, len, width, depth) {
+		var pts = [[x, y]], step = 16, turn = 0;
+		for (var s = 0; s < len; s += step) {
+			turn = turn * .5 + rr(-.42, .42);
+			dir += turn * .55 + (Math.PI / 2 - dir) * .015;
+			x += Math.cos(dir) * step; y += Math.sin(dir) * step * .8;
+			if (!open(x + Math.cos(dir) * 26, y + Math.sin(dir) * 26)) break;		// stops short of the land
+			pts.push([x, y]);
+			if (depth < 2 && s > len * .15 && rnd() < (depth ? .06 : .15)) {
+				var side = rnd() < .5 ? -1 : 1;
+				ridge(x, y, dir + side * rr(.45, .95), (len - s) * rr(.35, .7), width * .62, depth + 1);
+			}
+		}
+		if (pts.length > 2) brush(pts, width, .88, 2, 1);
+	}
 	var peaks = [];
-	var ranges = noise(430);
-	for (var tries = 0; tries < 14000 && peaks.length < 210; tries++) {
-		var p = { x: rr(0, W), y: rr(30, H + 20) };
-		var high = ranges(Math.max(0, Math.min(W - 1, p.x)), Math.max(0, Math.min(H - 1, p.y)));
-		if (high < .5 && rnd() > .012) continue;		// open paper between the ranges
-		p.r = high < .5 ? rr(18, 34) : rr(30, 60) + (high - .5) * rr(90, 190);
-		if (!free(p.x, p.y, p.r + 4)) continue;
-		if (peaks.some(function (q) { return Math.hypot(q.x - p.x, (q.y - p.y) * 1.7) < (q.r + p.r) * .52; })) continue;
+	for (var tries = 0; tries < 6000 && peaks.length < 11; tries++) {
+		var p = { x: rr(W * .02, W * .98), y: rr(H * .03, H * .93), r: tries < 4000 ? rr(260, 420) : rr(130, 200) };
+		if (!free(p.x, p.y, p.r * .62)) continue;
+		if (peaks.some(function (q) { return Math.hypot(q.x - p.x, (q.y - p.y) * 1.2) < (q.r + p.r) * .82; })) continue;
 		peaks.push(p);
 	}
-	peaks.sort(function (a, b) { return a.y - b.y; }).forEach(function (p) {
-		var top = [p.x + rr(-.2, .2) * p.r, p.y - p.r * rr(.65, .95)];
-		var left = [p.x - p.r, p.y + rr(-5, 8)], right = [p.x + p.r, p.y + rr(-5, 8)];
-		function ridge(a, b, n, amp) {
-			var out = [a];
-			for (var i = 1; i < n; i++) out.push([a[0] + (b[0] - a[0]) * i / n + rr(-amp, amp), a[1] + (b[1] - a[1]) * i / n + rr(-amp, amp)]);
-			out.push(b);
-			return out;
+	peaks.forEach(function (p) {
+		var n = p.r > 200 ? 5 : 4, big = p.r > 200 ? 9 : 6;
+		for (var k = 0; k < n; k++) {
+			var shoulder = k === 0 || k === n - 1;
+			ridge(p.x, p.y, .3 + (Math.PI - .6) * (k + (shoulder ? .5 * (k ? 1.7 : .3) : rr(.2, .8))) / n, p.r * (shoulder ? rr(1.1, 1.5) : rr(.45, .9)), shoulder ? big : big * .7, 0);
 		}
-		var up = ridge(left, top, 6, p.r * .055), down = ridge(top, right, 6, p.r * .055);
-		g.beginPath();
-		up.concat(down).forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); });
-		g.fillStyle = 'rgba(214,187,131,.94)'; g.fill();
-		pen(up, 1.8, .8, .8);
-		pen(down, 2.3, .85, .8);
-		var spine = ridge(top, [p.x + rr(-.1, .35) * p.r, p.y], 5, p.r * .07);
-		pen(spine, 1.3, .65, .8);
-		for (var i = 0; i < p.r / 5; i++) {		// hatching on the dark side
-			var t = rr(.08, .95), a = spine[Math.min(spine.length - 1, Math.round(t * (spine.length - 1)))];
-			var b = down[Math.min(down.length - 1, Math.round(t * (down.length - 1)))];
-			pen([[a[0] + 2, a[1] + rr(0, 6)], [a[0] + (b[0] - a[0]) * rr(.4, .85), a[1] + (b[1] - a[1]) * rr(.4, .85) + rr(6, 14)]], 1.1, .45, .5);
+		for (k = 0; k < p.r / 9; k++) {		// strokes under the summit, on the dark side
+			var a = rr(.35, 1.25), d = rr(.08, .5) * p.r, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * .8, l = rr(14, 46);
+			brush([[x, y], [x + l * .55, y + l]], rr(1.5, 2.6), .5, 1.5, 1);
 		}
-		pen([[p.x - p.r * .55, p.y - p.r * .12], [p.x - p.r * .3, p.y - p.r * .32]], 1, .4, .6);
 	});
 	// pebbles and paper fibres
 	for (i = 0; i < 2600; i++) {

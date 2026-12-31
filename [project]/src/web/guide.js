@@ -1,6 +1,6 @@
 // guide.js - the "Mapa Guia" window over the game (key M). sinMain.cpp only feeds it: the
 // area, its exits and where the player is. The drawing (data/guide/<map>.png, made by
-// tools/guide/parchment.py, with the part of the map it kept in data/guide/crop.json) and
+// tools/guide, with the part of the map it kept in data/guide/crop.json) and
 // the NPC list (data/guide/npc.json, made by tools/guide/export_npc.py) are files on the site.
 (function () {
 	var NAMES = {
@@ -43,37 +43,64 @@
 	function icon(type) {
 		return '<svg viewBox="0 0 24 24" fill="none" stroke="#33200c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' + TYPES[type][0] + '"/></svg>';
 	}
+	// what the map writes over a marker; the NPC's own name is in the tooltip
+	var ROLE = { equip: 'Armas', shop: 'Mercador', storage: 'Armazém', craft: 'Forja', master: 'Mestre', quest: 'Missões', helper: 'Ajudante', teleport: 'Teleporte', clan: 'Clã' };
+	function role(type, name) { return /^Ferreir/.test(name) ? 'Ferreiro' : ROLE[type]; }
+	var ARROW = '<svg viewBox="0 0 40 40"><path d="M3 7L38 20 3 33l8-13z" fill="#ffc62e" stroke="#2a1800" stroke-width="2.500" stroke-linejoin="round"/><path d="M6 10l28 10H13z" fill="#fff0a0"/></svg>';
+	var ME = '<svg viewBox="0 0 30 30"><path d="M15 2l10 25-10-6-10 6z" fill="#5fd6dc" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 5v15l-7 4z" fill="#b9f4f4"/></svg>';
+	var PORTAL = '<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round"><circle cx="24" cy="24" r="21" fill="#0d2b3f" stroke="#e8d9a4" stroke-width="3"/>' +
+		'<path d="M24 9a15 15 0 1 1-15 15M24 15a9 9 0 1 1-9 9M24 20a4 4 0 1 1-4 4" stroke="#6fe3f5" stroke-width="3"/></svg>';
+	var LEATHER = 'repeating-linear-gradient(45deg,#0000 0 3px,#00000014 3px 4px),repeating-linear-gradient(-45deg,#0000 0 3px,#ffffff08 3px 4px),';
 	var CSS =
-		'.pg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;display:none;flex-direction:column;gap:8px;' +
-		'padding:10px 14px 12px;background:linear-gradient(#2b2115,#17110a);border:2px solid #a8864a;border-radius:6px;' +
-		'box-shadow:0 0 0 2px #0b0805,0 12px 40px #000c;color:#f0e3c2;font:13px/1.3 Georgia,serif;user-select:none;max-width:98%}' +
-		'.pg-title{text-align:center;font-size:18px;letter-spacing:1px;color:#ffe9a8;text-shadow:0 1px 2px #000}' +
-		'.pg button{font:inherit;color:#f0e3c2;background:linear-gradient(#4a3a22,#2a2013);border:1px solid #a8864a;border-radius:3px;padding:4px 14px;cursor:pointer}' +
-		'.pg button:hover{border-color:#ffe9a8}' +
-		'.pg .pg-x{position:absolute;right:8px;top:8px;padding:0 8px;font-size:18px}' +
-		'.pg-area{position:absolute;right:8px;top:8px;z-index:3;min-width:150px;padding:6px 14px 7px;background:#0e150fe8;border:1px solid #8c7440}' +
-		'.pg-area b{display:block;font-size:17px;color:#ffd96a}.pg-area span{color:#bfe6a8;font-weight:bold}' +
-		'.pg-body{display:flex;gap:10px;justify-content:center}' +
-		'.pg-map{position:relative;overflow:hidden;background:#d9c493;border:1px solid #6d5630}' +
+		'.pg{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;gap:14px;pointer-events:none;' +
+		'color:#f4ead0;font:14px/1.3 Georgia,serif;user-select:none}' +
+		'.pg-win,.pg-legend{pointer-events:auto}' +
+		// frame: copper bevel around a dark window
+		'.pg-win{position:relative;margin-top:20px;padding:26px 16px 0;background:#0b0c0bf2;border:7px solid;border-color:#9a6440 #5a3420 #4a2a19 #83522f;border-radius:7px;' +
+		'box-shadow:inset 0 0 0 2px #1c0f07,inset 0 0 0 3px #7a4e2f,0 0 0 2px #160c06,0 14px 44px #000d}' +
+		'.pg-title{position:absolute;left:50%;top:-27px;transform:translateX(-50%);width:min(290px,60%);height:38px;box-sizing:border-box;text-align:center;' +
+		'font:bold 19px/32px Georgia,serif;letter-spacing:1.500px;color:#ffd84f;text-shadow:0 2px 2px #000,0 0 6px #000;' +
+		'background:linear-gradient(#4d5a48,#20271f 45%,#12160f 55%,#39442f);border:3px solid;border-color:#7c8a6b #333d2c #262e20 #67745a;border-radius:4px;box-shadow:0 0 0 2px #0a0d08,0 4px 10px #000a}' +
+		'.pg-title:before,.pg-title:after{content:"";position:absolute;top:9px;width:11px;height:11px;transform:rotate(45deg);background:radial-gradient(#d6ff7a,#5d9a1e 60%,#24430a);border:2px solid #1a240f}' +
+		'.pg-title:before{left:13px}.pg-title:after{right:13px}' +
+		'.pg button{font:bold 15px/1.2 Georgia,serif;color:#ffd84f;text-shadow:0 1px 2px #000;cursor:pointer;padding:7px 22px;border-radius:5px;' +
+		'background:' + LEATHER + 'linear-gradient(#5b3a26,#2e1a0f);border:3px solid;border-color:#a9764c #5d3820 #4a2a17 #8b5b38;box-shadow:0 0 0 2px #170c05,inset 0 0 8px #000a}' +
+		'.pg button:hover{color:#fff3b8;filter:brightness(1.25)}.pg button:active{transform:translateY(1px)}' +
+		'.pg .pg-x{position:absolute;right:-6px;top:-6px;width:34px;height:34px;padding:5px;z-index:4}' +
+		'.pg-x svg{display:block;width:100%;height:100%}' +
+		'.pg-area{position:absolute;right:0;top:0;z-index:3;min-width:32%;padding:8px 16px 9px;background:#0c1310f0;border:1px solid #8c7440;box-sizing:border-box}' +
+		'.pg-area b{display:block;font-size:19px;color:#ffd84f}.pg-area span{color:#bfe6a8;font:bold 15px/1.4 system-ui,sans-serif}' +
+		'.pg-map{position:relative;overflow:hidden;background:#d9c493;border:2px solid #0a0704;box-shadow:0 0 0 1px #8a6a3c}' +
 		'.pg-map img{display:block;width:100%;height:100%}' +
-		'.pg-m{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;' +
-		'border:2px solid #3a2710;box-shadow:0 0 0 1px #f7ebc8,0 2px 5px #0008;z-index:1}' +
+		'.pg-m{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;' +
+		'border:2.500px solid #1d1208;box-shadow:0 0 0 1px #f7ebc8aa,0 2px 6px #000a;z-index:1}' +
 		'.pg-m svg{display:block;width:100%;height:100%}' +
-		'.pg-c{position:absolute;right:-9px;bottom:-7px;min-width:15px;height:15px;border-radius:8px;background:#24170a;color:#fff;' +
-		'font:bold 10px/15px system-ui,sans-serif;text-align:center}' +
-		'.pg-n,.pg-en{position:absolute;white-space:nowrap;font-weight:bold;color:#fff6dc;pointer-events:none;z-index:2;' +
-		'text-shadow:0 0 2px #241604,0 0 2px #241604,0 0 3px #241604,0 1px 4px #241604}' +
-		'.pg-n{transform:translate(-50%,14px);font-size:13px}' +
-		'.pg-en{font-size:15px}' +
-		'.pg-e{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;background:linear-gradient(#ffe36a,#d9920a);z-index:1;' +
-		'clip-path:polygon(0 18%,100% 50%,0 82%,24% 50%);filter:drop-shadow(0 0 1px #2a1800) drop-shadow(0 0 2px #2a1800)}' +
-		'.pg-me{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;background:#d61f1f;' +
-		'clip-path:polygon(50% 0,92% 100%,50% 76%,8% 100%);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #000)}' +
-		'.pg-pt{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;border-radius:50%;background:#35e05a;border:1px solid #062}' +
-		'.pg-legend{width:150px;overflow:auto;border:1px solid #6d5630;background:#0000004d;padding:6px 8px;font-size:12px}' +
-		'.pg-legend div{display:flex;align-items:center;gap:7px;margin:3px 0}' +
-		'.pg-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pg-foot label{display:flex;gap:4px;align-items:center;cursor:pointer}' +
-		'.pg-foot s{flex:1}';
+		'.pg-m.dot{width:13px;height:13px;border-width:2px}.pg-m.dot svg{display:none}' +
+		'.pg-c{position:absolute;right:-12px;bottom:-10px;min-width:19px;height:19px;border-radius:10px;background:#120b05;color:#fff;border:1px solid #e9a3e3;' +
+		'font:bold 12px/19px system-ui,sans-serif;text-align:center}' +
+		'.pg-n,.pg-en{position:absolute;white-space:nowrap;font-weight:bold;color:#fff8e2;pointer-events:none;z-index:2;' +
+		'text-shadow:-1px -1px 0 #1d1006,1px -1px 0 #1d1006,-1px 1px 0 #1d1006,1px 1px 0 #1d1006,0 0 4px #1d1006,0 2px 5px #1d1006}' +
+		// a name stands off its marker, tied to it by a line
+		'.pg-n{font-size:16px;line-height:20px;transform:translate(-50%,-58px)}.pg-n.low{transform:translate(-50%,38px)}' +
+		'.pg-n:after{content:"";position:absolute;left:50%;top:21px;height:23px;width:2px;margin-left:-1px;background:#f3dfa4;box-shadow:0 0 0 1px #1d1006aa}' +
+		'.pg-n.low:after{top:-23px}' +
+		'.pg-en{font-size:18px}' +
+		'.pg-e{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;z-index:1;filter:drop-shadow(0 2px 3px #0009)}' +
+		'.pg-e.warp{width:46px;height:46px;margin:-23px 0 0 -23px;filter:drop-shadow(0 0 7px #59dcf5)}' +
+		'.pg-me{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:2;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 3px #000a)}' +
+		'.pg svg{display:block}' +
+		'.pg-pt{position:absolute;box-sizing:border-box;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#7fd66a;border:2px solid #fff;box-shadow:0 0 0 1px #143a0c}' +
+		'.pg-legend{color-scheme:dark;box-sizing:border-box;width:206px;overflow:auto;border:2px solid #a08048;background:#0c1310f0;padding:12px 14px;font:14px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0a0704,0 10px 30px #000a}' +
+		'.pg-legend b{display:block;margin-bottom:8px;padding-bottom:4px;font-size:17px;color:#ffd84f;border-bottom:3px solid #a8864a}' +
+		'.pg-legend div{display:flex;align-items:center;gap:10px;margin:5px 0}' +
+		'.pg-legend i{flex:none;display:flex;width:28px;height:28px;align-items:center;justify-content:center}' +
+		'.pg-legend i>*{position:static!important;margin:0!important;transform:none!important;flex:none}' +
+		'.pg-opts{display:flex;justify-content:center;gap:30px;padding:9px 0;font:16px/1.3 system-ui,sans-serif}' +
+		'.pg-opts label{display:flex;gap:9px;align-items:center;cursor:pointer}' +
+		'.pg-opts input{appearance:none;width:19px;height:19px;margin:0;background:#0c0a06;border:2px solid #c79a4b;cursor:pointer}' +
+		'.pg-opts input:checked{background:#0c0a06 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\'%3E%3Cpath d=\'M2 8l4 5 8-11\' fill=\'none\' stroke=\'%23ffd84f\' stroke-width=\'3\'/%3E%3C/svg%3E") center/100%}' +
+		'.pg-opts input:focus-visible,.pg button:focus-visible{outline:2px solid #fff}' +
+		'.pg-foot{display:flex;justify-content:space-between;margin:0 -16px;padding:6px 14px;background:' + LEATHER + 'linear-gradient(#8a5230,#5c341d);border-top:3px solid #2a160b;box-shadow:inset 0 2px 0 #b57a4e}';
 
 	var KEY = 'pt-guide';
 	var opt = { npc: true, party: true, names: true, legend: true };
@@ -90,7 +117,7 @@
 		return d;
 	}
 	function marker(parent, type) {
-		var m = add(parent, 'pg-m');
+		var m = add(parent, type === 'other' ? 'pg-m dot' : 'pg-m');
 		m.innerHTML = icon(type);
 		m.style.background = TYPES[type][1];
 		return m;
@@ -118,25 +145,27 @@
 		// the keyboard stays with the game (M and Esc close the window there)
 		box.addEventListener('mousedown', function (e) { e.preventDefault(); });
 		box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-		add(box, 'pg-title', 'Mapa Guia');
+		var win = add(box, 'pg-win');
+		add(win, 'pg-title', 'Mapa Guia');
 		var x = document.createElement('button');
-		x.className = 'pg-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Fechar');
+		x.className = 'pg-x'; x.setAttribute('aria-label', 'Fechar');
+		x.innerHTML = '<svg viewBox="0 0 20 20" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16" stroke="#1a0c03" stroke-width="6"/><path d="M4 4l12 12M16 4L4 16" stroke="#ffd84f" stroke-width="3"/></svg>';
 		x.onclick = function () { result = 0; hide(); };
-		box.appendChild(x);
-		var body = add(box, 'pg-body');
-		mapEl = add(body, 'pg-map');
-		legendEl = add(body, 'pg-legend');
-		Object.keys(TYPES).forEach(function (t) {
-			var row = add(legendEl, ''), m = marker(row, t);
-			m.style.position = 'static'; m.style.transform = 'none'; m.style.flex = 'none'; m.style.width = m.style.height = '22px';
-			row.appendChild(document.createTextNode(TYPES[t][2]));
-		});
-		[['pg-e', 'Saída'], ['pg-me', 'Você'], ['pg-pt', 'Grupo']].forEach(function (s) {
-			var row = add(legendEl, ''), m = add(row, s[0]);
-			m.style.position = 'static'; m.style.transform = 'none'; m.style.margin = '0'; m.style.flex = 'none';
-			row.appendChild(document.createTextNode(s[1]));
-		});
-		var foot = add(box, 'pg-foot');
+		win.appendChild(x);
+		mapEl = add(win, 'pg-map');
+		legendEl = add(box, 'pg-legend');
+		legendEl.appendChild(document.createElement('b')).textContent = 'Legenda';
+		function row(text, make) {
+			var r = add(legendEl, ''), slot = r.appendChild(document.createElement('i'));
+			make(slot);
+			r.appendChild(document.createTextNode(text));
+		}
+		Object.keys(TYPES).forEach(function (t) { row(TYPES[t][2], function (s) { marker(s, t); }); });
+		row('Saída', function (s) { add(s, 'pg-e').innerHTML = ARROW; });
+		row('Portal', function (s) { var e = add(s, 'pg-e warp'); e.innerHTML = PORTAL; e.style.width = e.style.height = '28px'; });
+		row('Você', function (s) { add(s, 'pg-me').innerHTML = ME; });
+		row('Grupo', function (s) { add(s, 'pg-pt'); });
+		var opts = add(win, 'pg-opts'), foot = add(win, 'pg-foot');
 		[['npc', 'NPCs'], ['names', 'Nomes'], ['party', 'Grupo'], ['legend', 'Legenda']].forEach(function (o) {
 			var label = document.createElement('label'), c = document.createElement('input');
 			c.type = 'checkbox'; c.checked = opt[o[0]];
@@ -147,10 +176,9 @@
 			};
 			label.appendChild(c);
 			label.appendChild(document.createTextNode(o[1]));
-			foot.appendChild(label);
+			opts.appendChild(label);
 		});
-		foot.appendChild(document.createElement('s')).style.textDecoration = 'none';
-		[['Mapa-múndi', 2], ['Fechar', 0]].forEach(function (b) {
+		[['Mapa do Mundo', 2], ['Fechar', 0]].forEach(function (b) {
 			var el = document.createElement('button');
 			el.textContent = b[0];
 			el.onclick = function () { result = b[1]; box.style.display = 'none'; };
@@ -171,11 +199,11 @@
 		if (!map || !box || box.style.display === 'none') return;
 		var stage = box.parentNode, v = view(), ratio = (v.r - v.l) / (v.b - v.t);
 		legendEl.style.display = opt.legend ? '' : 'none';
-		var w = stage.clientWidth - 60 - (opt.legend ? 172 : 0), h = stage.clientHeight - 140;
+		var w = stage.clientWidth - 70 - (opt.legend ? 220 : 0), h = stage.clientHeight - 172;
 		var mw = Math.max(200, Math.min(w, h * ratio));
 		mapEl.style.width = mw + 'px';
 		mapEl.style.height = mw / ratio + 'px';
-		legendEl.style.maxHeight = mw / ratio + 'px';
+		legendEl.style.maxHeight = stage.clientHeight - 40 + 'px';
 	}
 
 	function markers() {
@@ -192,7 +220,7 @@
 		((opt.npc && npcs && npcs[map.key]) || []).forEach(function (n) {
 			var p = at(n[2], n[3]), type = TYPES[n[1]] ? n[1] : 'other';
 			if (p[0] < 0 || p[0] > 100 || p[1] < 0 || p[1] > 100) return;
-			var near = groups.filter(function (o) { return o.type === type && Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) < 6; })[0];
+			var near = groups.filter(function (o) { return o.type === type && Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) < (type === 'event' ? 12 : 6); })[0];
 			if (near) near.names.push(n[0]);
 			else groups.push({ type: type, p: p, names: [n[0]] });
 		});
@@ -202,37 +230,40 @@
 			m.title = o.names.join(', ') + ' - ' + TYPES[o.type][2];
 			place(m, o.p);
 			if (o.names.length > 1) add(m, 'pg-c', String(o.names.length));
-			// shops and services are named; the others show the name when pointed at
-			if (opt.names && o.names.length === 1 && ['other', 'event', 'guard'].indexOf(o.type) < 0) {
-				var label = add(mapEl, 'pg-n', o.names[0]);
+			// shops and services are named; all show the NPC's name when pointed at
+			if (opt.names && ROLE[o.type]) {
+				var label = add(mapEl, 'pg-n', role(o.type, o.names[0]));
 				place(label, o.p);
 				names.push([Object.keys(TYPES).indexOf(o.type), label]);
 			}
 		});
 		map.exits.forEach(function (e) {
 			var p = at(e.x, e.z).map(function (v) { return Math.max(3, Math.min(97, v)); });
-			var arrow = add(mapEl, 'pg-e');
-			arrow.style.transform = 'rotate(' + Math.atan2(p[1] - 50, p[0] - 50) + 'rad)';
+			var arrow = add(mapEl, e.warp ? 'pg-e warp' : 'pg-e');
+			arrow.innerHTML = e.warp ? PORTAL : ARROW;
+			if (!e.warp) arrow.style.transform = 'rotate(' + Math.round(Math.atan2(p[1] - 50, p[0] - 50) / (Math.PI / 4)) * 45 + 'deg)';
 			place(arrow, p);
-			var label = add(mapEl, 'pg-en', (e.warp ? 'Portal: ' : '') + areaName(e.to));
-			label.style.top = 'calc(' + p[1] + '% + ' + (p[1] < 15 ? 16 : -54) + 'px)';	// above, clear of the guard at the gate
+			var label = add(mapEl, 'pg-en', areaName(e.to));
+			label.style.top = 'calc(' + p[1] + '% + ' + (p[1] < 12 ? 24 : -58) + 'px)';	// above, clear of the guard at the gate
+			if (e.warp) { label.style.left = p[0] + '%'; label.style.transform = 'translateX(-50%)'; return; }
 			if (p[0] > 60) label.style.right = 'calc(' + (100 - p[0]) + '% - 10px)';
 			else label.style.left = 'calc(' + p[0] + '% - 10px)';
 		});
 		mapEl.appendChild(areaEl);
-		// a name that would cover another goes above its marker, or is left out (shops come first)
-		var taken = [];
+		// a name that would cover another goes below its marker, or is left out (shops come first)
+		var taken = [].map.call(mapEl.querySelectorAll('.pg-en,.pg-area,.pg-m:not(.dot),.pg-e'), function (el) { return el.getBoundingClientRect(); });
 		function collides(el) {
 			var r = el.getBoundingClientRect();
 			return taken.some(function (o) { return r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top; });
 		}
 		names.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (n) {
-			if (collides(n[1])) n[1].style.transform = 'translate(-50%,-32px)';
+			if (collides(n[1])) n[1].className = 'pg-n low';
 			if (collides(n[1])) n[1].style.display = 'none';
 			else taken.push(n[1].getBoundingClientRect());
 		});
 		partyEls = [];
 		meEl = add(mapEl, 'pg-me');
+		meEl.innerHTML = ME;
 	}
 
 	// the two lists, fetched once; the window redraws when they are here

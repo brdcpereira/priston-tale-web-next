@@ -17,6 +17,8 @@ import tempfile
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
+PAD = 0.045       # empty paper around the land, as a part of its width
+
 
 def load(path):
     """(map rectangle L,T,R,B, materials, vertices, faces) of a .smd stage file."""
@@ -64,12 +66,12 @@ def load(path):
 def main(stage, name, out):
     (left, top, right, bottom), mats, verts, faces = load(stage)
     here = os.path.dirname(os.path.abspath(__file__))
-    geo = {'v': verts, 'f': faces, 'vis': [int(seen) for _, seen in mats],
+    geo = {'pad': PAD, 'v': verts, 'f': faces, 'vis': [int(seen) for _, seen in mats],
            'rock': [int(n.lower().startswith('stone-3')) for n, _ in mats]}
     # the same frame draw.js picks: what can be seen from above, plus a margin
     pts = [verts[i] for f in faces if mats[f[3]][1] and f[4] <= 4096 for i in f[:3]]
     xs, zs = [p[0] for p in pts], [p[2] for p in pts]
-    pad = (max(xs) - min(xs)) * 0.07
+    pad = (max(xs) - min(xs)) * PAD
     x0, x1, z0, z1 = min(xs) - pad, max(xs) + pad, min(zs) - pad, max(zs) + pad
     width = 1100                                     # CSS pixels; drawn at twice that
     height = round((z1 - z0) * 2200 / (x1 - x0) / 2)
