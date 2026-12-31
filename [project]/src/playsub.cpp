@@ -1615,6 +1615,8 @@ InvenItem[sInven[2].ItemIndex-1] //갑옷
 		break;
 
 		case INVENTORY_POS_COSTUME:		// the costume slot: shown instead of the armour in costume view
+			// a costume just put on: open the costume page, which is what shows it
+			if ( CODE!=NULL && SetFlag && !sinWornCostumeCode ) sinCostumeView = 1;
 			sinWornCostumeCode = ( CODE!=NULL && SetFlag ) ? CODE : 0;
 			sinRefreshBodyLook();
 		break;

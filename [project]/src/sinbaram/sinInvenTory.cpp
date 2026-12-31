@@ -4287,7 +4287,9 @@ int cINVENTORY::SetInvenItemAreaCheck(sITEM *pItem)
 	///////////무기 영역 &포션 영역 
 	if(!cInvenTory.OpenFlag)return FALSE; //인벤토리가 열려있지 않을시에는 아이템을 셋팅할수 없다
 	for( i=0 ; i < INVENTORY_MAX_POS ; i++){
-		if(InvenSlotHidden(i))continue;		// the costume slot in the gear view, the gear slots in the costume view
+		// a costume dropped on the armour area goes to the costume slot, which shares it
+		if ( pItem->Class & ITEM_CLASS_COSTUME ) { if ( i<=2 ) continue; }
+		else if(InvenSlotHidden(i))continue;		// the costume slot in the gear view, the gear slots in the costume view
 		if(CheckInvenPos(pItem->x+11 , pItem->y+11 ,pItem->x +pItem->w -11 ,pItem->y +pItem->h -11 , sInven[i].Rect)){
 			ColorRect.left   = sInven[i].Rect.left;     //컬럭 박스의 RECT
 			ColorRect.top    = sInven[i].Rect.top;
