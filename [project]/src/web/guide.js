@@ -1,7 +1,9 @@
 // guide.js - the "Mapa Guia" window over the game (key M) and the X menu. For the map, sinMain.cpp only feeds it: the
 // area, its exits and where the player is. The drawing (data/guide/<map>.png, made by
 // tools/guide, with the part of the map it kept in data/guide/crop.json) and
-// the NPC list (data/guide/npc.json, made by tools/guide/export_npc.py) are files on the site.
+// the NPC list (data/guide/npc.json, made by tools/guide/export_npc.py) are files on the site,
+// and so are the ways out (data/guide/exits.json, export_exits.py): the game's own gates stand
+// only near the passage, and are used where that file has nothing.
 // "Mapa do Mundo" is its second window; frame() answers 2, the game's own world map, only
 // when that one's files are missing.
 (function () {
@@ -85,11 +87,9 @@
 		'font:bold 12px/19px system-ui,sans-serif;text-align:center}' +
 		'.pg-n,.pg-en{position:absolute;white-space:nowrap;font-weight:bold;color:#fff8e2;pointer-events:none;z-index:2;' +
 		'text-shadow:-1px -1px 0 #1d1006,1px -1px 0 #1d1006,-1px 1px 0 #1d1006,1px 1px 0 #1d1006,0 0 4px #1d1006,0 2px 5px #1d1006}' +
-		// a name stands off its marker, tied to it by a line
-		'.pg-n{font-size:16px;line-height:20px;transform:translate(-50%,-58px)}.pg-n.low{transform:translate(-50%,38px)}' +
-		'.pg-n:after{content:"";position:absolute;left:50%;top:21px;height:23px;width:2px;margin-left:-1px;background:#f3dfa4;box-shadow:0 0 0 1px #1d1006aa}' +
-		'.pg-n.low:after{top:-23px}' +
-		'.pg-en{font-size:18px}' +
+		// a name touches its marker, so that it is not read as the place itself
+		'.pg-n{font-size:15px;line-height:18px;transform:translate(-50%,-34px)}.pg-n.low{transform:translate(-50%,16px)}' +
+		'.pg-en{font-size:18px;line-height:24px}' +
 		'.pg-e{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;z-index:1;filter:drop-shadow(0 2px 3px #0009)}' +
 		'.pg-e.warp{width:46px;height:46px;margin:-23px 0 0 -23px;filter:drop-shadow(0 0 7px #59dcf5)}' +
 		'.pg-me{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:2;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 3px #000a)}' +
@@ -111,7 +111,7 @@
 	var opt = { npc: true, party: true, names: true, legend: true };
 	try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in opt) if (k in saved) opt[k] = !!saved[k]; } catch (e) {}
 
-	var box, mapEl, img, areaEl, legendEl, meEl, npcs = null, crops = null, loading = false;
+	var box, mapEl, img, areaEl, legendEl, meEl, npcs = null, crops = null, ways = null, loading = false;
 	var map = null, own = null, result = 0, last = 0, party = [], partyEls = [];
 
 	function add(parent, cls, text) {
@@ -136,6 +136,12 @@
 	}
 	// game position -> percent of the picture (north, the higher z, is up)
 	function at(x, z) { var v = view(); return [(x - v.l) * 100 / (v.r - v.l), (v.b - z) * 100 / (v.b - v.t)]; }
+	// the ways out of the area: [{x, z, to, warp, angle}]
+	function exits() {
+		var list = ways && ways[map.key];
+		if (list) return list.map(function (e) { return { to: e[0], x: e[1], z: e[2], warp: e.length < 4, angle: e[3] }; });
+		return map.exits.filter(function (e) { var p = at(e.x, e.z); return p[0] > -5 && p[0] < 105 && p[1] > -5 && p[1] < 105; });
+	}
 	function place(el, p) { el.style.left = p[0] + '%'; el.style.top = p[1] + '%'; }
 
 	function build() {
@@ -256,8 +262,11 @@
 		((opt.npc && npcs && npcs[map.key]) || []).forEach(function (n) {
 			var p = at(n[2], n[3]), type = TYPES[n[1]] ? n[1] : 'other';
 			if (p[0] < 0 || p[0] > 100 || p[1] < 0 || p[1] > 100) return;
-			var near = groups.filter(function (o) { return o.type === type && Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) < (type === 'event' ? 12 : 6); })[0];
-			if (near) near.names.push(n[0]);
+			var near = groups.filter(function (o) { return o.type === type && Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) < 5; })[0];
+			if (near) {		// the marker stays in the middle of them
+				near.names.push(n[0]);
+				near.p = near.p.map(function (v, i) { return v + (p[i] - v) / near.names.length; });
+			}
 			else groups.push({ type: type, p: p, names: [n[0]] });
 		});
 		var names = [];
@@ -273,24 +282,32 @@
 				names.push([Object.keys(TYPES).indexOf(o.type), label]);
 			}
 		});
-		map.exits.forEach(function (e) {
+		var corner = false, ports = [];
+		exits().forEach(function (e) {
 			var p = at(e.x, e.z).map(function (v) { return Math.max(3, Math.min(97, v)); });
-			var arrow = add(mapEl, e.warp ? 'pg-e warp' : 'pg-e');
+			var arrow = add(mapEl, e.warp ? 'pg-e warp' : 'pg-e'), label = add(mapEl, 'pg-en', areaName(e.to));
+			var turn = e.angle === undefined ? Math.atan2(p[1] - 50, p[0] - 50) * 180 / Math.PI : e.angle;
 			arrow.innerHTML = e.warp ? PORTAL : ARROW;
-			if (!e.warp) arrow.style.transform = 'rotate(' + Math.round(Math.atan2(p[1] - 50, p[0] - 50) / (Math.PI / 4)) * 45 + 'deg)';
+			if (!e.warp) arrow.style.transform = 'rotate(' + turn + 'deg)';
 			place(arrow, p);
-			var label = add(mapEl, 'pg-en', areaName(e.to));
-			label.style.top = 'calc(' + p[1] + '% + ' + (p[1] < 12 ? 24 : -58) + 'px)';	// above, clear of the guard at the gate
-			if (e.warp) { label.style.left = p[0] + '%'; label.style.transform = 'translateX(-50%)'; return; }
-			if (p[0] > 60) label.style.right = 'calc(' + (100 - p[0]) + '% - 10px)';
-			else label.style.left = 'calc(' + p[0] + '% - 10px)';
+			place(label, p);
+			if (e.warp && p[1] < 92) ports.push(label);
+			if (p[0] > 60 && p[1] < 16) corner = true;
+			// the name: over a portal or an arrow to the side, beside an arrow up or down
+			var beside = !e.warp && Math.abs(Math.sin(turn * Math.PI / 180)) > .7;
+			var x = beside ? (p[0] > 70 ? 'calc(-100% - 20px)' : '20px') : e.warp ? '-50%' : p[0] > 50 ? 'calc(-100% + 20px)' : '-20px';
+			label.style.transform = 'translate(' + x + ',' + (beside ? '-50%' : p[1] < 10 ? '20px' : '-46px') + ')';
 		});
+		areaEl.style.left = corner ? '0' : 'auto';		// the area's name leaves the way out in sight
+		areaEl.style.right = corner ? 'auto' : '0';
 		mapEl.appendChild(areaEl);
 		// a name that would cover another goes below its marker, or is left out (shops come first)
+		var spots = [].map.call(mapEl.querySelectorAll('.pg-m'), function (el) { return el.getBoundingClientRect(); });
+		ports.forEach(function (label) { if (collides(label, spots)) label.style.transform = 'translate(-50%,24px)'; });
 		var taken = [].map.call(mapEl.querySelectorAll('.pg-en,.pg-area,.pg-m:not(.dot),.pg-e'), function (el) { return el.getBoundingClientRect(); });
-		function collides(el) {
+		function collides(el, only) {
 			var r = el.getBoundingClientRect();
-			return taken.some(function (o) { return r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top; });
+			return (only || taken).some(function (o) { return r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top; });
 		}
 		names.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (n) {
 			if (collides(n[1])) n[1].className = 'pg-n low';
@@ -571,8 +588,8 @@
 			return fetch('data/guide/' + name + '?v=' + encodeURIComponent(window.PT_BUILD || ''))
 				.then(function (r) { if (!r.ok) throw new Error(name + ': HTTP ' + r.status); return r.json(); });
 		};
-		Promise.all([get('npc.json'), get('crop.json')])
-			.then(function (j) { npcs = j[0]; crops = j[1]; loading = false; fit(); markers(); })
+		Promise.all([get('npc.json'), get('crop.json'), get('exits.json')])
+			.then(function (j) { npcs = j[0]; crops = j[1]; ways = j[2]; loading = false; fit(); markers(); })
 			.catch(function (e) { loading = false; console.warn('[web] guide: ' + e.message); });
 	}
 
