@@ -499,6 +499,8 @@ HoLogin::HoLogin(int sw)
 	TempscronLogoImage = -1;
 	
 	GameMapImage = NULL;
+	// _CUSTOM_FONT: Load() makes hFont instead, but the screen still selects and deletes this one
+	Font = NULL;
 
 
 
