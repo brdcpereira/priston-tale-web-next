@@ -13309,7 +13309,12 @@ int SendOpenGiftExpress( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode , DWORD dwPas
 		dwFormCode = 0;
 		szPassCode = 0;
 
+		int skip = lpPlayInfo->PostBoxSkip;
 		for(cnt=0;cnt<lpPlayInfo->lpPostBoxItem->ItemCounter;cnt++) {
+			if ( !lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag || !lpPlayInfo->lpPostBoxItem->PostItem[cnt].dwItemCode ||
+				(lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName[0]!='*' &&
+				 lstrcmpi( lpPlayInfo->szName , lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName )!=0) ) continue;
+			if ( skip>0 ) { skip--; continue; }
 			if ( lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag &&
 				lpPlayInfo->lpPostBoxItem->PostItem[cnt].dwItemCode==dwItemCode &&
 				(lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName[0]=='*' || 
@@ -13404,7 +13409,12 @@ int SendOpenGiftExpress( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode , DWORD dwPas
 	}
 
 
+	int ord = 0;
 	for(cnt=0;cnt<lpPlayInfo->lpPostBoxItem->ItemCounter;cnt++) {
+		if ( !lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag || !lpPlayInfo->lpPostBoxItem->PostItem[cnt].dwItemCode ||
+				(lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName[0]!='*' &&
+				 lstrcmpi( lpPlayInfo->szName , lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName )!=0) ) continue;
+		if ( ord++ < lpPlayInfo->PostBoxSkip ) continue;
 		if ( lpPlayInfo->lpPostBoxItem->PostItem[cnt].Flag && lpPlayInfo->lpPostBoxItem->PostItem[cnt].dwItemCode &&
 			(lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName[0]=='*' || 
 		     lstrcmpi( lpPlayInfo->szName , lpPlayInfo->lpPostBoxItem->PostItem[cnt].szCharName )==0)	) {	
@@ -13450,6 +13460,8 @@ int SendOpenGiftExpress( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode , DWORD dwPas
 		}
 	}
 
+
+	if ( cnt<lpPlayInfo->lpPostBoxItem->ItemCounter ) lpPlayInfo->PostBoxSkip = ord-1;
 
 	lpTransPostItem->size = sizeof(TRANS_POST_ITEM);
 	if ( lpTransPostItem->dwItemFlag ) lpTransPostItem->size+=sizeof(sITEMINFO);
@@ -26962,6 +26974,8 @@ pRetry:
 		case smTRANSCODE_ITEM_EXPRESS:
 			//배달온 아이템 수신
 			lpTransCommand = (smTRANS_COMMAND *)SockInfo->Buff;
+			// no item code: SParam 1 is "No" (show the one after), SParam 0 is the Distributor opening
+			if ( !lpTransCommand->WParam ) lpPlayInfo->PostBoxSkip = lpTransCommand->SParam ? lpPlayInfo->PostBoxSkip+1 : 0;
 			SendOpenGiftExpress( lpPlayInfo , lpTransCommand->WParam , lpTransCommand->LParam );		//선물 배달
 			break;
 

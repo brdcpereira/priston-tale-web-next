@@ -1222,6 +1222,7 @@ public:
 	rsRECORD_DBASE	*lpRecordBase;			//저장 클래스 포인터
 	rsPOST_BOX_ITEM	*lpPostBoxItem;			//아이템 배달 구조체
 	int				PostPassFailCount;		//아이템 배달 비밀번호 실패 횟수
+	int				PostBoxSkip;			// Distributor items answered "No"
 
 	int				AdminMode;				//관리자 모드
 	int				HideMode;				//투명 모드 ( 관리자가 남에게 안보이게 다닐때 )

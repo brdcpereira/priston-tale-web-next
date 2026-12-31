@@ -746,6 +746,12 @@ char *UpKeepItemDoc[] = {
 	"MP Recharge per hit",
 	"Increase capacity by d%",
 	"Reduce on usage of MP by %d%s",
+	"Pet helper active",
+	"Pet helper active",
+	"Pet helper active",
+	"Pet helper active",
+	"HP Recharge per hit",
+	"Reduce on usage of STM by %d%s",
 	0,
 };
 char *UpKeepItemName[] = {
@@ -756,6 +762,12 @@ char *UpKeepItemName[] = {
 	"Might of awell",
 	"Mana Reduce Potion",
 	"Phoenix",
+	"Terry",
+	"Nepsys",
+	"Io",
+	"Mute",
+	"Super Vampiric Cuspid",
+	"Stamina Reduce Potion",
 	0,
 };
 

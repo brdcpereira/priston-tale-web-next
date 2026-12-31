@@ -747,6 +747,12 @@ char *UpKeepItemDoc[] = {
 	"Recupera MP a cada golpe",
 	"Aumenta a capacidade em %d",
 	"Reduz o uso de MP em %d%s",
+	"Pet ajudante ativo",
+	"Pet ajudante ativo",
+	"Pet ajudante ativo",
+	"Pet ajudante ativo",
+	"Recupera HP a cada golpe",
+	"Reduz o uso de STM em %d%s",
 	0,
 };
 char *UpKeepItemName[] = {
@@ -757,6 +763,12 @@ char *UpKeepItemName[] = {
 	"Poder de Awell",
 	"Po\347\343o de redu\347\343o de Mana",  // Poção de redução de Mana
 	"F\352nix",  // Fênix
+	"Terry",
+	"Nepsys",
+	"Io",
+	"Mute",
+	"Super Presa de Vampiro",
+	"Redu\347\343o de Stamina",
 	0,
 };
 

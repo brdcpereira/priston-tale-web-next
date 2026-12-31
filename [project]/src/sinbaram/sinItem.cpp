@@ -7,6 +7,9 @@
 
 #include "sinLinkHeader.h"
 #include "../language.h"
+#ifdef PT_WEB
+#include "..\\lang\\pt_lang.h"
+#endif
 
 /*----------------------------------------------------------------------------*
 *    						전역 변수 	
@@ -1852,6 +1855,109 @@ int SetEffectLineOn[SET_EFFECT_MAX_LINES];
 int SetEffectLineCount = 0;
 //아이템의 정보를 보여준다
 
+// Premium item names come from the server's data, in English and glued together
+// ("EXPup100% Potion(1H)"), and stay saved inside items already bought: translated on screen only.
+const char *PtPremiumName( const char *name )
+{
+#ifdef PT_WEB
+	static const char *const br[][2] = {
+		{ "EXPup100% Potion", "Po\347\343o EXP +100%" },
+		{ "EXPup50% Potion", "Po\347\343o EXP +50%" },
+		{ "EXPup30% Potion", "Po\347\343o EXP +30%" },
+		{ "Third Eyes", "Olho M\341gico" },
+		{ "Vampiric Cuspid", "Presa de Vampiro" },
+		{ "Super Vampiric Cuspid", "Super Presa Vamp\355rica" },
+		{ "Mana Recharging Potion", "Recarga de Mana" },
+		{ "Mana Reduce Potion", "Redu\347\343o de Mana" },
+		{ "Stamina Reduce Potion", "Redu\347\343o de Stamina" },
+		{ "Phoenix", "F\352nix" },
+		{ "Phoenix Pet", "Pet F\352nix" },
+		{ "Bronze Package", "Pacote Bronze" },
+		{ "Silver Package", "Pacote Prata" },
+		{ "Gold Package", "Pacote Ouro" },
+		{ "Superior Package", "Pacote Superior" },
+		{ "Ultra Package", "Pacote Ultra" },
+		{ "Blue Stone", "Pedra Azul" },
+		{ "Red Stone", "Pedra Vermelha" },
+		{ "Green Stone", "Pedra Verde" },
+		{ "Rebirth Scroll", "Pergaminho do Renascimento" },
+		{ "Eternal Life", "Vida Eterna" },
+		{ "Fatal Edge", "L\342mina Fatal" },
+		{ "Avert Scroll", "Pergaminho Protetor" },
+		{ "Teleport Core", "N\372cleo de Teleporte" },
+		{ "Bighead Potion", "Po\347\343o Cabe\347\343o" },
+		{ "Sheep Head Potion", "Po\347\343o Cabe\347a de Ovelha" },
+		{ "Aging Stone", "Pedra de Aging" },
+		{ "Super Aging Stone", "Super Pedra de Aging" },
+		{ "Aging Master", "Mestre do Aging" },
+		{ "Essence of aging", "Ess\352ncia de Aging" },
+		{ "Copper Ore", "Min\351rio de Cobre" },
+		{ "Elder Copper Ore", "Cobre Anci\343o" },
+		{ "Superior CopperOre", "Cobre Superior" },
+		{ "Silver Ore", "Min\351rio de Prata" },
+		{ "Hairtint Potion", "Tintura de Cabelo" },
+		{ "Firecracker", "Fogos de Artif\355cio" },
+		{ "Skill Master", "Mestre de Skill" },
+		{ "Strength Stone", "Pedra da For\347a" },
+		{ "Spirit Stone", "Pedra do Esp\355rito" },
+		{ "Talent Stone", "Pedra do Talento" },
+		{ "Agile Stone", "Pedra da Agilidade" },
+		{ "Health Stone", "Pedra da Sa\372de" },
+		{ "Gravity Stone", "Pedra da Gravidade" },
+		{ "Super Gravity Stone", "Super Pedra Gravidade" },
+		{ "Mixture Reset Stone", "Pedra de Reset de Mix" },
+		{ "Respec Stone", "Pedra de Redistribui\347\343o" },
+		{ "Brush of Oblivion", "Pincel do Esquecimento" },
+		{ "Compound Seal", "Selo de Composi\347\343o" },
+		{ "Smile Potion", "Po\347\343o do Sorriso" },
+		{ "Love Potion", "Po\347\343o do Amor" },
+		{ "Sad Potion", "Po\347\343o da Tristeza" },
+		{ "Cute Potion", "Po\347\343o Fofa" },
+		{ "Wing Of Babel", "Asa de Babel" },
+		{ "WarehouseA", "Armaz\351m A" },
+		{ "WarehouseB", "Armaz\351m B" },
+		{ "WarehouseC", "Armaz\351m C" },
+		{ "WarehouseD", "Armaz\351m D" },
+		{ "Secret Box", "Caixa Secreta" },
+		{ "Pumpkin Pie", "Torta de Ab\363bora" },
+		{ "Rune Drill", "Broca R\372nica" },
+		{ "Red Rune Drill", "Broca R\372nica Vermelha" },
+		{ "Yellow Rune Drill", "Broca R\372nica Amarela" },
+		{ "Green Rune Drill", "Broca R\372nica Verde" },
+		{ "Blue Rune Drill", "Broca R\372nica Azul" },
+		{ "Purple Rune Drill", "Broca R\372nica Roxa" },
+		{ "Pulling Toolkit", "Kit de Extra\347\343o" },
+		{ "Soldering Iron", "Ferro de Solda" },
+		{ "Premium Service", "Servi\347o Premium" },
+		{ "Box Of Mana Potion", "Caixa de Po\347\343o de Mana" },
+		{ "Special Buff", "B\364nus Especial" },
+		{ "Ghost Ticket", "Ingresso Fantasma" },
+		{ "Lizard Ticket", "Ingresso do Lagarto" },
+		{ "Golden Lizard Ticket", "Ingresso Lagarto de Ouro" },
+		{ "Lovely Costume Box", "Caixa Traje Ador\341vel" },
+		{ "School Look Costume Box", "Caixa Traje Escolar" },
+	};
+	static char out[96];
+	if ( PtLang_Get()!=PT_LANG_BRAZIL ) return name;
+	const char *open = strchr( name , '(' );
+	int len = open ? (int)(open-name) : (int)strlen( name );
+	while ( len>0 && name[len-1]==' ' ) len--;
+	for ( unsigned i=0; i<sizeof(br)/sizeof(br[0]); i++ ) {
+		if ( (int)strlen( br[i][0] )!=len || strncmp( br[i][0] , name , len )!=0 ) continue;
+		if ( !open ) return br[i][1];
+		const char *d = strrchr( name , '(' )+1;
+		int n = atoi( d );
+		while ( *d>='0' && *d<='9' ) d++;
+		if ( !n ) sprintf( out , "%s (%s" , br[i][1] , d );				// (A)
+		else if ( *d=='H' || *d=='h' ) sprintf( out , "%s (%dh)" , br[i][1] , n );
+		else if ( *d=='D' || *d=='d' || *d=='a' ) sprintf( out , "%s (%d dia%s)" , br[i][1] , n , n>1 ? "s" : "" );
+		else sprintf( out , "%s (%d\272)" , br[i][1] , n );				// 1st, 2nd...
+		return out;
+	}
+#endif
+	return name;
+}
+
 int cITEM::ShowItemInfo(sITEM *pItem ,int Flag,int Index)
 {
 	int   cnt = 0;
@@ -2072,9 +2178,9 @@ int cITEM::ShowItemInfo(sITEM *pItem ,int Flag,int Index)
 
 	//아이템 이름
 	if(tWeaponClass) 
-		wsprintf(szInfoBuff,"%s%s\r",sInfo.ItemName,"  "); //그림이 들어갈 공백 
+		wsprintf(szInfoBuff,"%s%s\r",PtPremiumName(sInfo.ItemName),"  "); //그림이 들어갈 공백 
 	else
-		wsprintf(szInfoBuff,"%s\r",sInfo.ItemName);
+		wsprintf(szInfoBuff,"%s\r",PtPremiumName(sInfo.ItemName));
 	
 	//복주머니일경우
 	if((sInfo.CODE & sinITEM_MASK2) == sinPZ1 || (sInfo.CODE & sinITEM_MASK2) == sinPZ2){

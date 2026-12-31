@@ -1886,12 +1886,8 @@ void cINVENTORY::RButtonDown(int x , int y)
 			//폭죽
 			if(InvenItem[SelectInvenItemIndex-1].sItemInfo.CODE==(sinBI1|sin23))
 			{
-				// 장별 - 입력창
-				nName = 1;
-
-				sinChatEnter = 0; //임의로 글씨가 안보이게한다
-				cInterFace.ChatFlag = 0;
-			//	chaPremiumitem.UsePremiumItem(23);
+				// fireworks: used up like the other premium items (the name box it opened led nowhere)
+				chaPremiumitem.UsePremiumItem(23);
 			}
 
 		

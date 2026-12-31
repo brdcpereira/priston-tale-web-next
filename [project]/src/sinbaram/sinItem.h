@@ -765,4 +765,8 @@ extern DWORD NotSet_Item_KIND[];
 
 
 
+
+// premium item names translated for display (sinItem.cpp)
+const char *PtPremiumName( const char *name );
+
 #endif

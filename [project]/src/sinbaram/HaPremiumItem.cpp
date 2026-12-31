@@ -9,6 +9,9 @@
 #include "..\\AreaServer.h"
 
 #include <string>
+#ifdef PT_WEB
+#include "..\\lang\\pt_lang.h"
+#endif
 
 using namespace std;
 
@@ -376,7 +379,7 @@ void cHaPremiumItem::DrawUp()
 				if ( UpKeepItem[i].TGAImageNumber==nsPremiumItem::BEGINNER_BUFF || UpKeepItem[i].TGAImageNumber==nsPremiumItem::XMAS_HAT )
 					InfoBox(UpKeepItem[i].PosiX+30,UpKeepItem[i].PosiY,14,10);	// name + 6 lines
 				else
-					InfoBox(UpKeepItem[i].PosiX+30,UpKeepItem[i].PosiY,10,6);
+					InfoBox(UpKeepItem[i].PosiX+30,UpKeepItem[i].PosiY,13,6);
 			}
 			//BackBoxImage
 			int    MinLen = 0;  //현재 찍어줄 백 이미지 계산
@@ -1630,9 +1633,14 @@ int cHaPremiumItem::DrawText()
 	SelectObject( hdc, sinBoldFont);
 	SetBkMode( hdc, TRANSPARENT );
 	SetTextColor( hdc, RGB(255,255,255) );  
-	char strBuff[32];
+	char strBuff[64];
 	memset(strBuff,0,sizeof(strBuff));
 	int i,cnt = 0;
+#ifdef PT_WEB
+	const bool br = PtLang_Get()==PT_LANG_BRAZIL;
+#else
+	const bool br = false;
+#endif
 	for( i = 0 ; i < SINUPKEEPITEM_MAX ; i++ ){
 		if(cSinHelp.sinGetHelpShowFlag())break;
 		if(!CheckWindowOpen())break;
@@ -1645,19 +1653,19 @@ int cHaPremiumItem::DrawText()
 					// the helper NPCs' blessing (or the Santa Hat's): EXP, HP, MP, absorption, time left
 					const sBEGINNER_BUFF &b = UpKeepItem[i].TGAImageNumber==nsPremiumItem::XMAS_HAT ? sinXmasHat : sinBeginnerBuff;
 					int x = UpKeepItem[i].PosiX+50, y = UpKeepItem[i].PosiY+20;
-					wsprintf( strBuff , "%d%% EXP Boost" , b.Exp );
+					wsprintf( strBuff , br ? "Exp. %d%% adicional" : "%d%% EXP Boost" , b.Exp );
 					dsTextLineOut( hdc , x , y+18 , strBuff , strlen(strBuff) );
-					wsprintf( strBuff , "HP : %d Increase" , b.HP );
+					wsprintf( strBuff , br ? "HP : +%d" : "HP : %d Increase" , b.HP );
 					dsTextLineOut( hdc , x , y+34 , strBuff , strlen(strBuff) );
-					wsprintf( strBuff , "MP : %d Increase" , b.MP );
+					wsprintf( strBuff , br ? "MP : +%d" : "MP : %d Increase" , b.MP );
 					dsTextLineOut( hdc , x , y+50 , strBuff , strlen(strBuff) );
-					wsprintf( strBuff , "Absorption : %d Increase" , b.Absorb );
+					wsprintf( strBuff , br ? "Absor\347\343o : +%d" : "Absorption : %d Increase" , b.Absorb );
 					dsTextLineOut( hdc , x , y+66 , strBuff , strlen(strBuff) );
-					wsprintf( strBuff , "Drop Rate : %d%% Increase" , b.Drop );
+					wsprintf( strBuff , br ? "Tx. de Drop : +%d%%" : "Drop Rate : %d%% Increase" , b.Drop );
 					dsTextLineOut( hdc , x , y+82 , strBuff , strlen(strBuff) );
 					int Min = (int)((UpKeepItem[i].IconTime[1]-UpKeepItem[i].IconTime[0])/60);
-					if ( Min>=120 ) wsprintf( strBuff , "Remaining Time : %dh %02dm" , Min/60 , Min%60 );
-					else wsprintf( strBuff , "Remaining Time : %dMin" , Min );
+					if ( Min>=120 ) wsprintf( strBuff , br ? "Tempo restante : %dh %02dm" : "Remaining Time : %dh %02dm" , Min/60 , Min%60 );
+					else wsprintf( strBuff , br ? "Tempo restante : %dMin." : "Remaining Time : %dMin" , Min );
 					dsTextLineOut( hdc , x , y+98 , strBuff , strlen(strBuff) );
 					SelectObject( hdc, sinBoldFont);
 					SetTextColor( hdc, RGB(255,255,255) );

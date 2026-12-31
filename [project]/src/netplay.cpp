@@ -3929,7 +3929,7 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 				if((sMessageBox_RecvItem.RecvItem.CODE & sinITEM_MASK1) == 	0x04000000){
 					sMessageBox_RecvItem.RecvItem.PotionCount =  lpTransPostItem->dwItemJobCode;
 					cInvenTory.CheckInvenEmpty(&sMessageBox_RecvItem.RecvItem); //이미지로드
-					lstrcpy(sMessageBox_RecvItem.szItem,lpTransPostItem->szItemName);
+					lstrcpy(sMessageBox_RecvItem.szItem,PtPremiumName(lpTransPostItem->szItemName));
 					lstrcpy(sMessageBox_RecvItem.szDoc,lpTransPostItem->szDoc);
 					break;
 
@@ -3937,7 +3937,7 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 
 				//아이템
 				cInvenTory.CheckInvenEmpty(&sMessageBox_RecvItem.RecvItem); //이미지로드
-				lstrcpy(sMessageBox_RecvItem.szItem,lpTransPostItem->szItemName);
+				lstrcpy(sMessageBox_RecvItem.szItem,PtPremiumName(lpTransPostItem->szItemName));
 				lstrcpy(sMessageBox_RecvItem.szDoc,lpTransPostItem->szDoc);
 			}
 			break;
@@ -11793,6 +11793,7 @@ int	SendItemExpress( DWORD	dwItemCode , char *szPassCode )
 	smTransCommand.code = smTRANSCODE_ITEM_EXPRESS;
 	smTransCommand.size = sizeof( smTRANS_COMMAND );
 	smTransCommand.WParam = dwItemCode;
+	smTransCommand.SParam = dwItemCode ? 0 : 1;	// no code: "No", ask for the next one
 
 	if ( szPassCode )
 		smTransCommand.LParam = GetSpeedSum( szPassCode );

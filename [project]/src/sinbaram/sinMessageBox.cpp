@@ -511,6 +511,7 @@ void cMESSAGEBOX::LButtonDown(int x , int y)
 		if(sMessageBox_RecvItem.ButtonNo){
 			sMessageBox_RecvItem.Flag = 0;
 			isDrawClanMenu = 0;
+			SendItemExpress(0);
 		}
 	}
 
