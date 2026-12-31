@@ -1549,74 +1549,45 @@ int cHaPremiumItem::SetUpKeepItem(int kind,DWORD dwTime,bool visible,char* id, i
 
 	
 	
+	// already in use? every visible icon: an expired one can leave an empty slot before them
 	for( i = 0 ; i < SINUPKEEPITEM_MAX ; i++)
 	{
-		 if( UpKeepItem[i].Visible == false )
+		if( !UpKeepItem[i].Visible ) continue;
+		int used = UpKeepItem[i].TGAImageNumber;
+		if( ( ItemType==0 && used==kind ) ||		// single item
+			( ItemType==1 && ( used==THIRD_EYES || used==EXPUP_POTION ) ) ||		// packages
+			( ItemType==2 && ( used==MANA_REDUCE_P || used==EXPUP_POTION ) ) )
 		{
+			cMessageBox.ShowMessage(MESSAGE_CLANSKILL_USE);
+			haCastleSkillUseFlag = 0;
+			return FALSE;
+		}
+		if( ItemType==3 && cHelpPet.PetShow == 1 )
+		{
+			cMessageBox.ShowMessage(MESSAGE_ASATTRIBUTE_USE);
+			haCastleSkillUseFlag = 0;
+			return FALSE;
+		}
+	}
 
-			UpKeepItem[i].TGAImageNumber = kind;     //이미지 인덱스
+	for( i = 0 ; i < SINUPKEEPITEM_MAX ; i++)
+	{
+		if( UpKeepItem[i].Visible == false )
+		{
+			UpKeepItem[i].TGAImageNumber = kind;
 			UpKeepItem[i].Visible        = true;
 			UpKeepItem[i].IconTime[0]    = 1;
 			UpKeepItem[i].IconTime[1]    = GetPlayTime_T() + dwTime;
 			UpKeepItem[i].Alpha          = 0;
 			UpKeepItem[i].Alphakind      = 0;
-			UpKeepItem[i].Per	         = Percent;	//퍼센트 옵션을 찍기위해 추가 
-			
+			UpKeepItem[i].Per            = Percent;
+
 			strcpy(UpKeepItem[i].Id,id);
 			haCastleSkillUseFlag = 1;
 			return TRUE;
 		}
-		else{
-
-		
-
-			/*
-				ItemType  0 일반 아이템 
-				ItemType  1 packge 아이템 
-			*/
-			switch( ItemType ){
-				case 0:
-					if(UpKeepItem[i].TGAImageNumber == kind){
-						cMessageBox.ShowMessage(MESSAGE_CLANSKILL_USE);
-						haCastleSkillUseFlag = 0;
-						return FALSE;
-					}
-
-				break;
-				case 1:
-					for( int j = 0 ; j < SINUPKEEPITEM_MAX ; j++){
-						if( UpKeepItem[j].TGAImageNumber  == THIRD_EYES || UpKeepItem[j].TGAImageNumber  == EXPUP_POTION ){
-							cMessageBox.ShowMessage(MESSAGE_CLANSKILL_USE);
-							haCastleSkillUseFlag = 0;
-							return  FALSE;
-						}
-					}
-				break;
-				case 2:		// pluto  마나 리듀스 포션 패키지2
-					for( int j = 0 ; j < SINUPKEEPITEM_MAX ; j++){
-						if( UpKeepItem[j].TGAImageNumber  == MANA_REDUCE_P || UpKeepItem[j].TGAImageNumber  == EXPUP_POTION ){
-							cMessageBox.ShowMessage(MESSAGE_CLANSKILL_USE);
-							haCastleSkillUseFlag = 0;
-							return  FALSE;
-						}
-					}
-				break;
-				case 3:		// 박재원 - 빌링 도우미 펫 추가
-					for( int j = 0 ; j < SINUPKEEPITEM_MAX ; j++)
-					{
-						//	if( UpKeepItem[j].TGAImageNumber == HELP_PET_NEPSYS || UpKeepItem[j].TGAImageNumber == HELP_PET_IO ||
-						//		UpKeepItem[j].TGAImageNumber == HELP_PET_TERRY  || UpKeepItem[j].TGAImageNumber == HELP_PET_MUTE )
-						if(cHelpPet.PetShow == 1)
-						{
-							cMessageBox.ShowMessage(MESSAGE_ASATTRIBUTE_USE);
-							haCastleSkillUseFlag = 0;
-							return  FALSE;
-						}
-					}
-				break;
-			}
-		}
 	}
+
 	return TRUE;
 	
 }

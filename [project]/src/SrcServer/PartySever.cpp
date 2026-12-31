@@ -479,7 +479,8 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 	int	Exp;
 	int	PartyExp[2];
 	int	cnt;
-	int x,z,dist;
+	int x,z;
+	INT64 dist;
 	int Sucess = 0;
 	int	ExpUp;
 
@@ -491,8 +492,8 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 	smTransCommand.LParam = lpChar->dwObjectSerial;					//몬스터 고유번호
 	Exp = srGetTotalExp( lpChar->smMonsterInfo.GetExp , lpChar->smCharInfo.Level-PartyLevelAverage );
 
-	PartyExp[0] = (Exp*PartyExpTable[PartyUserCount-1][0])/100;			//본인 획득
-	PartyExp[1] = (Exp*PartyExpTable[PartyUserCount-1][1])/100;			//파티원 획득
+	PartyExp[0] = (int)(((INT64)Exp*PartyExpTable[PartyUserCount-1][0])/100);			//본인 획득
+	PartyExp[1] = (int)(((INT64)Exp*PartyExpTable[PartyUserCount-1][1])/100);			//파티원 획득
 
 
 	for(cnt=0;cnt<PARTY_PLAYER_MAX;cnt++) {
@@ -507,7 +508,7 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 				smTransCommand.code = smTRANSCODE_ADDEXP_PARTY;
 				x = (lpPlayInfo->Position.x - lpPartyPlayers[cnt]->Position.x)>>FLOATNS;
 				z = (lpPlayInfo->Position.z - lpPartyPlayers[cnt]->Position.z)>>FLOATNS;
-				dist = x*x+z*z;
+				dist = (INT64)x*x + (INT64)z*z;
 				if ( dist<PARTY_GETTING_DIST )
 					smTransCommand.WParam = PartyExp[1];										//파티원 획득
 				else
@@ -524,15 +525,19 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 						ExpUp += 30;
 						break;
 					case PRIME_ITEM_PACKAGE_BRONZE:
+					case PRIME_ITEM_PACKAGE_BRONZE2:
 						ExpUp += 10;
 						break;
 					case PRIME_ITEM_PACKAGE_SILVER:
+					case PRIME_ITEM_PACKAGE_SILVER2:
 						ExpUp += 20;
 						break;
 					case PRIME_ITEM_PACKAGE_GOLD:
+					case PRIME_ITEM_PACKAGE_GOLD2:
 						ExpUp += 30;
 						break;
-					case PRIME_ITEM_PACKAGE_ULTRA:		//베트남요청	50%
+					case PRIME_ITEM_PACKAGE_ULTRA:
+					case PRIME_ITEM_PACKAGE_ULTRA2:		//베트남요청	50%
 						ExpUp += 50;
 						break;
 					case PRIME_ITEM_PACKAGE_NONE_50_EXPUP: // 박재원 - 경험치증가 포션(50%) 아이템 전용
@@ -546,7 +551,7 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 				if ( lpPartyPlayers[cnt]->Bl_RNo>0 )
 					ExpUp += 20;
 
-				if( lpPartyPlayers[cnt]->dwTime_PrimeItem_PhenixPet > 0 )	// pluto 펫(해외) 수정
+				if( lpPartyPlayers[cnt]->dwTime_PrimeItem_PhenixPet > (DWORD)tServerTime )	// pluto 펫(해외) 수정
 				{
 					ExpUp += 20;
 				}
@@ -554,14 +559,16 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 				ExpUp += rsBeginnerBuff_ExpUp( lpPartyPlayers[cnt] );		// the helper NPCs' blessing
 
 				//시간별 경험치 분배 ( 베트남 )
+				INT64 kill = smTransCommand.WParam;
 				if ( rsServerConfig.ExpGameTimeMode ) {
-					smTransCommand.WParam = (smTransCommand.WParam*rsGetExp_GameTime( lpPartyPlayers[cnt] ))/100;
+					kill = (kill*rsGetExp_GameTime( lpPartyPlayers[cnt] ))/100;
 				}
 
 				if ( ExpUp ) {
 					//유료 아이템 사용중 또는 PC방 ( 경험치 30% + 20% 추가 )
-					smTransCommand.WParam += (smTransCommand.WParam*ExpUp)/100;
+					kill += (kill*ExpUp)/100;
 				}
+				smTransCommand.WParam = (int)( kill>2000000000 ? 2000000000 : kill );
 
 				lpPartyPlayers[cnt]->spEXP_Out += smTransCommand.WParam;		//나간 경험치 기록
 				smTransCommand.SParam = (smTransCommand.WParam*3 + smTransCommand.LParam*13)*2002;	//조작 방지 프로텍터 코드
@@ -583,7 +590,8 @@ int rsPLAYINFO::GetPartyMoney( sITEMINFO *lpDefItemInfo , rsPLAYINFO *lpPlayInfo
 	TRANS_ITEMINFO	TransItemInfo;
 	int	PartyMoney[2];
 	int	cnt;
-	int x,z,dist;
+	int x,z;
+	INT64 dist;
 	int Sucess = 0;
 
 	if ( dwPartyInfo!=PARTY_STATE_MASTER || !lpsmSock ) return FALSE;
@@ -610,7 +618,7 @@ int rsPLAYINFO::GetPartyMoney( sITEMINFO *lpDefItemInfo , rsPLAYINFO *lpPlayInfo
 			else {
 				x = (lpPlayInfo->Position.x - lpPartyPlayers[cnt]->Position.x)>>FLOATNS;
 				z = (lpPlayInfo->Position.z - lpPartyPlayers[cnt]->Position.z)>>FLOATNS;
-				dist = x*x+z*z;
+				dist = (INT64)x*x + (INT64)z*z;
 				if ( dist<PARTY_GETTING_DIST ) {			//파티 공유 제한 거리
 					wsprintf( TransItemInfo.Item.ItemName , sinGold , PartyMoney[1] );
 					TransItemInfo.Item.Money = PartyMoney[1];

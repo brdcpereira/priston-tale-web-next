@@ -1182,12 +1182,12 @@ static void CreateFullZoomMap(void)
 	//
 	::CopyMemory( szFullName, szDirectory, 32 );
 	::lstrcat( szFullName, "_AFull.bmp" );
-	s_lpDDS_FullMapImage = LoadDibSurfaceOffscreen( szFullName, TRUE );
+	s_lpDDS_FullMapImage = LoadDibSurfaceOffscreen( szFullName);
 
 	//
 	::CopyMemory( szFullName, szDirectory, 32 );
 	::lstrcat( szFullName, "exit_1.bmp" );
-	s_lpDDS_ExitImage = LoadDibSurfaceOffscreen( szFullName, TRUE );
+	s_lpDDS_ExitImage = LoadDibSurfaceOffscreen( szFullName);
 
 	s_lpDDS_Exit      = s_lpDDS_ExitImage;
 	s_ExitButtonPos.x = 682;
@@ -1196,7 +1196,7 @@ static void CreateFullZoomMap(void)
 	//
 	::CopyMemory( szFullName, szDirectory, 32 );
 	::lstrcat( szFullName, "exit_2.bmp" );
-	s_lpDDS_ExitFocusImage = LoadDibSurfaceOffscreen( szFullName, TRUE );	
+	s_lpDDS_ExitFocusImage = LoadDibSurfaceOffscreen( szFullName);	
 
 	//
 	for( int i=0; i < EFzmNameMax; i++ )
@@ -1204,7 +1204,7 @@ static void CreateFullZoomMap(void)
 		//
 		::CopyMemory( szFullName, szDirectory, 32 );
 		::lstrcat( szFullName, s_lpFzmINamePtrBuff[i*2] );
-		s_FzmImage[i].lpDDS_Name   = LoadDibSurfaceOffscreen( szFullName, TRUE );
+		s_FzmImage[i].lpDDS_Name   = LoadDibSurfaceOffscreen( szFullName);
 		s_FzmImage[i].iCheckWideh  = g_DibLastReadWidth;
 		s_FzmImage[i].iCheckHeight = g_DibLastReadHeight;
 
@@ -1290,7 +1290,7 @@ static int LoadZoomInMap( SFullZoomMapInfo  *lpZoomMapInfo )
 		::lstrcat( szFullName, s_lpFzmINamePtrBuff[ (index << 1) + 1 ] );
 	}
 
-	LPDIRECTDRAWSURFACE4 lpDDS_FzmActiveMap = LoadDibSurfaceOffscreen( szFullName, TRUE );
+	LPDIRECTDRAWSURFACE4 lpDDS_FzmActiveMap = LoadDibSurfaceOffscreen( szFullName);
 	if( lpDDS_FzmActiveMap == NULL )
 		return FALSE;
 

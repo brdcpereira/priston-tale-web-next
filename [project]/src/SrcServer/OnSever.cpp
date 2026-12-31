@@ -8712,14 +8712,14 @@ int srGetTotalExp( int Exp , int Level )
 /*
 	if ( abs(Level)<=10 ) return Exp;					//100%
 	if ( abs(Level)<=20 ) return (Exp*90)/100;			//90%
-	if ( abs(Level)<=30 ) return (Exp*70)/100;			//70%
-	return (Exp*60)/100;
+	if ( abs(Level)<=30 ) return (int)(((INT64)Exp*70)/100);			//70%
+	return (int)(((INT64)Exp*60)/100);
 */
 	if ( abs(Level)<=10 ) return Exp;					//100%
-	if ( abs(Level)<=20 ) return (Exp*85)/100;			//90%
-	if ( abs(Level)<=30 ) return (Exp*70)/100;			//70%
+	if ( abs(Level)<=20 ) return (int)(((INT64)Exp*85)/100);			//90%
+	if ( abs(Level)<=30 ) return (int)(((INT64)Exp*70)/100);			//70%
 
-	return (Exp*55)/100;
+	return (int)(((INT64)Exp*55)/100);
 
 
 /*
@@ -8743,10 +8743,10 @@ int srGetTotalExp( int Exp , int Level )
 int srGetTotalExp( int Exp , int Level )
 {
 	if ( Level<=7 ) return Exp;					//100%
-	if ( Level<=14 ) return (Exp*80)/100;		//80%
-	if ( Level<=20 ) return (Exp*60)/100;		//60%
+	if ( Level<=14 ) return (int)(((INT64)Exp*80)/100);		//80%
+	if ( Level<=20 ) return (int)(((INT64)Exp*60)/100);		//60%
 
-	return (Exp*40)/100;
+	return (int)(((INT64)Exp*40)/100);
 }
 #endif
 
@@ -9289,6 +9289,10 @@ int rsOpen_MonsterItemExp( smCHAR *lpChar , rsPLAYINFO *lprsPlayInfo  )
 		if ( lprsPlayInfo->dwTime_PrimeItem_X2>(DWORD)tServerTime )	{		//써드 아이즈 사용중50%
 			switch( lprsPlayInfo->dwPrimeItem_PackageCode ) 
 			{
+			case PRIME_ITEM_PACKAGE_BRONZE2:	// the "2" packages bring no Third Eyes: one running is its own
+			case PRIME_ITEM_PACKAGE_SILVER2:
+			case PRIME_ITEM_PACKAGE_GOLD2:
+			case PRIME_ITEM_PACKAGE_ULTRA2:
 			case PRIME_ITEM_PACKAGE_NONE:
 				FallRandom = 50;
 				break;
@@ -9314,7 +9318,7 @@ int rsOpen_MonsterItemExp( smCHAR *lpChar , rsPLAYINFO *lprsPlayInfo  )
 
 		}
 
-		if( lprsPlayInfo->dwTime_PrimeItem_PhenixPet > 0 )		// pluto 펫(해외) 수정
+		if( lprsPlayInfo->dwTime_PrimeItem_PhenixPet > (DWORD)tServerTime )		// pluto 펫(해외) 수정
 		{
 			FallRandom += 50;
 		}
@@ -9523,15 +9527,19 @@ int rsOpen_MonsterItemExp( smCHAR *lpChar , rsPLAYINFO *lprsPlayInfo  )
 				ExpUp += 30;
 				break;
 			case PRIME_ITEM_PACKAGE_BRONZE:
+			case PRIME_ITEM_PACKAGE_BRONZE2:
 				ExpUp += 10;
 				break;
 			case PRIME_ITEM_PACKAGE_SILVER:
+			case PRIME_ITEM_PACKAGE_SILVER2:
 				ExpUp += 20;
 				break;
 			case PRIME_ITEM_PACKAGE_GOLD:
+			case PRIME_ITEM_PACKAGE_GOLD2:
 				ExpUp += 30;
 				break;
 			case PRIME_ITEM_PACKAGE_ULTRA:
+			case PRIME_ITEM_PACKAGE_ULTRA2:
 				ExpUp += 40;					// pluto 슈페리어 패키지
 				break;
 			case PRIME_ITEM_PACKAGE_NONE_50_EXPUP: // 박재원 - 경험치증가 포션(50%) 아이템 전용
@@ -9547,7 +9555,7 @@ int rsOpen_MonsterItemExp( smCHAR *lpChar , rsPLAYINFO *lprsPlayInfo  )
 		if ( lprsPlayInfo->Bl_RNo>0 )
 			ExpUp +=20;
 
-		if( lprsPlayInfo->dwTime_PrimeItem_PhenixPet > 0 )	// pluto 펫(해외) 수정
+		if( lprsPlayInfo->dwTime_PrimeItem_PhenixPet > (DWORD)tServerTime )	// pluto 펫(해외) 수정
 		{
 			ExpUp += 20;
 		}
@@ -9555,14 +9563,16 @@ int rsOpen_MonsterItemExp( smCHAR *lpChar , rsPLAYINFO *lprsPlayInfo  )
 		ExpUp += rsBeginnerBuff_ExpUp( lprsPlayInfo );		// the helper NPCs' blessing
 
 		//시간별 경험치 분배 ( 베트남 )
+		INT64 kill = smTransCommand.WParam;		// big monsters overflow an int with the bonuses
 		if ( rsServerConfig.ExpGameTimeMode ) {
-			smTransCommand.WParam = (smTransCommand.WParam*rsGetExp_GameTime( lprsPlayInfo ))/100;
+			kill = (kill*rsGetExp_GameTime( lprsPlayInfo ))/100;
 		}
 
 		if ( ExpUp ) {
 			//유료 아이템 사용중 또는 PC방 가맹점 ( 경험치 30% 추가 )
-			smTransCommand.WParam += (smTransCommand.WParam*ExpUp)/100;
+			kill += (kill*ExpUp)/100;
 		}
+		smTransCommand.WParam = (int)( kill>2000000000 ? 2000000000 : kill );
 		
 		smTransCommand.LParam = lpChar->dwObjectSerial;					//몬스터 고유번호
 		smTransCommand.SParam = (smTransCommand.WParam*3 + smTransCommand.LParam*13)*2002;	//조작 방지 프로텍터 코드
@@ -12325,7 +12335,7 @@ int	rsSendCloseClient( rsPLAYINFO *lpPlayInfo )
 int	rsRecordFixExp( rsPLAYINFO *lpPlayInfo )
 {
 	smTRANS_COMMAND	smTransCommand;
-	int tExp;
+	INT64 tExp;
 
 	if ( lpPlayInfo->RecordWarningExp ) {
 
@@ -13353,6 +13363,7 @@ int SendOpenGiftExpress( rsPLAYINFO *lpPlayInfo , DWORD	dwItemCode , DWORD dwPas
 				lpItem->Money = spJobCode;				//금액
 				ReformItem( lpItem );					//아이템 인증
 				lpPlayInfo->dwGameServerExp[ rsServerConfig.ServerCode ] += spJobCode;	//서버측 경험치 추가
+				lpPlayInfo->spExp_Start += spJobCode;		// not earned by killing: the save check must not count it
 
 				//아이템 로그 증정 아이템
 				rsRecord_ItemLog_Post( lpPlayInfo , lpItem->CODE , 0 , spJobCode , dwFormCode , szPassCode , ITEMLOG_EXPRESS );
@@ -16927,9 +16938,9 @@ int	rsCheckTotalExpMoney( rsPLAYINFO *lpPlayInfo , TRANS_TOTAL_EXPMONEY *TransTo
 
 	Exp = TransTotalExpMoney->sServerExp.Total1^TransTotalExpMoney->sServerExp.Total2;
 
-	if ( Exp>lpPlayInfo->spEXP_Out ) ErrorFlag ++;
-	if ( TransTotalExpMoney->sServerExp.InputExp>lpPlayInfo->spEXP_Out ) ErrorFlag++;
-	if ( abs(lpPlayInfo->spEXP_Out-TransTotalExpMoney->sServerExp.InputExp)>(lpPlayInfo->smCharInfo.Level*TOTAL_CHECK_EXP_MAX) ) ErrorFlag++;
+	if ( (int)((DWORD)Exp - (DWORD)lpPlayInfo->spEXP_Out)>0 ) ErrorFlag ++;
+	if ( (int)((DWORD)TransTotalExpMoney->sServerExp.InputExp - (DWORD)lpPlayInfo->spEXP_Out)>0 ) ErrorFlag++;
+	if ( abs((int)((DWORD)lpPlayInfo->spEXP_Out - (DWORD)TransTotalExpMoney->sServerExp.InputExp))>(lpPlayInfo->smCharInfo.Level*TOTAL_CHECK_EXP_MAX) ) ErrorFlag++;
 
 	if ( ErrorFlag ) {
 		//군서버로 경유 데이타 전송
@@ -16962,7 +16973,7 @@ int rsSendGameServerExp( rsPLAYINFO *lpPlayInfo )
 
 	dwCodeKey = dwPlayServTime&0x3FFFFFFF;
 
-	if ( lpPlayInfo->spEXP_Out>0 && (dwPlayServTime-lpPlayInfo->dwLastExpMoneyTransServer)>60*1000 ) {	//60초 간격
+	if ( lpPlayInfo->spEXP_Out!=0 && (dwPlayServTime-lpPlayInfo->dwLastExpMoneyTransServer)>60*1000 ) {	//60초 간격
 
 		//군 서버로 현재 경험치 내역 전송		
 		smTransCommand.code = smTRANSCODE_CHECK_EXPDATA;
@@ -17013,8 +17024,8 @@ int rsRecvGameServerExp( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND *lpTransComman
 			return FALSE;
 		}
 
-		if ( (int)lpPlayInfo->dwGameServerExp[cnt]<code )
-			lpPlayInfo->dwGameServerExp[cnt] = code;			//서버측 경험치 세팅
+		int add = (int)( (DWORD)code - (DWORD)lpPlayInfo->dwGameServerExp[cnt] );	// code wraps at 32 bits
+			if ( add>0 ) lpPlayInfo->dwGameServerExp[cnt] += add;			//서버측 경험치 세팅
 
 		return TRUE;
 	}

@@ -123,6 +123,19 @@
 		Module.printErr('[web] last things the game did (oldest first):\n  ' + (crumbs.length ? crumbs.join('\n  ') : '(nothing recorded)'));
 	}
 	window.addEventListener('error', function (e) { logError('error', e.error || e.message); markCrash(); sendReport('crash'); });
+	// The browser can drop the WebGL context (sleep, GPU reset): the game can't rebuild what was
+	// on the card, so say it and offer a reload instead of staying black
+	var gameCanvas = document.getElementById('canvas');
+	if (gameCanvas) gameCanvas.addEventListener('webglcontextlost', function (e) {
+		e.preventDefault();
+		logError('error', 'WebGL context lost'); markCrash(); sendReport('crash');
+		var btn = document.createElement('button');
+		btn.textContent = 'O navegador perdeu o v\u00eddeo do jogo. Clique para recarregar.';
+		btn.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9999;padding:16px 24px;' +
+			'font:16px system-ui,sans-serif;background:#15151c;color:#f0b080;border:1px solid #c0703a;border-radius:6px;cursor:pointer';
+		btn.onclick = function () { location.reload(); };
+		document.body.appendChild(btn);
+	});
 	window.addEventListener('unhandledrejection', function (e) { logError('error (promise)', e.reason); markCrash(); sendReport('crash'); });
 
 	// Every crash and every hang also goes to the web server (crash-report.ashx, kept in

@@ -1340,7 +1340,7 @@ public:
 
 	DWORD			dwLastSaveTime;				//마지막으로 저장한 시간
 
-	DWORD			dwGameServerExp[8];			//게임서버 경험치 저장
+	INT64			dwGameServerExp[8];			//게임서버 경험치 저장
 
 	DWORD			dwNSpriteTime;				//nSprite 검사한 시간
 

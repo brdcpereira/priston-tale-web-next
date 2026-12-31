@@ -2072,24 +2072,27 @@ int AddExp( int Exp )
 	//캐릭터 정보 인증 받기
 	ReformCharForm();
 
-	Level = lpCurPlayer->smCharInfo.Level;
-	iexp = ExpLevelTable[Level];
+	int iLevelUp = 0;
+	while ( lpCurPlayer->smCharInfo.Level<CHAR_LEVEL_MAX ) {
+		Level = lpCurPlayer->smCharInfo.Level;
+		iexp = ExpLevelTable[Level];
+		if ( iexp<0 || exp64<iexp ) break;
 
-	if ( iexp>=0 && exp64>=iexp && lpCurPlayer->smCharInfo.Level<CHAR_LEVEL_MAX ) {
-		//레벨 상승
-		ChkSum = CheckLevelTable();				//(첵크섬 오류 , 레벨테이블 이상)
-		if (LevelTableSum!=ChkSum) return TRUE;
-
+		if ( !iLevelUp ) {
+			ChkSum = CheckLevelTable();
+			if (LevelTableSum!=ChkSum) return TRUE;
+		}
 		lpCurPlayer->smCharInfo.Level++;
 		lpCurPlayer->smCharInfo.Next_Exp = (int)ExpLevelTable[Level+1];
+		iLevelUp++;
+	}
+
+	if ( iLevelUp ) {
 		StartEffect( lpCurPlayer->pX,lpCurPlayer->pY+32*fONE,lpCurPlayer->pZ , EFFECT_LEVELUP1 );
 		esPlaySound( 7, 400 );
-		//캐릭터 정보 인증 받기
 		ReformCharForm();
-
-		//서버에 변경된 캐릭터 정보 보냄 ( 레벨 변경 )
 		SendPlayUpdateInfo();
-		SaveGameData();			//저장
+		SaveGameData();
 	}
 
 	return TRUE;

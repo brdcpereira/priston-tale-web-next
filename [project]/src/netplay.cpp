@@ -1126,15 +1126,16 @@ int CheckServerExp( smWINSOCK *lpsmSock , smTRANS_COMMAND	*lpTransCommand )
 	}
 
 	if ( lpServerExp ) {
-		lpServerExp->InputExp += lpTransCommand->WParam;
+		lpServerExp->InputExp = (int)( (DWORD)lpServerExp->InputExp + (DWORD)lpTransCommand->WParam );
 		lpServerExp->Counter++;
 		lpServerExp->Total1 = lpTransCommand->SParam;
 		lpServerExp->Total2 = lpTransCommand->EParam;
 
 		int cnt;
 		// 장별 - 경험치 에러 위해 (800000 - > 1600000 = 경험치 2배 이벤트)
-		cnt = (lpServerExp->Total1^lpServerExp->Total2)+1600000;		//오차율 적용
-		if ( cnt<lpServerExp->InputExp ) {
+		// the session totals wrap at 32 bits: only their difference means something		//오차율 적용
+		cnt = (int)( (DWORD)lpServerExp->InputExp - (DWORD)(lpServerExp->Total1^lpServerExp->Total2) );
+		if ( cnt>1600000 ) {
 			SendSetHackUser( 83 );
 		}
 
