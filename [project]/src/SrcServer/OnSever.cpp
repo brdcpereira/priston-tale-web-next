@@ -24250,7 +24250,7 @@ pRetry:
 				rsPaidRing.Find( cnt , lpPlayInfo->dwCode_Name , 0 , 0 , 0 , TRUE );
 			RecordLogSql( LOG_SQL_NEWCHAR , lpPlayInfo->lpsmSock->szIPAddr , lpPlayInfo->szID , lpPlayInfo->szName ,lpPlayInfo->szGPCode ,0,0,0,0,0 );		//DB LOG 기록
 
-			if ( rsServerConfig.StartUser_PresentItem ) {
+			if ( rsServerConfig.StartUser_PresentItem || rsServerConfig.NewCharGold || rsServerConfig.NewCharItemCount ) {
 				char szKitMark[128];
 				wsprintf( szKitMark , "DataServer\\kit_%s.new" , lpPlayInfo->szName );
 				FILE *fpKit = fopen( szKitMark , "wb" );
@@ -36939,6 +36939,7 @@ int rsStartUser_PresentItem( rsPLAYINFO *lpPlayInfo )
 	else if ( job==JOBCODE_FIGHTER || job==JOBCODE_MECHANICIAN || job==JOBCODE_KNIGHT ) szKit[count++] = "DS101";
 	for( cnt=0;cnt<5;cnt++ ) szKit[count++] = szPremium[cnt];
 
+	if ( !rsServerConfig.StartUser_PresentItem ) count = 0;
 	for( int idx=0;idx<count;idx++ ) {
 		for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
 			if ( lstrcmpi( sItem[cnt].LastCategory , szKit[idx] )==0 ) {
@@ -36946,6 +36947,23 @@ int rsStartUser_PresentItem( rsPLAYINFO *lpPlayInfo )
 				break;
 			}
 		}
+	}
+	// *NEW_CHAR_KIT (server.ini): items, then gold (the client confirms it and the server credits it)
+	for( int idx=0;idx<rsServerConfig.NewCharItemCount;idx++ ) {
+		for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
+			if ( lstrcmpi( sItem[cnt].LastCategory , rsServerConfig.NewCharItem[idx] )==0 ) {
+				rsPutItem3( lpPlayInfo , sItem[cnt].CODE );
+				break;
+			}
+		}
+	}
+	if ( rsServerConfig.NewCharGold>0 ) {
+		sITEMINFO Gold;
+		ZeroMemory( &Gold , sizeof(sITEMINFO) );
+		Gold.CODE = sinGG1|sin01;
+		Gold.Money = rsServerConfig.NewCharGold;
+		ReformItem( &Gold );
+		rsPutItem2( lpPlayInfo , &Gold );
 	}
 	lpPlayInfo->dwStartUser_PresentItem_Count = 0;
 	lpPlayInfo->dwStartUser_PresentItem_Time = 0;

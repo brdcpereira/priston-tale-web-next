@@ -2190,6 +2190,19 @@ int SetServerConfig( char *decode , char *lpPoint )
 		flag++;
 	}
 
+	// *NEW_CHAR_KIT gold code code ... : what a new character starts with
+	if ( !flag && lstrcmpi( decode , "*NEW_CHAR_KIT" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsServerConfig.NewCharGold = atoi( strBuff );
+		rsServerConfig.NewCharItemCount = 0;
+		while( rsServerConfig.NewCharItemCount<8 ) {
+			p=fileread_GetWord(strBuff,p);
+			if ( !strBuff[0] || strBuff[0]=='/' ) break;
+			lstrcpyn( rsServerConfig.NewCharItem[ rsServerConfig.NewCharItemCount++ ] , strBuff , sizeof(rsServerConfig.NewCharItem[0]) );
+		}
+		flag++;
+	}
+
 	if ( !flag && ( lstrcmp( decode , "*\275\305\261\324\300\257\300\372\274\261\271\260" )==0 ||
 		lstrcmpi( decode , "*DEFAULT_ITEM_USER" )==0 ) ) {
 

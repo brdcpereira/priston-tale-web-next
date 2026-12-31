@@ -2735,6 +2735,8 @@ struct rsSERVER_CONFIG	{
 	int		Event_PCBangPet;							//PC방 펫 이벤트
 
 	int		StartUser_PresentItem;						//시작유저에게 선물 주기
+	int		NewCharGold , NewCharItemCount;		// *NEW_CHAR_KIT in server.ini
+	char	NewCharItem[8][8];
 
 	int		GameGuard_Auth;								//게임가드 보안 설정
 
