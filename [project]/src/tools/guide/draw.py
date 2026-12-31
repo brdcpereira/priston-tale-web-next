@@ -18,6 +18,7 @@ import tempfile
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 PAD = 0.045       # empty paper around the land, as a part of its width
+SHEETS = ('sea_', 'cloud', 'wa_0', 'irk036')      # textures of water, clouds and the void under Iron 2
 
 
 def load(path):
@@ -63,6 +64,21 @@ def load(path):
     return rect, mats, verts, faces
 
 
+def backdrops(rect, mats, verts, faces):
+    """Materials that are sea, clouds or a flat sheet under or around the stage: not land."""
+    area, count, low, high = {}, {}, {}, {}
+    for f in faces:
+        (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = (verts[i] for i in f[:3])
+        m = f[3]
+        area[m] = area.get(m, 0) + abs((x1 - x0) * (z2 - z0) - (x2 - x0) * (z1 - z0)) / 2
+        count[m] = count.get(m, 0) + 1
+        low[m] = min(low.get(m, 1e9), y0, y1, y2)
+        high[m] = max(high.get(m, -1e9), y0, y1, y2)
+    box = (rect[2] - rect[0]) * (rect[3] - rect[1])
+    return {m for m in area if mats[m][0].lower().startswith(SHEETS) or
+            high[m] - low[m] < 40 and (area[m] > box * .3 or area[m] > box * .1 and area[m] / count[m] > box * .001)}
+
+
 def shoot(script, data, width, height, target):
     """Run a drawing script of this folder in Chrome and save its canvas as a JPEG."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -87,7 +103,10 @@ def shoot(script, data, width, height, target):
 
 
 def main(stage, name, out):
-    (left, top, right, bottom), mats, verts, faces = load(stage)
+    rect, mats, verts, faces = load(stage)
+    left, top, right, bottom = rect
+    sheets = backdrops(rect, mats, verts, faces)
+    mats = [(n, seen and i not in sheets) for i, (n, seen) in enumerate(mats)]
     geo = {'pad': PAD, 'v': verts, 'f': faces, 'vis': [int(seen) for _, seen in mats],
            'rock': [int(n.lower().startswith('stone-3')) for n, _ in mats]}
     # the same frame draw.js picks: what can be seen from above, plus a margin

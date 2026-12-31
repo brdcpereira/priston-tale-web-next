@@ -69,8 +69,10 @@
 			var up = Math.max(-1, Math.min(1, (Z[i] - ground) / 260));
 			// ground is the lightest paper; what stands above it gets a warm wash
 			if (rock[i]) { r = 217; gr = 189; bl = 132; }
-			else if (up > .28) { r = 206 - 16 * up; gr = 174 - 18 * up; bl = 116 - 16 * up; }
-			else { r = 226; gr = 201; bl = 147; }
+			else {
+				var mix = Math.max(0, Math.min(1, (up - .2) / .22));
+				r = 226 - (20 + 16 * up) * mix; gr = 201 - (27 + 18 * up) * mix; bl = 147 - (31 + 16 * up) * mix;
+			}
 			// soft light from the north-west
 			if (x > 2 && y > 2 && land[i - 2 * W - 2] && !rock[i]) t *= 1 + Math.max(-.14, Math.min(.12, (Z[i] - Z[i - 2 * W - 2]) / 420));
 		}
