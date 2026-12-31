@@ -4355,6 +4355,9 @@ int smRENDER3D::RenderD3D( int MatNum )
 		if ( RendAlphaFlag ) {
 			//알파 합성 메트리얼일 경우 알파만 다시 렌더링
 			SetD3DRendStateOnlyAlpha( &smRendMaterial[MatNum] , FALSE );
+#ifdef PT_WEB
+			g_PtSameVerts = TRUE;		// RendBuff as the draw above left it
+#endif
 			lpD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST,
 								D3DFVF_TEXTURE[ smRendMaterial[MatNum].TextureCounter ] ,
 								(LPVOID)RendBuff,
@@ -4388,6 +4391,9 @@ int smRENDER3D::RenderD3D( int MatNum )
 		if ( RendAlphaFlag ) {
 			//알파 합성 메트리얼일 경우 알파만 다시 렌더링
 			SetD3DRendStateOnlyAlpha( &smRendMaterial[MatNum] , TRUE );
+#ifdef PT_WEB
+			g_PtSameVerts = TRUE;		// RendBuff as the draw above left it
+#endif
 			lpD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST,
 								D3DFVF_TEXTURE[ smRendMaterial[MatNum].TextureCounter ] ,
 								(LPVOID)RendBuff,

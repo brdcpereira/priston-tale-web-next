@@ -7664,6 +7664,8 @@ int	TransCheckNetwork()
 	//예상 서버 시간
 	dwTime = (dwTime-dwConnectedClientTime) + dwConnectedServerTime;
 
+	SendTotalExpMoney();		// before the check: the server looks at its age when the check arrives
+
 	TransCommand.code = smTRANSCODE_CHECK_NETSTATE;
 	TransCommand.size = sizeof( smTRANS_COMMAND );
 	TransCommand.WParam = dwTime;
@@ -7799,8 +7801,6 @@ int	TransCheckNetwork()
 
 
 	//받은 경험치 돈데이타 수치를 서버에 보내서 확인
-	SendTotalExpMoney();
-
 	CheckMaxDamage();			//최대 데미지 검사
 
 

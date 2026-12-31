@@ -25,7 +25,11 @@
 #include "ptsound_stubs.h"
 
 #define PT_MIX_RATE		44100
+#ifdef PT_WEB
+#define PT_MIX_SAMPLES	2048		// ~46 ms per callback: mixed on the page's main thread, a long frame made it crackle
+#else
 #define PT_MIX_SAMPLES	1024		// ~23 ms per callback
+#endif
 
 class PtSoundBuffer;
 

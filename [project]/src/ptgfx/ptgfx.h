@@ -78,6 +78,10 @@ void PtGfx_SetColor16( BOOL bOn );
 // map's opaque textures (the draws made with a mip filter: playmain.cpp around the stage).
 void PtGfx_SetSceneFilter( BOOL bOn );
 
+// TRUE just before a DrawPrimitive: its vertices are the previous call's, not changed since
+// (a second pass over the same buffer), so they are not sent to the GPU again. One call only.
+extern BOOL g_PtSameVerts;
+
 // Test view (browser page with ?shadowtest): the intro scene casts onto itself,
 // one frame late. cam = camera position in world units.
 BOOL PtGfx_ShadowTestBegin( float camX, float camY, float camZ );		// TRUE: test view on

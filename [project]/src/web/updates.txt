@@ -1,3 +1,19 @@
+Update 1.0.37
+Personagens
+- Gravacao mais segura de personagens, contas e armazem, com copia de reserva
+- Corrigidos casos em que itens sumiam ao mover, trocar ou receber com a bolsa cheia
+Auto Caca
+- Mostra o que esta fazendo e avisa quando faltam pocoes de HP
+- Buffs que se cancelam nao ficam mais se repetindo
+Itens
+- Might of Awell aumenta o peso maximo
+- Adagas, phantoms e vambraces amadurecem no aging
+- Trajes mostram o tempo que falta
+Jogo
+- Opcao Limite de FPS, e jogo mais leve no Mac
+- Aba escondida nao derruba mais a conexao
+- Configuracoes e avisos em portugues
+
 Update 1.0.5
 Servidor
 - EXP aumentada para 5x

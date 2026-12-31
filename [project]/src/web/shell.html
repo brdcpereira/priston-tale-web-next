@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,7 @@
 	#bar button:hover { border-color: #5a5566; }
 	#bar #saveInfo { color: var(--dim); margin-left: auto; }
 	/* only the game on the page: the options are in the game's own Settings window; the bar
-	   comes back after a crash, for "Save crash log" (web\progress.js) */
+	   comes back after a crash, for "Salvar relatório do erro" (web\progress.js) */
 	#bar, #log { display: none; }
 	#log { width: min(1024px, 100%); height: 160px; overflow: auto; background: var(--panel); color: var(--dim);
 	       font: 11px/1.35 ui-monospace, Consolas, monospace; white-space: pre-wrap; padding: 6px 8px; box-sizing: border-box; }
@@ -26,10 +26,10 @@
 <div id="wrap">
 	<canvas id="canvas" width="1024" height="768" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
 	<div id="bar">
-		<div id="status">Loading...</div>
-		<span id="saveInfo" title="Characters and accounts are kept in this browser"></span>
-		<button id="btnExport" title="Download a backup of your characters and accounts">Export saves</button>
-		<button id="btnImport" title="Replace the saves in this browser with a backup">Import saves</button>
+		<div id="status">Carregando...</div>
+		<span id="saveInfo" title="Personagens e contas ficam neste navegador"></span>
+		<button id="btnExport" title="Baixar uma cópia dos seus personagens e contas">Exportar dados</button>
+		<button id="btnImport" title="Trocar os dados deste navegador por uma cópia">Importar dados</button>
 		<input id="fileImport" type="file" accept=".ptsave" hidden>
 	</div>
 	<div id="log"></div>
@@ -76,10 +76,10 @@
 	if (Module.ptServerUrl) {			// shared server: characters live on the server, not in this browser
 		document.getElementById('btnExport').hidden = document.getElementById('btnImport').hidden = true;
 	}
-	Module.ptSaveDone = function () { saveInfo.textContent = 'Saved ' + new Date().toLocaleTimeString(); };
+	Module.ptSaveDone = function () { saveInfo.textContent = 'Salvo às ' + new Date().toLocaleTimeString(); };
 	document.getElementById('btnExport').addEventListener('click', function () {
 		if (!Module.ptSaves) return;
-		saveInfo.textContent = 'Exporting...';
+		saveInfo.textContent = 'Exportando...';
 		(Module.ptFlushSaves ? Module.ptFlushSaves() : Promise.resolve())
 			.then(function () { return Module.ptSaves.all(); })
 			.then(function (entries) {
@@ -89,9 +89,9 @@
 				a.download = 'pristontale-saves-' + new Date().toISOString().slice(0, 10) + '.ptsave';
 				document.body.appendChild(a); a.click(); a.remove();
 				setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
-				saveInfo.textContent = 'Exported ' + entries.length + ' file(s)';
+				saveInfo.textContent = entries.length + ' arquivo(s) exportado(s)';
 			})
-			.catch(function (e) { saveInfo.textContent = 'Export failed: ' + e; });
+			.catch(function (e) { saveInfo.textContent = 'Falha ao exportar: ' + e; });
 	});
 	var fileImport = document.getElementById('fileImport');
 	document.getElementById('btnImport').addEventListener('click', function () { fileImport.click(); });
@@ -101,11 +101,11 @@
 		if (!f || !Module.ptSaves) return;
 		f.arrayBuffer().then(function (buf) {
 			var entries = Module.ptSaves.unpack(new Uint8Array(buf));
-			if (!confirm('Replace the saves in this browser with "' + f.name + '" (' + entries.length +
-			             ' files)?\nThe game restarts; progress since your last export is lost.')) return;
+			if (!confirm('Trocar os dados deste navegador por "' + f.name + '" (' + entries.length +
+			             ' arquivos)?\nO jogo reinicia e o progresso desde a última exportação se perde.')) return;
 			if (Module.ptServerWorker) Module.ptServerWorker.terminate();		// nothing writes over the import
 			return Module.ptSaves.write(entries, true).then(function () { location.reload(); });
-		}).catch(function (e) { saveInfo.textContent = 'Import failed: ' + (e.message || e); });
+		}).catch(function (e) { saveInfo.textContent = 'Falha ao importar: ' + (e.message || e); });
 	});
 	window.onerror = function (msg) { Module.setStatus('Error: ' + msg); };
 </script>

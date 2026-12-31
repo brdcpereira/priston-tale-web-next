@@ -13,12 +13,12 @@
 (function () {
 	if (!window.Module) return;
 
-	var JOBS = ['', 'Fighter', 'Mechanician', 'Archer', 'Pikeman', 'Atalanta', 'Knight', 'Magician',
-		'Priestess', 'Assassin', 'Shaman', 'Martial Artist'];
-	var RANKS = ['Member', 'Vice leader', 'Owner'];
+	var JOBS = ['', 'Lutador', 'Mecânico', 'Arqueira', 'Pike', 'Atalanta', 'Cavaleiro', 'Mago',
+		'Sacerdotisa', 'Assassina', 'Xamã', 'Artista Marcial'];		// as the game writes them (Brazil\b_JobCode.h)
+	var RANKS = ['Membro', 'Vice-líder', 'Líder'];
 	var data = null;			// the last answer from the server
 	var sortKey = 'r', sortDir = -1;
-	var armed = null;			// the action waiting for its second click ("Sure?")
+	var armed = null;			// the action waiting for its second click ("Confirma?")
 	var refreshTimer = 0;
 	var decoder = null;
 	try { decoder = new TextDecoder('euc-kr'); } catch (e) { decoder = new TextDecoder(); }
@@ -68,8 +68,8 @@
 	panel.className = 'pt-clan';
 	panel.hidden = true;
 	panel.setAttribute('role', 'dialog');
-	panel.setAttribute('aria-label', 'Clan');
-	document.body.appendChild(panel);
+	panel.setAttribute('aria-label', 'Clã');
+	(document.querySelector('.pt-stage') || document.body).appendChild(panel);		// the part of the page fullscreen shows
 
 	// ---- talking to the game ----
 	function ask(cmd) { Module.ptClanUiReq = cmd; }
@@ -115,7 +115,7 @@
 			var f = input.files && input.files[0];
 			document.body.removeChild(input);
 			if (!f) return;
-			if (f.size > 20 * 1024 * 1024) { say('That picture is too big (20 MB at most).'); return; }
+			if (f.size > 20 * 1024 * 1024) { say('Essa imagem é grande demais (máximo de 20 MB).'); return; }
 			var url = URL.createObjectURL(f);
 			var img = new Image();
 			img.onload = function () {
@@ -151,10 +151,10 @@
 					b[o++] = Math.round(px[i + 2] * a); b[o++] = Math.round(px[i + 1] * a); b[o++] = Math.round(px[i] * a);
 				}
 				Module.ptClanMark = b;
-				say('Sending the new clan mark...');
+				say('Enviando o novo emblema do clã...');
 				setTimeout(function () { if (!panel.hidden) ask('list'); }, 2500);
 			};
-			img.onerror = function () { URL.revokeObjectURL(url); say('That file could not be read as a picture. Use a BMP, JPG or PNG.'); };
+			img.onerror = function () { URL.revokeObjectURL(url); say('Não foi possível ler esse arquivo como imagem. Use BMP, JPG ou PNG.'); };
 			img.src = url;
 		});
 		input.click();
@@ -166,7 +166,7 @@
 	function plural(n, one, many) { return n + ' ' + (n == 1 ? one : many); }
 	function timeLeft(sec) {
 		var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
-		return d > 0 ? plural(d, 'day', 'days') + ' ' + plural(h, 'hour', 'hours') : h > 0 ? plural(h, 'hour', 'hours') + ' ' + plural(m, 'minute', 'minutes') : plural(m, 'minute', 'minutes');
+		return d > 0 ? plural(d, 'dia', 'dias') + ' e ' + plural(h, 'hora', 'horas') : h > 0 ? plural(h, 'hora', 'horas') + ' e ' + plural(m, 'minuto', 'minutos') : plural(m, 'minuto', 'minutos');
 	}
 
 	// what my rank may do to member m (same rules as the server's)
@@ -177,13 +177,13 @@
 		if (iOwner) {
 			var canTouch = m.r != 2 || iFounder;		// another owner: only the founder
 			if (canTouch) {
-				if (m.r != 2 && c.owners < R.maxOwners) out.push(['rank', 'Make owner', 2]);
-				if (m.r != 1 && c.vices < R.maxVices) out.push(['rank', 'Make vice', 1]);
-				if (m.r != 0) out.push(['rank', 'Make member', 0]);
-				out.push(['kick', 'Remove']);
+				if (m.r != 2 && c.owners < R.maxOwners) out.push(['rank', 'Tornar líder', 2]);
+				if (m.r != 1 && c.vices < R.maxVices) out.push(['rank', 'Tornar vice', 1]);
+				if (m.r != 0) out.push(['rank', 'Tornar membro', 0]);
+				out.push(['kick', 'Expulsar']);
 			}
 		}
-		else if (me.rank == 1 && m.r == 0) out.push(['kick', 'Remove']);
+		else if (me.rank == 1 && m.r == 0) out.push(['kick', 'Expulsar']);
 		return out;
 	}
 
@@ -199,68 +199,68 @@
 
 	function render() {
 		if (!data) {
-			panel.innerHTML = '<div class="pt-clan-head"><div class="pt-clan-title"><h2>Clan</h2><p>Asking the server...</p></div>' +
-				'<button type="button" class="pt-clan-close" data-a="close">Close</button></div>';
+			panel.innerHTML = '<div class="pt-clan-head"><div class="pt-clan-title"><h2>Clã</h2><p>Consultando o servidor...</p></div>' +
+				'<button type="button" class="pt-clan-close" data-a="close">Fechar</button></div>';
 			return;
 		}
 		var R = data.rules, c = data.clan, me = data.me, h = '';
 		if (!c) {
-			h += '<div class="pt-clan-head"><div class="pt-clan-title"><h2>No clan</h2><p>You are not in a clan.</p></div>' +
-				'<button type="button" class="pt-clan-close" data-a="close">Close</button></div>' +
+			h += '<div class="pt-clan-head"><div class="pt-clan-title"><h2>Sem clã</h2><p>Você não está em um clã.</p></div>' +
+				'<button type="button" class="pt-clan-close" data-a="close">Fechar</button></div>' +
 				'<div class="pt-clan-msg">' + esc(data.msg) + '</div>' +
-				'<div class="pt-clan-empty">Talk to the <b>Clan Master</b> to make a clan: level <b>' + R.makeLevel + '</b> or higher, <b>' +
-				Number(R.makeMoney).toLocaleString() + '</b> gold.<br>' +
-				(R.min > 1 ? 'A clan needs <b>' + R.min + '</b> members within <b>' + R.days + '</b> days, or it is disbanded.<br>' : '') +
-				'Or ask a clan\'s owner or vice leader to invite you.</div>';
+				'<div class="pt-clan-empty">Fale com o <b>Mestre de Clã</b> para criar um clã: nível <b>' + R.makeLevel + '</b> ou maior e <b>' +
+				Number(R.makeMoney).toLocaleString('pt-BR') + '</b> de gold.<br>' +
+				(R.min > 1 ? 'O clã precisa ter <b>' + R.min + '</b> membros em <b>' + R.days + '</b> dias, ou será desfeito.<br>' : '') +
+				'Ou peça um convite ao líder ou vice-líder de um clã.</div>';
 			panel.innerHTML = h;
 			return;
 		}
 		var canMark = me.rank == 2 || (me.rank == 1 && R.markVice);
 		h += '<div class="pt-clan-head">' +
-			(c.markB64 ? '<img class="pt-clan-mark' + (canMark ? ' can' : '') + '" alt="Clan mark" src="data:image/bmp;base64,' + c.markB64 + '"' +
-				(canMark ? ' data-a="mark" title="Change the clan mark"' : '') + '>' : '<div class="pt-clan-mark"></div>') +
+			(c.markB64 ? '<img class="pt-clan-mark' + (canMark ? ' can' : '') + '" alt="Emblema do clã" src="data:image/bmp;base64,' + c.markB64 + '"' +
+				(canMark ? ' data-a="mark" title="Trocar o emblema do clã"' : '') + '>' : '<div class="pt-clan-mark"></div>') +
 			'<div class="pt-clan-title"><h2>' + esc(c.name) + '</h2>' +
 			(c.note && c.note != c.name ? '<p>' + esc(c.note) + '</p>' : '') +
-			'<p>Founded by ' + esc(c.founder) + ' on ' + esc(c.regi) + '. You are ' + (me.founder ? 'the founder' : 'a' + (me.rank == 2 ? 'n owner' : me.rank == 1 ? ' vice leader' : ' member')) + '.</p></div>' +
-			'<button type="button" class="pt-clan-close" data-a="close">Close</button></div>';
+			'<p>Fundado por ' + esc(c.founder) + ' em ' + esc(c.regi) + '. Seu cargo: ' + (me.founder ? 'fundador' : (RANKS[me.rank] || RANKS[0]).toLowerCase()) + '.</p></div>' +
+			'<button type="button" class="pt-clan-close" data-a="close">Fechar</button></div>';
 		if (c.left >= 0)
-			h += '<div class="pt-clan-warn">The clan needs <b>' + R.min + '</b> members to stay (it has ' + c.count + '). ' +
-				timeLeft(c.left) + ' left to recruit, or it is disbanded.</div>';
+			h += '<div class="pt-clan-warn">O clã precisa de <b>' + R.min + '</b> membros para continuar (tem ' + c.count + '). Tempo para recrutar: ' +
+				timeLeft(c.left) + '. Depois disso, será desfeito.</div>';
 		var online = 0;
 		for (var i = 0; i < data.members.length; i++) online += data.members[i].on;
-		h += '<div class="pt-clan-stats"><span><b>' + c.count + '</b>' + (R.maxMembers > 0 ? ' / ' + R.maxMembers : '') + ' members</span>' +
+		h += '<div class="pt-clan-stats"><span><b>' + c.count + '</b>' + (R.maxMembers > 0 ? ' / ' + R.maxMembers : '') + ' membros</span>' +
 			'<span><b>' + online + '</b> online</span>' +
-			'<span><b>' + c.owners + '</b> / ' + R.maxOwners + ' owners</span>' +
-			'<span><b>' + c.vices + '</b> / ' + R.maxVices + ' vice leaders</span></div>';
+			'<span><b>' + c.owners + '</b> / ' + R.maxOwners + ' líderes</span>' +
+			'<span><b>' + c.vices + '</b> / ' + R.maxVices + ' vice-líderes</span></div>';
 		h += '<div class="pt-clan-bar">' +
-			(canMark ? '<button type="button" data-a="mark">Change clan mark</button>' : '') +
-			'<button type="button" data-a="refresh">Refresh</button><span class="grow"></span>' +
-			(me.founder ? '<button type="button" class="warn" data-a="disband">Disband clan</button>'
-				: '<button type="button" class="warn" data-a="leave">Leave clan</button>') + '</div>';
+			(canMark ? '<button type="button" data-a="mark">Trocar emblema</button>' : '') +
+			'<button type="button" data-a="refresh">Atualizar</button><span class="grow"></span>' +
+			(me.founder ? '<button type="button" class="warn" data-a="disband">Desfazer clã</button>'
+				: '<button type="button" class="warn" data-a="leave">Sair do clã</button>') + '</div>';
 		h += '<div class="pt-clan-msg">' + esc(data.msg) + '</div>';
 		function th(k, label, cls) { return '<th data-sort="' + k + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + label + (sortKey == k ? (sortDir > 0 ? ' &#9650;' : ' &#9660;') : '') + '</th>'; }
-		h += '<div class="pt-clan-list"><table><thead><tr>' + th('n', 'Name') + th('r', 'Rank') + th('lv', 'Level', 'num') + th('j', 'Class') +
+		h += '<div class="pt-clan-list"><table><thead><tr>' + th('n', 'Nome') + th('r', 'Cargo') + th('lv', 'Nível', 'num') + th('j', 'Classe') +
 			'<th></th></tr></thead><tbody>';
 		var list = sorted(data.members);
 		for (var j = 0; j < list.length; j++) {
 			var m = list[j], acts = actionsFor(m);
 			h += '<tr' + (m.n == me.name ? ' class="me"' : '') + '><td><span class="dot' + (m.on ? ' on' : '') + '" title="' + (m.on ? 'Online' : 'Offline') + '"></span>' + esc(m.n) + '</td>' +
-				'<td class="rank' + m.r + '">' + (m.f ? 'Founder' : RANKS[m.r]) + '</td>' +
+				'<td class="rank' + m.r + '">' + (m.f ? 'Fundador' : RANKS[m.r]) + '</td>' +
 				'<td class="num">' + (m.lv || '') + '</td><td>' + esc(JOBS[m.j] || '') + '</td><td><div class="acts">';
 			for (var a = 0; a < acts.length; a++) {
 				var key = acts[a][0] + ':' + m.h + ':' + (acts[a][2] == null ? '' : acts[a][2]);
 				var risky = acts[a][0] == 'kick';
 				h += '<button type="button" class="' + (risky ? 'warn' : '') + (armed == key ? ' sure' : '') + '" data-a="' + acts[a][0] + '" data-h="' + m.h + '"' +
-					(acts[a][2] != null ? ' data-r="' + acts[a][2] + '"' : '') + '>' + (armed == key ? 'Sure?' : acts[a][1]) + '</button>';
+					(acts[a][2] != null ? ' data-r="' + acts[a][2] + '"' : '') + '>' + (armed == key ? 'Confirma?' : acts[a][1]) + '</button>';
 			}
 			h += '</div></td></tr>';
 		}
 		h += '</tbody></table></div>' +
-			'<div class="pt-clan-foot">Alt+C or /clan opens this window. Owners and vice leaders invite players in the game, as before. Updates every 15 seconds.</div>';
+			'<div class="pt-clan-foot">Alt+C ou /clan abre esta janela. Líderes e vice-líderes convidam jogadores dentro do jogo, como antes. Atualiza a cada 15 segundos.</div>';
 		panel.innerHTML = h;
 		if (armed == 'leave' || armed == 'disband') {
 			var b = panel.querySelector('[data-a="' + armed + '"]');
-			if (b) { b.classList.add('sure'); b.textContent = armed == 'disband' ? 'Disband for good?' : 'Leave for sure?'; }
+			if (b) { b.classList.add('sure'); b.textContent = armed == 'disband' ? 'Desfazer mesmo?' : 'Sair mesmo?'; }
 		}
 	}
 
@@ -271,7 +271,7 @@
 		if (s) { if (sortKey == s) sortDir = -sortDir; else { sortKey = s; sortDir = s == 'n' || s == 'j' ? 1 : -1; } render(); return; }
 		var a = t.getAttribute('data-a'), h = t.getAttribute('data-h'), r = t.getAttribute('data-r');
 		if (a == 'close') { hide(); return; }
-		if (a == 'refresh') { ask('list'); say('Asking the server...'); return; }
+		if (a == 'refresh') { ask('list'); say('Consultando o servidor...'); return; }
 		if (a == 'mark') { Module.ptClanPickMark(); return; }
 		// actions that change the clan: kick / leave / disband need a second click
 		var key = a == 'rank' || a == 'kick' ? a + ':' + h + ':' + (r == null ? '' : r) : a;
@@ -282,6 +282,6 @@
 		else if (a == 'kick') ask('kick ' + h);
 		else if (a == 'leave') ask('leave');
 		else if (a == 'disband') ask('disband');
-		say('Asking the server...');
+		say('Consultando o servidor...');
 	});
 })();

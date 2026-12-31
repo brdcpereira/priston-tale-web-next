@@ -50,15 +50,41 @@ EM_JS( void, PtPerf_Push, ( const double *p, int n ), {
 // (requestAnimationFrame) instead of a setTimeout(0): the game then runs its frame inside that
 // refresh, so what it draws is shown at once and frames follow the monitor (vsync). A
 // setTimeout(0) is stretched to 4+ ms once nested and runs whenever, not when the screen updates.
-// - page hidden (another tab, minimised): no refreshes happen, so a short timer keeps the game
-//   (and its connection) going, as before
+// - page hidden (another tab, minimised): no refreshes happen, and the page's own timers are
+//   held back to one a second, later one a minute (the server then drops the player), so a
+//   small worker, whose timers are not, keeps the game and its connection going
 // - no refresh within 100 ms (the browser stopped drawing the page): the timer wins
+// - "Limite de FPS" (Module.ptOpts.fps, 0 = none): refreshes that come too early are let pass.
+//   A display about as slow as the limit is never held back (it would drop to half)
 EM_ASYNC_JS( void, PtWeb_WaitFrame, ( void ), {
 	await new Promise( function ( resolve ) {
-		var done = false, timer = 0;
+		var done = false;
+		var timer = 0;
 		function go() { if ( done ) return; done = true; clearTimeout( timer ); resolve(); }
-		if ( document.hidden ) { timer = setTimeout( go, 4 ); return; }
-		requestAnimationFrame( go );
+		if ( document.hidden ) {
+			var w = Module['ptTick'];
+			if ( w === undefined ) {
+				try {
+					w = new Worker( URL.createObjectURL( new Blob( [ 'onmessage=function(){setTimeout(function(){postMessage(0)},40)}' ] ) ) );
+				} catch ( e ) { w = null; }
+				Module['ptTick'] = w;
+			}
+			if ( w ) { w.onmessage = go; w.postMessage( 0 ); }
+			timer = setTimeout( go, w ? 1000 : 4 );
+			return;
+		}
+		var opts = Module['ptOpts'];
+		var cap = opts && opts.fps > 0 ? 1000 / opts.fps : 0;
+		function refresh( t ) {
+			if ( done ) return;
+			var gap = t - ( Module['ptRefresh'] || 0 );
+			var due = Module['ptFrameDue'] || 0;
+			Module['ptRefresh'] = t;
+			if ( cap && gap < cap - 4 && t < due - 1 ) { requestAnimationFrame( refresh ); return; }
+			Module['ptFrameDue'] = Math.min( Math.max( due + cap, t ), t + cap );
+			go();
+		}
+		requestAnimationFrame( refresh );
 		timer = setTimeout( go, 100 );
 	} );
 } );
@@ -327,7 +353,8 @@ static void KeyEvent( const SDL_KeyboardEvent &k )
 #ifdef PT_WEB
 	PtWin_SetKeyDown( vk, bDown );
 #endif
-	BOOL bAlt = ( k.keysym.mod & KMOD_ALT )!=0 || vk==VK_MENU || vk==VK_F10;
+	// (a key let go while Alt / AltGr is down still arrives as its WM_KEYUP: it stayed pressed)
+	BOOL bAlt = ( bDown && ( k.keysym.mod & KMOD_ALT ) ) || vk==VK_MENU || vk==VK_F10;
 	UINT msg = bAlt ? ( bDown ? WM_SYSKEYDOWN : WM_SYSKEYUP ) : ( bDown ? WM_KEYDOWN : WM_KEYUP );
 	if ( bAlt ) {
 		// the original message loop drops system keys except these (Winmain.cpp)

@@ -80,6 +80,7 @@
 		'.pg-area b{display:block;font-size:19px;color:#ffd84f}.pg-area span{color:#bfe6a8;font:bold 15px/1.4 system-ui,sans-serif}' +
 		'.pg-map{position:relative;overflow:hidden;background:#d9c493;border:2px solid #0a0704;box-shadow:0 0 0 1px #8a6a3c}' +
 		'.pg-map img{display:block;width:100%;height:100%}' +
+		'.pg-fail{display:flex;height:100%;align-items:center;justify-content:center;padding:0 20px;box-sizing:border-box;text-align:center;font:bold 19px/1.4 Georgia,serif;color:#4a2a19}' +
 		'.pg-m{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;' +
 		'border:2.500px solid #1d1208;box-shadow:0 0 0 1px #f7ebc8aa,0 2px 6px #000a;z-index:1}' +
 		'.pg-m svg{display:block;width:100%;height:100%}' +
@@ -619,8 +620,9 @@
 		return api;
 	}
 
-	// the two lists, fetched once; the window redraws when they are here
-	function loadLists() {
+	// the lists, fetched once; the window redraws when they are here. A failure is said in the
+	// window and tried once more by itself, then again when the window is next opened
+	function loadLists(again) {
 		if ((npcs && crops) || loading) return;
 		loading = true;
 		var get = function (name) {
@@ -629,7 +631,14 @@
 		};
 		Promise.all([get('npc.json'), get('crop.json'), get('exits.json')])
 			.then(function (j) { npcs = j[0]; crops = j[1]; ways = j[2]; loading = false; fit(); markers(); })
-			.catch(function (e) { loading = false; console.warn('[web] guide: ' + e.message); });
+			.catch(function (e) {
+				loading = false;
+				console.warn('[web] guide: ' + e.message);
+				mapEl.textContent = '';
+				goEl = null;
+				add(mapEl, 'pg-fail', 'Não foi possível carregar o mapa.');
+				if (!again) setTimeout(function () { loadLists(true); }, 4000);
+			});
 	}
 
 	// the Mapa Guia window on an area: the player's own, or one picked on the world map

@@ -190,8 +190,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         kind = re.sub('[^a-zA-Z0-9-]', '', urllib.parse.parse_qs(u.query).get('kind', [''])[0])[:24] or 'report'
         try:
             os.makedirs(CRASH_DIR, exist_ok=True)
-            if len(os.listdir(CRASH_DIR)) >= 500:
-                raise OSError('full')
+            for old in sorted(os.listdir(CRASH_DIR))[:-499]:       # the names start with the time: the oldest go
+                try:
+                    os.unlink(os.path.join(CRASH_DIR, old))
+                except FileNotFoundError:       # another report's request took it
+                    pass
             name = '%s-%s-%s.txt' % (time.strftime('%Y%m%d-%H%M%S'), kind, os.urandom(3).hex())
             with open(os.path.join(CRASH_DIR, name), 'xb') as fp:
                 fp.write(('browser %s\n\n' % self.headers.get('User-Agent', '?')).encode('utf-8', 'replace') + body)
@@ -268,8 +271,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             try: ws.shutdown(socket.SHUT_RDWR)
             except OSError: pass
 
+        # A player whose connection vanished (network gone, computer asleep) never closes it, and
+        # the character stayed in the game. Browsers answer a ping by themselves, also in a
+        # hidden tab: 90 s without a frame and nobody is there.
+        seen = [time.monotonic()]
+        closed = threading.Event()
+
+        def watch():
+            while not closed.wait(30):
+                if time.monotonic() - seen[0] > 90:
+                    try: ws.shutdown(socket.SHUT_RDWR)
+                    except OSError: pass
+                    return
+                if lock.acquire(blocking=False):        # held: data is being sent, no ping needed
+                    try: ws.send(b'\x89\x00', getattr(socket, 'MSG_DONTWAIT', 0))
+                    except OSError: pass
+                    finally: lock.release()
+
         t = threading.Thread(target=tcp_to_ws, daemon=True)
         t.start()
+        threading.Thread(target=watch, daemon=True).start()
         rf = self.rfile
         try:
             while True:
@@ -280,6 +301,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if n > MAX_FRAME: break
                 mask = read_exact(4) if h[1] & 0x80 else None
                 p = read_exact(n) if n else b''
+                seen[0] = time.monotonic()
                 if mask and p:          # XOR the whole frame as one number: a byte loop stalls every thread
                     p = (int.from_bytes(p, 'big') ^ int.from_bytes((mask * (n // 4 + 1))[:n], 'big')).to_bytes(n, 'big')
                 if op == 8: break
@@ -287,6 +309,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if op in (0, 1, 2) and p: tcp.sendall(p)
         except (OSError, EOFError):
             pass
+        closed.set()
         try: tcp.shutdown(socket.SHUT_RDWR)
         except OSError: pass
         tcp.close()

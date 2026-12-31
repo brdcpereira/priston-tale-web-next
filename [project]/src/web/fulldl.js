@@ -29,8 +29,8 @@
 	}
 	function setConcurrency(n) { try { localStorage.setItem(CONC_KEY, String(n)); } catch (e) {} }
 
-	function gb(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e7 ? Math.round(n / 1e6) + ' MB' : (n / 1e6).toFixed(1) + ' MB'; }
-	function num(n) { return n.toLocaleString('en'); }
+	function gb(n) { return n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + ' GB' : n >= 1e7 ? Math.round(n / 1e6) + ' MB' : (n / 1e6).toFixed(1).replace('.', ',') + ' MB'; }
+	function num(n) { return n.toLocaleString('pt-BR'); }
 	function dataUrl(rel) { return DATA_BASE + rel.split('/').map(encodeURIComponent).join('/'); }
 
 	// ---- the panel (over the game picture, like progress.js) ----
@@ -184,7 +184,7 @@
 		names = Object.keys(names);
 		if (!names.length) return '';
 		var shown = names.slice(0, 5).map(function (n) { return n.split('/').pop(); });
-		return 'Now: ' + shown.join(', ') + (names.length > shown.length ? ' +' + (names.length - shown.length) + ' more' : '');
+		return 'Agora: ' + shown.join(', ') + (names.length > shown.length ? ' e mais ' + (names.length - shown.length) : '');
 	}
 
 	// ---- what is on screen ----
@@ -207,8 +207,8 @@
 		var s = sync || lastSync;
 		if (btn) {
 			var mode = getMode();
-			btn.textContent = sync ? 'Downloading game ' + Math.floor(100 * (sync.bytes ? sync.doneBytes / sync.bytes : 1)) + '%' :
-				mode == 'full' ? 'Downloads: full game' : 'Downloads: as you play';
+			btn.textContent = sync ? 'Baixando o jogo ' + Math.floor(100 * (sync.bytes ? sync.doneBytes / sync.bytes : 1)) + '%' :
+				mode == 'full' ? 'Downloads: jogo completo' : 'Downloads: enquanto joga';
 		}
 		if (panel.hidden || !s) return;
 		var live = card.querySelector('.live');
@@ -216,20 +216,20 @@
 		var frac = s.bytes ? s.doneBytes / s.bytes : 1;
 		live.querySelector('.bar i').style.width = Math.max(2, Math.min(100, frac * 100)) + '%';
 		var secs = (Date.now() - s.t0) / 1000, rate = s.doneBytes / Math.max(secs, 0.1), left = rate ? (s.bytes - s.doneBytes) / rate : 0;
-		live.querySelector('.d').textContent = num(s.done) + ' of ' + num(s.files) + ' files · ' + gb(s.doneBytes) + ' of ' + gb(s.bytes) +
-			(secs > 3 && rate ? ' · ' + gb(rate) + '/s' + (left > 5 ? ' · about ' + (left < 90 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min') + ' left' : '') : '');
+		live.querySelector('.d').textContent = num(s.done) + ' de ' + num(s.files) + ' arquivos · ' + gb(s.doneBytes) + ' de ' + gb(s.bytes) +
+			(secs > 3 && rate ? ' · ' + gb(rate) + '/s' + (left > 5 ? ' · faltam cerca de ' + (left < 90 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min') : '') : '');
 		live.querySelector('.files').textContent = sync ? activeText(s) : '';
 		live.querySelector('.fail').textContent = (!sync && s.failed) ?
-			num(s.failed) + ' file(s) could not be downloaded; the game downloads them when it needs them.' : '';
+			num(s.failed) + ' arquivo(s) não puderam ser baixados; o jogo baixa cada um quando precisar.' : '';
 	}
 	function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-	// "Files downloaded at once": most of them are tiny, so more at a time can finish sooner
+	// "Arquivos ao mesmo tempo": most of them are tiny, so more at a time can finish sooner
 	// on a fast connection. Shown on the choice panel and while a download is running; pump()
 	// (above) reads the setting live, so a change here applies right away.
 	function concRow() {
 		var row = el('div', 'conc');
-		row.appendChild(el('span', null, 'Files downloaded at once:'));
+		row.appendChild(el('span', null, 'Arquivos ao mesmo tempo:'));
 		var sel = document.createElement('select');
 		CONC_OPTS.forEach(function (n) {
 			var o = document.createElement('option');
@@ -239,30 +239,30 @@
 		sel.value = getConcurrency();
 		sel.onchange = function () { setConcurrency(+sel.value); };
 		row.appendChild(sel);
-		row.appendChild(el('span', null, 'Higher can be faster when there are many small files, on a fast connection.'));
+		row.appendChild(el('span', null, 'Em uma conexão rápida, um número maior pode terminar antes: há muitos arquivos pequenos.'));
 		return row;
 	}
 
-	// "How should the game download?" -> resolves 'stream' or 'full' (or null: closed)
+	// "Como o jogo deve ser baixado?" -> resolves 'stream' or 'full' (or null: closed)
 	function showChoice(running) {
 		return new Promise(function (answer) {
 			mountPanel();
 			card.innerHTML = '';
 			panel.dataset.view = 'choice';
-			var h = el('h2', null, running ? 'Downloads' : 'How should the game download?');
+			var h = el('h2', null, running ? 'Downloads' : 'Como o jogo deve ser baixado?');
 			h.id = 'pt-dl-t';
 			card.appendChild(h);
 			if (sync) card.appendChild(liveBlock());		// a full download is running in the background: show it
 			var mode = getMode();
 			var a = el('button', 'opt' + (mode == 'stream' ? ' cur' : ''));
-			a.appendChild(el('b', null, 'Play now'));
-			a.appendChild(el('span', null, 'Files download as you go. Quick to start; a new area or monster can take a moment the first time you meet it.'));
+			a.appendChild(el('b', null, 'Jogar agora'));
+			a.appendChild(el('span', null, 'Os arquivos são baixados durante o jogo. Começa rápido; uma região ou um monstro novo pode demorar um pouco na primeira vez.'));
 			var b = el('button', 'opt' + (mode == 'full' ? ' cur' : ''));
-			b.appendChild(el('b', null, 'Download the full game' + (plan ? ' (' + gb(plan.total) + ')' : '')));
-			b.appendChild(el('span', null, plan && !plan.todo.length ? 'All downloaded. From now on only the files that change on the server download.' :
+			b.appendChild(el('b', null, 'Baixar o jogo completo' + (plan ? ' (' + gb(plan.total) + ')' : '')));
+			b.appendChild(el('span', null, plan && !plan.todo.length ? 'Tudo baixado. A partir de agora, só os arquivos que mudarem no servidor.' :
 				plan && plan.todo.length < plan.entries.length ?
-				'Gets the ' + gb(plan.todoBytes) + ' not downloaded yet, then only the files that change. No loading waits while playing.' :
-				'Everything once, then only the files that change on the server. No loading waits while playing.'));
+				'Baixa os ' + gb(plan.todoBytes) + ' que faltam e, depois, só os arquivos que mudarem. Sem esperas durante o jogo.' :
+				'Baixa tudo uma vez e, depois, só os arquivos que mudarem no servidor. Sem esperas durante o jogo.'));
 			card.appendChild(a);
 			card.appendChild(b);
 			var warn = el('div', 'warn');
@@ -271,14 +271,14 @@
 			if (plan) storageLeft().then(function (left) {
 				if (left != null && left < plan.todoBytes * 1.05) {
 					warn.hidden = false;
-					warn.textContent = 'Your browser has about ' + gb(Math.max(0, left)) + ' of room for this site; the full game may not fit.';
+					warn.textContent = 'O navegador tem cerca de ' + gb(Math.max(0, left)) + ' livres para este site; o jogo completo pode não caber.';
 				}
 			});
-			card.appendChild(el('div', 'n', running ? 'Files you already have are kept either way.' :
-				'You can change this later: open the page with ?menu at the end of the address.'));
+			card.appendChild(el('div', 'n', running ? 'Os arquivos já baixados são mantidos nos dois casos.' :
+				'Dá para mudar depois: abra a página com ?menu no fim do endereço.'));
 			card.appendChild(concRow());
 			if (running) {
-				var row = el('div', 'row'), c = el('button', 'btn q', 'Close');
+				var row = el('div', 'row'), c = el('button', 'btn q', 'Fechar');
 				c.onclick = function () { close(); answer(null); };
 				row.appendChild(c);
 				card.appendChild(row);
@@ -299,14 +299,14 @@
 			mountPanel();
 			card.innerHTML = '';
 			panel.dataset.view = 'sync';
-			var h = el('h2', null, update ? 'Updating the game' : 'Downloading the full game');
+			var h = el('h2', null, update ? 'Atualizando o jogo' : 'Baixando o jogo completo');
 			h.id = 'pt-dl-t';
 			card.appendChild(h);
 			card.appendChild(liveBlock());
-			card.appendChild(el('div', 'n', update ? 'Only the files that changed since your last visit.' :
-				'Only this once: later visits download just the files that change. You can play while it downloads.'));
+			card.appendChild(el('div', 'n', update ? 'Só os arquivos que mudaram desde a sua última visita.' :
+				'Só desta vez: nas próximas visitas, apenas os arquivos que mudarem. Você pode jogar enquanto baixa.'));
 			card.appendChild(concRow());
-			var row = el('div', 'row'), p = el('button', 'btn', 'Play while it downloads');
+			var row = el('div', 'row'), p = el('button', 'btn', 'Jogar enquanto baixa');
 			p.onclick = function () { panel.hidden = true; play(); };
 			row.appendChild(p);
 			card.appendChild(row);
@@ -327,7 +327,7 @@
 		var bar = document.getElementById('bar');
 		if (!bar || btn) return;
 		btn = el('button');
-		btn.title = 'Download the whole game, or only what you play';
+		btn.title = 'Baixar o jogo inteiro ou só o que você joga';
 		btn.onclick = function () {
 			var ready = plan ? Promise.resolve() : makePlan().catch(function () {});
 			ready.then(function () { return showChoice(true); }).then(function (m) {

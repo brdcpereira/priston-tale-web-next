@@ -554,12 +554,15 @@ public:
 	GLuint		m_VAO, m_VBO;
 	DWORD		m_RingCap, m_RingOfs, m_Layout;
 	BOOL		m_bNoRing;		// vertices go in a fresh buffer each draw (Init)
+	LPVOID		m_LastVerts;	// what the last DrawPrimitive put in m_VBO, and where (g_PtSameVerts)
+	DWORD		m_LastCount, m_LastStride, m_LastOfs;
 	int			m_Aniso;		// anisotropic samples for the scenery, 0 = not available (Init)
 
 	PtDevice()
 	{
 		memset( m_UC, 0, sizeof(m_UC) );
 		m_VAO = m_VBO = 0; m_RingCap = m_RingOfs = 0; m_bNoRing = FALSE; m_Aniso = 0; m_Layout = 0xFFFFFFFF;
+		m_LastVerts = 0; m_LastCount = m_LastStride = m_LastOfs = 0;
 		ZeroMemory( m_RS, sizeof(m_RS) );
 		ZeroMemory( m_TSS, sizeof(m_TSS) );
 		ZeroMemory( m_pTex, sizeof(m_pTex) );
@@ -1115,6 +1118,9 @@ public:
 
 	STDMETHODIMP_(HRESULT) DrawPrimitive( D3DPRIMITIVETYPE type, DWORD fvf, LPVOID lpVerts, DWORD count, DWORD ) override
 	{
+		LPVOID lpSame = g_PtSameVerts ? m_LastVerts : 0;	// (forgotten at every return before the upload)
+		g_PtSameVerts = FALSE;
+		m_LastVerts = 0;
 		if ( !lpVerts || !count || !g_PtGL.pRenderTarget ) return D3D_OK;
 
 		GLenum mode;
@@ -1176,7 +1182,8 @@ public:
 		glBindVertexArray( m_VAO );
 		glBindBuffer( GL_ARRAY_BUFFER, m_VBO );
 		DWORD bytes = (DWORD)stride*count, ofs = 0;
-		if ( m_bNoRing ) glBufferData( GL_ARRAY_BUFFER, bytes, lpVerts, GL_STREAM_DRAW );
+		if ( lpSame==lpVerts && m_LastCount==count && m_LastStride==(DWORD)stride ) ofs = m_LastOfs;
+		else if ( m_bNoRing ) glBufferData( GL_ARRAY_BUFFER, bytes, lpVerts, GL_STREAM_DRAW );
 		else {
 			if ( bytes>m_RingCap/2 ) {
 				while ( bytes>m_RingCap/2 ) m_RingCap *= 2;
@@ -1191,6 +1198,7 @@ public:
 			glBufferSubData( GL_ARRAY_BUFFER, ofs, bytes, lpVerts );
 			m_RingOfs = ofs + bytes;
 		}
+		m_LastVerts = lpVerts; m_LastCount = count; m_LastStride = stride; m_LastOfs = ofs;
 
 		// attribute layout: only when the vertex format changes (the device's own vertex array
 		// keeps it; the constant values of unused attributes are set by nobody else)
@@ -1263,6 +1271,7 @@ void PtGfx_InvalidateDeviceState()
 // triangles' winding reversed: culling the usual side would show its inside. While on,
 // clockwise and counter-clockwise culling swap.
 int g_PtGfxCullInvert = 0;
+BOOL g_PtSameVerts = FALSE;			// ptgfx.h
 void PtGfx_SetCullInvert( BOOL bOn )
 {
 	if ( g_PtGfxCullInvert==( bOn ? 1 : 0 ) ) return;

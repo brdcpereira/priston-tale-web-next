@@ -6,7 +6,7 @@
 // Live settings go through Module.ptOpts, which the game reads once per frame when
 // its version (v) changes (Winmain.cpp PtWeb_PollOptions): music / effects volume
 // (ptsound master volumes), view (draw distance in map cells), weather (always 0, the
-// server's) and lang (lang\pt_lang.h PT_LANG_*,
+// server's), fps (frame limit, 0 = none: ptplatform.cpp PtWeb_WaitFrame) and lang (lang\pt_lang.h PT_LANG_*,
 // the game's built-in text). Shadow strength
 // is Module.ptShadowDark and shadow quality Module.ptShadowQuality (the shadow map's
 // size, 1024..8192), both read every frame by ptgfx_shadow.cpp.
@@ -23,7 +23,10 @@
 (function () {
 	if (!window.Module) return;
 	var KEY = 'pt-settings';
-	var DEF = { quality: 'max', shadows: true, shadowDark: 0.6, shadowQuality: 4096, view: 38, music: 70, musicOn: true, effects: 80, effectsOn: true,
+	// a Mac or a high-density screen has many more pixels to draw: lighter shadows unless the
+	// player picks others, and a Mac's 120 Hz screen no more than 60 pictures a second
+	var isMac = /Mac/.test(navigator.platform), dense = (window.devicePixelRatio || 1) > 1.5;
+	var DEF = { quality: 'max', shadows: true, shadowDark: 0.6, shadowQuality: isMac || dense ? 2048 : 4096, fpsLimit: isMac ? 60 : 0, view: 38, music: 70, musicOn: true, effects: 80, effectsOn: true,
 		lang: 7, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true, sceneFilter: true };
 	// lang\pt_lang.h PT_LANG_* order, each in its own language
 	var LANGS = ['English', '한국어 (Korean)', '日本語 (Japanese)', '简体中文 (Chinese, simplified)', '繁體中文 (Chinese, traditional)',
@@ -31,20 +34,21 @@
 	var VIEW_MIN = 16, VIEW_GAME = 38, VIEW_MAX = 110;		// map cells (64 world units); 110 = unlimited
 	// Widescreen (see widescreen.md in the site root). Two separate sizes:
 	//  - Resolution = the size the GPU draws at (Module.ptRenderSize, read by ptgfx when the
-	//    back buffer is made). "Auto" = this monitor's own pixels (screen size x devicePixelRatio).
+	//    back buffer is made). "Auto" = this monitor's own pixels (screen size x devicePixelRatio,
+	//    at most 1.5: a Retina screen's 2 is four times the pixels for little to see).
 	//  - UI size = the size the GAME runs at (hotuk.ini *SCREENSIZE): its layout, HUD and mouse
 	//    coordinates. uiLines is its height; its width follows the resolution's shape. The GPU
 	//    then scales the whole picture - 3D, HUD, text - up to the resolution, so the HUD keeps
 	//    the same share of the screen at any resolution instead of shrinking.
 	// uiLines 0 = "Native": game size = resolution (no scaling: the HUD is tiny at high res).
 	var UI_SIZES = [		// only sizes at or above Normal: smaller ones made the HUD and text tiny
-		{ v: 768, label: 'Normal' }, { v: 720, label: 'Large' }, { v: 600, label: 'Extra Large' }
+		{ v: 768, label: 'Normal' }, { v: 720, label: 'Grande' }, { v: 600, label: 'Muito grande' }
 	];
 	var GAME_MIN_W = 800, GAME_MIN_H = 600;		// the HUD is laid out on an 800x600 design
 	var AUTO_MAX_PIXELS = 3840 * 2160;			// "Auto" never asks the GPU for more than 4K
 	// Resolutions to pick from instead of Auto (any w/h works; these are the common ones).
 	var RES_LIST = [
-		{ w: 800, h: 600, note: 'legacy' }, { w: 1024, h: 768 },
+		{ w: 800, h: 600, note: 'antiga' }, { w: 1024, h: 768 },
 		{ w: 1280, h: 720 }, { w: 1366, h: 768 }, { w: 1600, h: 900 }, { w: 1920, h: 1080 }, { w: 2560, h: 1440 }, { w: 3840, h: 2160, note: '4K' },
 		{ w: 1280, h: 800 }, { w: 1440, h: 900 }, { w: 1680, h: 1050 }, { w: 1920, h: 1200 },
 		{ w: 2560, h: 1080 }, { w: 3440, h: 1440 }, { w: 3840, h: 1600 }
@@ -54,12 +58,13 @@
 		if (Math.abs(r - 4 / 3) < 0.02) return '4:3';
 		if (Math.abs(r - 16 / 10) < 0.02) return '16:10';
 		if (Math.abs(r - 16 / 9) < 0.02) return '16:9';
-		if (r > 2) return '21:9 ultrawide';
+		if (r > 2) return '21:9 ultralarga';
 		return r.toFixed(2) + ':1';
 	}
-	// "Auto": the browser window, in real pixels, so it is drawn 1:1 (in fullscreen: the monitor)
+	// "Auto": the browser window, in real pixels, so it is drawn 1:1 (in fullscreen: the monitor);
+	// on a high-density screen 1.5 per page pixel
 	function pickAutoRes() {
-		var dpr = window.devicePixelRatio || 1;
+		var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 		var w = Math.round((window.innerWidth || 1024) * dpr), h = Math.round((window.innerHeight || 768) * dpr);
 		if (w * h > AUTO_MAX_PIXELS) { var k = Math.sqrt(AUTO_MAX_PIXELS / (w * h)); w = Math.round(w * k); h = Math.round(h * k); }
 		if (w < GAME_MIN_W || h < GAME_MIN_H) { w = Math.max(w, GAME_MIN_W); h = Math.max(h, GAME_MIN_H); }
@@ -106,7 +111,8 @@
 			// these used to need a restart (fpsfix.md "Settings without a restart")
 			color16: s.quality == 'standard', shadows: !!s.shadows, cameraInvert: !!s.cameraInvert,
 			sceneFilter: s.sceneFilter !== false,	// mipmaps and anisotropic filtering on the map (default on)
-			hudCenter: s.hudCenter !== false };
+			hudCenter: s.hudCenter !== false,
+			fps: s.fpsLimit|0 };
 		if (typeof Module.ptAdmin == 'boolean') Module.ptOpts.admin = Module.ptAdmin;	// admin.js
 		Module.ptShadowDark = s.shadowDark;
 		Module.ptShadowQuality = s.shadowQuality;
@@ -122,6 +128,7 @@
 		var res = resolveRes(s.resolution == 'auto' ? null : s.resolution);
 		var game = gameSize(res, s.uiLines|0);
 		Module.ptRenderSize = (game.w != res.w || game.h != res.h) ? { w: res.w, h: res.h } : null;
+		Module.ptGameSize = game;		// guide.js, as at start-up (below)
 		Module.ptDisplayReq = { v: ++displayV, gw: game.w, gh: game.h, pw: res.w, ph: res.h };
 	}
 	// a resized window (or fullscreen on / off) changes the picture's shape
@@ -231,74 +238,77 @@
 	var btn = document.createElement('button');
 	btn.type = 'button';
 	btn.id = 'btnSettings';
-	btn.textContent = 'Settings';
-	btn.title = 'Graphics, draw distance and sound';
+	btn.textContent = 'Configurações';
+	btn.title = 'Imagem, distância de visão e som';
 	bar.insertBefore(btn, document.getElementById('saveInfo'));
 
 	var panel = document.createElement('div');
 	panel.className = 'pt-set';
 	panel.hidden = true;
 	panel.setAttribute('role', 'dialog');
-	panel.setAttribute('aria-label', 'Settings');
+	panel.setAttribute('aria-label', 'Configurações');
 	panel.innerHTML =
 		'<div class="pt-set-box">' +
-		'<div class="pt-set-head"><h2>Settings</h2><button type="button" class="act" id="setClose">Close</button></div>' +
+		'<div class="pt-set-head"><h2>Configurações</h2><button type="button" class="act" id="setClose">Fechar</button></div>' +
 
-		'<h3>Language</h3>' +
-		'<div class="pt-row"><label for="setLang">Game text</label><div class="ctl"><select id="setLang">' +
+		'<h3>Idioma</h3>' +
+		'<div class="pt-row"><label for="setLang">Texto do jogo</label><div class="ctl"><select id="setLang">' +
 			LANGS.map(function (l, i) { return '<option value="' + i + '">' + l + '</option>'; }).join('') + '</select></div></div>' +
-		'<p class="note">Menus, messages, skills and quests change straight away. Names of monsters and items, NPC chat and server messages stay in English. ' +
-			'Text the game already put on screen changes when it is shown again.</p>' +
+		'<p class="note">Menus, mensagens, skills e missões mudam na hora. Nomes de monstros e itens, falas dos NPCs e mensagens do servidor não mudam. ' +
+			'Um texto que já está na tela muda quando for mostrado de novo.</p>' +
 
-		'<h3>Display</h3>' +
-		'<div class="pt-row"><label for="setResolution">Resolution</label><div class="ctl"><select id="setResolution">' +
+		'<h3>Tela</h3>' +
+		'<div class="pt-row"><label for="setResolution">Resolução</label><div class="ctl"><select id="setResolution">' +
 			buildResOptions() + '</select></div></div>' +
 		'<p class="note" id="setResolutionN"></p>' +
-		'<div class="pt-row"><label>UI size</label><div class="ctl"><span class="pt-seg" id="setUiLines">' +
+		'<div class="pt-row"><label>Tamanho da interface</label><div class="ctl"><span class="pt-seg" id="setUiLines">' +
 			UI_SIZES.map(function (u) { return '<button type="button" data-v="' + u.v + '">' + u.label + '</button>'; }).join('') + '</span></div></div>' +
 		'<p class="note" id="setUiLinesN"></p>' +
-		'<div class="pt-row"><label>Scaling</label><div class="ctl"><span class="pt-seg" id="setScaleMode">' +
-			'<button type="button" data-v="fit">Fit</button><button type="button" data-v="fill">Fill</button>' +
-			'<button type="button" data-v="stretch">Stretch</button><button type="button" data-v="integer">Integer</button></span></div></div>' +
-		'<p class="note">How the picture fits the browser window. Fit (the default) shows all of it, with black bars if the window is a different ' +
-			'shape from the resolution. Fill covers the window but cuts off edges - it can hide part of the HUD or chat. Stretch fills it exactly but can ' +
-			'distort it. Integer keeps whole-number sizes, with bigger bars. Changes straight away. The Fullscreen button under the game toggles ' +
-			'fullscreen (also F11 in some browsers).</p>' +
+		'<div class="pt-row"><label>Ajuste à janela</label><div class="ctl"><span class="pt-seg" id="setScaleMode">' +
+			'<button type="button" data-v="fit">Ajustar</button><button type="button" data-v="fill">Preencher</button>' +
+			'<button type="button" data-v="stretch">Esticar</button><button type="button" data-v="integer">Inteiro</button></span></div></div>' +
+		'<p class="note">Como a imagem ocupa a janela do navegador. Ajustar (o padrão) mostra tudo, com barras pretas se a janela tiver outro ' +
+			'formato. Preencher cobre a janela, mas corta as bordas e pode esconder parte da interface ou do chat. Esticar ocupa tudo, mas pode ' +
+			'distorcer. Inteiro usa só múltiplos exatos, com barras maiores. Muda na hora. O botão Tela cheia, embaixo do jogo, liga e desliga ' +
+			'a tela cheia (também F11 em alguns navegadores).</p>' +
 
-		'<h3>Graphics</h3>' +
-		'<div class="pt-row"><label>Image quality</label><div class="ctl"><span class="pt-seg" id="setQuality">' +
-			'<button type="button" data-v="standard">Standard</button><button type="button" data-v="max">Max</button></span></div></div>' +
-		'<p class="note">Max: 32-bit colour (no banding). Standard: the original 16-bit colour. Changes straight away.</p>' +
-		'<div class="pt-row"><label>Scenery detail</label><div class="ctl"><span class="pt-seg" id="setScene">' +
-			'<button type="button" data-v="0">Original</button><button type="button" data-v="1">Smooth</button></span></div></div>' +
-		'<p class="note">Smooth: distant ground and walls stay sharp and do not flicker. Changes straight away.</p>' +
-		'<div class="pt-row"><label>Shadows</label><div class="ctl"><span class="pt-seg" id="setShadows">' +
-			'<button type="button" data-v="0">Round</button><button type="button" data-v="1">Real-time</button></span></div></div>' +
-		'<div class="pt-row"><label for="setShadowDark">Shadow darkness</label><div class="ctl">' +
+		'<h3>Gráficos</h3>' +
+		'<div class="pt-row"><label>Qualidade de imagem</label><div class="ctl"><span class="pt-seg" id="setQuality">' +
+			'<button type="button" data-v="standard">Padrão</button><button type="button" data-v="max">Máxima</button></span></div></div>' +
+		'<p class="note">Máxima: cores de 32 bits (sem faixas). Padrão: as cores originais de 16 bits. Muda na hora.</p>' +
+		'<div class="pt-row"><label>Cenário ao longe</label><div class="ctl"><span class="pt-seg" id="setScene">' +
+			'<button type="button" data-v="0">Original</button><button type="button" data-v="1">Nítido</button></span></div></div>' +
+		'<p class="note">Nítido: o chão e as paredes ao longe ficam definidos e não tremem. Muda na hora.</p>' +
+		'<div class="pt-row"><label>Sombras</label><div class="ctl"><span class="pt-seg" id="setShadows">' +
+			'<button type="button" data-v="0">Redonda</button><button type="button" data-v="1">Tempo real</button></span></div></div>' +
+		'<div class="pt-row"><label for="setShadowDark">Escuridão da sombra</label><div class="ctl">' +
 			'<input type="range" id="setShadowDark" min="20" max="90" step="5"><span class="val" id="setShadowDarkV"></span></div></div>' +
-		'<div class="pt-row"><label>Shadow quality</label><div class="ctl"><span class="pt-seg" id="setShadowQ">' +
-			'<button type="button" data-v="1024">Low</button><button type="button" data-v="2048">Medium</button>' +
-			'<button type="button" data-v="4096">High</button><button type="button" data-v="8192">Ultra</button></span></div></div>' +
-		'<p class="note">Round: the original blob under each character. Real-time: cast by the sun or moon. ' +
-			'Sharper shadows need more graphics memory (Ultra about 256 MB). All change straight away.</p>' +
-		'<div class="pt-row"><label for="setView">Draw distance</label><div class="ctl">' +
+		'<div class="pt-row"><label>Qualidade da sombra</label><div class="ctl"><span class="pt-seg" id="setShadowQ">' +
+			'<button type="button" data-v="1024">Baixa</button><button type="button" data-v="2048">Média</button>' +
+			'<button type="button" data-v="4096">Alta</button><button type="button" data-v="8192">Ultra</button></span></div></div>' +
+		'<p class="note">Redonda: a mancha original embaixo de cada personagem. Tempo real: projetada pelo sol ou pela lua. ' +
+			'Sombras mais nítidas usam mais memória de vídeo (Ultra, cerca de 256 MB). Tudo muda na hora.</p>' +
+		'<div class="pt-row"><label for="setView">Distância de visão</label><div class="ctl">' +
 			'<input type="range" id="setView" min="' + VIEW_MIN + '" max="' + VIEW_MAX + '" step="2"><span class="val" id="setViewV"></span></div></div>' +
-		'<p class="note">Further is slower: the game draws everything on the CPU. Changes as you drag.</p>' +
-		'<div class="pt-row"><label>Smooth motion</label><div class="ctl"><span class="pt-seg" id="setSmooth">' +
-			'<button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></span></div></div>' +
-		'<p class="note">On: a new picture every screen refresh (120 Hz and up), with characters and the camera placed between ' +
-			'the game\'s 70 steps a second. Off: at most 70 frames a second, as the original. Changes straight away.</p>' +
-		'<div class="pt-row"><label>Invert camera</label><div class="ctl"><span class="pt-seg" id="setCameraInvert">' +
-			'<button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></span></div></div>' +
-		'<p class="note">Reverses the left/right camera rotation (arrow keys and drag). Changes straight away.</p>' +
+		'<p class="note">Quanto mais longe, mais pesado: o jogo desenha tudo no processador. Muda enquanto você arrasta.</p>' +
+		'<div class="pt-row"><label>Movimento suave</label><div class="ctl"><span class="pt-seg" id="setSmooth">' +
+			'<button type="button" data-v="0">Desligado</button><button type="button" data-v="1">Ligado</button></span></div></div>' +
+		'<p class="note">Ligado: uma imagem nova a cada atualização da tela (120 Hz ou mais), com personagens e câmera posicionados entre ' +
+			'os 70 passos por segundo do jogo. Desligado: no máximo 70 quadros por segundo, como o original. Muda na hora.</p>' +
+		'<div class="pt-row"><label>Limite de FPS</label><div class="ctl"><span class="pt-seg" id="setFps">' +
+			'<button type="button" data-v="60">60</button><button type="button" data-v="0">Sem limite</button></span></div></div>' +
+		'<p class="note">60: menos calor e menos gasto de bateria. Sem limite: acompanha a tela. Muda na hora.</p>' +
+		'<div class="pt-row"><label>Inverter câmera</label><div class="ctl"><span class="pt-seg" id="setCameraInvert">' +
+			'<button type="button" data-v="0">Não</button><button type="button" data-v="1">Sim</button></span></div></div>' +
+		'<p class="note">Inverte o giro da câmera para a esquerda e a direita (setas e arrastar). Muda na hora.</p>' +
 
-		'<h3>Sound</h3>' +
-		'<div class="pt-row"><label for="setMusic">Music</label><div class="ctl">' +
-			'<input type="checkbox" id="setMusicOn" aria-label="Music on"><input type="range" id="setMusic" min="0" max="100" step="5"><span class="val" id="setMusicV"></span></div></div>' +
-		'<div class="pt-row"><label for="setEffects">Sound effects</label><div class="ctl">' +
-			'<input type="checkbox" id="setEffectsOn" aria-label="Sound effects on"><input type="range" id="setEffects" min="0" max="100" step="5"><span class="val" id="setEffectsV"></span></div></div>' +
+		'<h3>Som</h3>' +
+		'<div class="pt-row"><label for="setMusic">Música</label><div class="ctl">' +
+			'<input type="checkbox" id="setMusicOn" aria-label="Música ligada"><input type="range" id="setMusic" min="0" max="100" step="5"><span class="val" id="setMusicV"></span></div></div>' +
+		'<div class="pt-row"><label for="setEffects">Efeitos sonoros</label><div class="ctl">' +
+			'<input type="checkbox" id="setEffectsOn" aria-label="Efeitos sonoros ligados"><input type="range" id="setEffects" min="0" max="100" step="5"><span class="val" id="setEffectsV"></span></div></div>' +
 		'</div>';
-	document.body.appendChild(panel);
+	(document.querySelector('.pt-stage') || document.body).appendChild(panel);		// the part of the page fullscreen shows
 
 	function $(id) { return document.getElementById(id); }
 	function buildResOptions() {
@@ -309,7 +319,7 @@
 			groups[g].push(r);
 		});
 		var a = pickAutoRes();
-		var html = '<option value="auto">Auto (this screen: ' + a.w + '×' + a.h + ')</option>';
+		var html = '<option value="auto">Automática (esta tela: ' + a.w + '×' + a.h + ')</option>';
 		order.forEach(function (g) {
 			html += '<optgroup label="' + g + '">';
 			groups[g].forEach(function (r) {
@@ -320,9 +330,9 @@
 		return html;
 	}
 	function viewText(v) {
-		if (v >= VIEW_MAX) return 'Unlimited';
+		if (v >= VIEW_MAX) return 'Sem limite';
 		if (v == VIEW_GAME) return 'Normal';
-		return (v < VIEW_GAME ? (v <= 24 ? 'Close' : 'Near') : (v < 70 ? 'Far' : 'Very far'));
+		return (v < VIEW_GAME ? (v <= 24 ? 'Muito perto' : 'Perto') : (v < 70 ? 'Longe' : 'Muito longe'));
 	}
 	function seg(id, val) {
 		Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.v == String(val)); });
@@ -332,12 +342,12 @@
 		$('setResolution').value = s.resolution;
 		var res = resolveRes(s.resolution == 'auto' ? null : s.resolution);
 		var game = gameSize(res, s.uiLines|0);
-		$('setResolutionN').textContent = 'How sharp the picture is: the size the graphics card draws at (' + res.w + '×' + res.h + ', ' +
-			aspectLabel(res.w, res.h) + '). Auto matches your monitor, so fullscreen is pixel-perfect. Higher uses more graphics memory. Changes straight away.';
+		$('setResolutionN').textContent = 'A nitidez da imagem: o tamanho em que a placa de vídeo desenha (' + res.w + '×' + res.h + ', ' +
+			aspectLabel(res.w, res.h) + '). Automática acompanha o seu monitor. Uma resolução maior usa mais memória de vídeo. Muda na hora.';
 		seg('setUiLines', s.uiLines|0);
-		$('setUiLinesN').textContent = 'How big the HUD, menus and text are. The game is laid out at ' + game.w + '×' + game.h +
-			((game.w != res.w || game.h != res.h) ? ' and scaled up ×' + (res.h / game.h).toFixed(2) + ' to the resolution, so the HUD stays the same size on any monitor.' :
-				' with no scaling, so on a big monitor the HUD is small.') + ' Changes straight away.';
+		$('setUiLinesN').textContent = 'O tamanho da interface, dos menus e do texto. O jogo é montado em ' + game.w + '×' + game.h +
+			((game.w != res.w || game.h != res.h) ? ' e ampliado ×' + (res.h / game.h).toFixed(2).replace('.', ',') + ' até a resolução, então a interface tem o mesmo tamanho em qualquer monitor.' :
+				' sem ampliação, então em um monitor grande a interface fica pequena.') + ' Muda na hora.';
 		seg('setScaleMode', window.ptDisplay ? window.ptDisplay.getScaleMode() : 'fit');
 		seg('setQuality', s.quality);
 		seg('setScene', s.sceneFilter !== false ? 1 : 0);
@@ -351,12 +361,13 @@
 		$('setViewV').textContent = viewText(s.view);
 		seg('setCameraInvert', s.cameraInvert ? 1 : 0);
 		seg('setSmooth', s.smooth !== false ? 1 : 0);
+		seg('setFps', s.fpsLimit|0);
 		$('setMusicOn').checked = s.musicOn;
 		$('setMusic').value = s.music; $('setMusic').disabled = !s.musicOn;
-		$('setMusicV').textContent = s.musicOn ? s.music + '%' : 'Off';
+		$('setMusicV').textContent = s.musicOn ? s.music + '%' : 'Desligado';
 		$('setEffectsOn').checked = s.effectsOn;
 		$('setEffects').value = s.effects; $('setEffects').disabled = !s.effectsOn;
-		$('setEffectsV').textContent = s.effectsOn ? s.effects + '%' : 'Off';
+		$('setEffectsV').textContent = s.effectsOn ? s.effects + '%' : 'Desligado';
 	}
 	function change() { save(); pushLive(); render(); }
 
@@ -364,6 +375,7 @@
 	$('setScene').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.sceneFilter = v == '1'; change(); } });
 	$('setShadows').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.shadows = v == '1'; change(); } });
 	$('setSmooth').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.smooth = v == '1'; change(); } });
+	$('setFps').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.fpsLimit = +v; change(); } });
 	$('setShadowQ').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.shadowQuality = +v; change(); } });
 	// sliders: while dragging (input) and when let go (change)
 	function slider(id, set) {
@@ -404,6 +416,9 @@
 				change();
 			} };
 	}
+	// one row for the shadows and their quality: the game's window has room for 16 rows
+	var SHADOWS = [0, 1024, 2048, 4096, 8192], SHADOW_NAMES = ['Redonda', 'Real, baixa', 'Real, media', 'Real, alta', 'Real, ultra'];
+	function shadowRow() { return s.shadows ? Math.max(1, SHADOWS.indexOf(s.shadowQuality)) : 0; }
 	var MENU = [
 		// texts copied at start-up change only after a reload
 		item('Idioma (recarregue)', 'lang', [7, 0], ['Portugues', 'English']),
@@ -415,16 +430,22 @@
 		volume('Musica', 'music'),
 		volume('Efeitos sonoros', 'effects'),
 		item('Resolucao', 'resolution', ['auto'].concat(RES_LIST.map(function (r) { return r.w + 'x' + r.h; })), null, null, null, true),
-		item('Tamanho da interface', 'uiLines', [768, 720, 600], ['Normal', 'Large', 'Extra Large'], null, null, true),
+		item('Tamanho da interface', 'uiLines', [768, 720, 600], ['Normal', 'Grande', 'Muito grande'], null, null, true),
 		item('Barra do jogo', 'hudCenter', [true, false], ['Centro', 'Esquerda']),
 		item('Qualidade de imagem', 'quality', ['standard', 'max'], ['Padrao', 'Maxima']),
 		item('Cenario ao longe', 'sceneFilter', [true, false], ['Nitido', 'Original']),
-		item('Sombras', 'shadows', [false, true], ['Redonda', 'Tempo real']),
+		{ label: 'Sombras', read: function () { return SHADOW_NAMES[shadowRow()]; },
+			act: function (dir) {
+				var i = (shadowRow() + dir + SHADOWS.length) % SHADOWS.length;
+				s.shadows = i > 0;
+				if (i) s.shadowQuality = SHADOWS[i];
+				change();
+			} },
 		item('Escuridao da sombra', 'shadowDark', [20, 30, 40, 50, 60, 70, 80, 90], null,
 			function (v) { return v / 100; }, function (v) { return Math.round(v * 100); }),
-		item('Qualidade da sombra', 'shadowQuality', [1024, 2048, 4096, 8192], ['Baixa', 'Media', 'Alta', 'Ultra']),
 		item('Distancia de visao', 'view', [24, VIEW_GAME, 60, 84, VIEW_MAX], ['Perto', 'Normal', 'Longe', 'Muito longe', 'Sem limite']),
 		item('Movimento suave', 'smooth', [true, false], ['Ligado', 'Desligado']),
+		item('Limite de FPS', 'fpsLimit', [60, 0], ['60', 'Sem limite']),
 		item('Inverter camera', 'cameraInvert', [false, true], ['Nao', 'Sim'])
 	];
 	function indexOfValue(m) {		// numbers: the nearest (the panel's sliders have finer steps)

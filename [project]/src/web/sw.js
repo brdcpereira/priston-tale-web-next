@@ -12,8 +12,9 @@
 // The full download (web\fulldl.js) asks for data files with the header X-PT-Full: 1.
 // Downloads from the network are announced on BroadcastChannel 'pt-downloads' for
 // the page's progress bar (web\progress.js): { t: 'start', id, rel, size, batch },
-// { t: 'bytes', id, got }, { t: 'end', id, ok }, and for a batch (below)
-// { t: 'batch', files, size } before its downloads start.
+// { t: 'bytes', id, rel, got }, { t: 'end', id, ok }, and for a batch (below)
+// { t: 'batch', files, size } before its downloads start. Quiet ones send no 'start' (the bar
+// leaves them out); their 'bytes' still tell the game waiting for one that it is arriving.
 // Batches: the game opens files one at a time, but when it loads a map or a model
 // it knows every texture that comes next. It posts that list (one path per line)
 // to __pt_prefetch (smTexture.cpp ReadTextures; a request, so a sleeping service
@@ -31,16 +32,18 @@ var scopePath = new URL(self.registration.scope).pathname;
 
 var channel = self.BroadcastChannel ? new BroadcastChannel('pt-downloads') : null;
 var nextId = 0;
-// res.body, counted as it passes; announced as a download of rel
-function counted(res, rel, size, batch) {
+// res.body, counted as it passes; announced as a download of rel. alive: called as data arrives
+function counted(res, rel, size, batch, alive) {
 	if (!channel || !res.body || !self.TransformStream) return res.body;
 	var id = ++nextId, got = 0, last = 0;
-	channel.postMessage({ t: 'start', id: id, rel: rel, size: size || +(res.headers.get('X-PT-Size') || res.headers.get('Content-Length')) || 0, batch: !!batch });
+	if (alive) alive();
+	if (batch !== 'quiet') channel.postMessage({ t: 'start', id: id, rel: rel, size: size || +(res.headers.get('X-PT-Size') || res.headers.get('Content-Length')) || 0, batch: !!batch });
 	return res.body.pipeThrough(new TransformStream({
 		transform: function (chunk, ctl) {
 			got += chunk.length;
+			if (alive) alive();
 			var now = Date.now();
-			if (now - last > 150) { last = now; channel.postMessage({ t: 'bytes', id: id, got: got }); }
+			if (now - last > 150) { last = now; channel.postMessage({ t: 'bytes', id: id, rel: rel, got: got }); }
 			ctl.enqueue(chunk);
 		},
 		flush: function () { channel.postMessage({ t: 'end', id: id, ok: true }); }
@@ -142,12 +145,15 @@ function download(url, rel, entry, batch) {
 	var quiet = batch === 'quiet';
 	p = (async function () {
 		// 'no-cache': the browser's own cache may still hold the old copy (data\web.config max-age)
-		var res, body, listed;
+		var res, body, listed, ctl = new AbortController(), stall = 0;
+		// stalled half-way: given up, or every new request for the file would wait for this one
+		function alive() { clearTimeout(stall); stall = setTimeout(function () { ctl.abort(); }, 40000); }
 		var modes = quiet ? ['no-store'] : ['no-cache', 'reload'];	// not the listed file: once more, past every copy
 		for (var i = 0; i < modes.length && !listed; i++) {
-			res = await fetch(url, { cache: modes[i] });
+			res = await fetch(url, { cache: modes[i], signal: ctl.signal });
 			if (res.status != 200) return res;
-			body = await (quiet ? res.arrayBuffer() : new Response(counted(res, rel, entry.size, batch)).arrayBuffer());
+			body = await new Response(counted(res, rel, entry.size, batch, alive)).arrayBuffer();
+			clearTimeout(stall);
 			var hash = res.headers.get('X-PT-Hash');		// web\serve.py; other servers: size only
 			listed = body.byteLength == entry.size && (!hash || hash == entry.hash);
 		}
@@ -309,13 +315,13 @@ async function checked(e, rel) {
 	return res;
 }
 
-// data files no longer in the manifest
+// data files no longer in the manifest. More than half of them gone at once is a broken or
+// cut off list, not an update: nothing is deleted then
 async function prune(man) {
 	var cache = await caches.open(CACHE);
 	var base = new URL('data/', self.registration.scope).href;
-	var keys = await cache.keys();
-	for (var i = 0; i < keys.length; i++) {
-		var u = keys[i].url;
-		if (u.indexOf(base) == 0 && !man.has(decodeURIComponent(u.slice(base.length)))) await cache.delete(keys[i]);
-	}
+	var keys = (await cache.keys()).filter(function (k) { return k.url.indexOf(base) == 0; });
+	var gone = keys.filter(function (k) { return !man.has(decodeURIComponent(k.url.slice(base.length))); });
+	if (gone.length > keys.length / 2) return;
+	for (var i = 0; i < gone.length; i++) await cache.delete(gone[i]);
 }

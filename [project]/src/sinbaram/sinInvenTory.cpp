@@ -6455,17 +6455,9 @@ int cINVENTORY::SetItemToChar(int CheckHackFlag)
 
 
 	// 장별 - 그라비티 스크롤
-	if( sinChar->GravityScroolCheck[0] == 0 ) 
-	{
-		sinChar->Weight[1] = (short)(((fstrength*2) +(fhealth*1.5) + fLevel*3)+60);
-	
-	}
-
+	// (added to the limit above: computing it again here lost the Might of Awell's bonus)
 	if( sinChar->GravityScroolCheck[0] > 0 )
-	{
-		sinChar->Weight[1] = (short)(((fstrength*2) +(fhealth*1.5) + fLevel*3)+60) + ( sinChar->GravityScroolCheck[0] )*50;
-		
-	}
+		sinChar->Weight[1] += sinChar->GravityScroolCheck[0]*50;
 	
 	fMaxWeight   = (float)sinChar->Weight[1];
 	fNowWeight   = (float)sinChar->Weight[0];

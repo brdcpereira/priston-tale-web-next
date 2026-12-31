@@ -93,20 +93,24 @@
 	if (window.MutationObserver) new MutationObserver(layout).observe(canvas, { attributes: true, attributeFilter: ['width', 'height'] });
 
 	// ---- fullscreen ----
+	// (Safari's webkit names return nothing instead of a promise)
 	function requestFS(el) {
 		var f = el.requestFullscreen || el.webkitRequestFullscreen;
-		return f ? f.call(el) : Promise.reject(new Error('Fullscreen API not available'));
+		return f ? Promise.resolve(f.call(el)) : Promise.reject(new Error('Fullscreen API not available'));
 	}
 	function exitFS() {
 		var f = document.exitFullscreen || document.webkitExitFullscreen;
-		return f ? f.call(document) : Promise.reject(new Error('Fullscreen API not available'));
+		return f ? Promise.resolve(f.call(document)) : Promise.reject(new Error('Fullscreen API not available'));
 	}
 	function toggleFullscreen() {
 		if (isFullscreen()) exitFS().catch(function () {});
-		else requestFS(stage).catch(function (e) { Module.printErr && Module.printErr('[web] fullscreen: ' + (e.message || e)); });
+		else requestFS(stage).then(function () {
+			// Esc closes the game's windows: with the key locked (Chrome, Edge) only holding it leaves fullscreen
+			if (navigator.keyboard && navigator.keyboard.lock) return navigator.keyboard.lock(['Escape']).catch(function () {});
+		}).catch(function (e) { Module.printErr && Module.printErr('[web] fullscreen: ' + (e.message || e)); });
 	}
 	var fsBtn = null;
-	function updateFsBtn() { if (fsBtn) fsBtn.textContent = isFullscreen() ? 'Exit fullscreen' : 'Fullscreen'; }
+	function updateFsBtn() { if (fsBtn) fsBtn.textContent = isFullscreen() ? 'Sair da tela cheia' : 'Tela cheia'; }
 	['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) {
 		document.addEventListener(t, function () {
 			layout();
@@ -128,7 +132,7 @@
 	if (bar) {
 		fsBtn = document.createElement('button');
 		fsBtn.type = 'button';
-		fsBtn.title = 'Fullscreen the game (F11 in some browsers)';
+		fsBtn.title = 'Jogo em tela cheia (F11 em alguns navegadores)';
 		updateFsBtn();
 		fsBtn.addEventListener('click', toggleFullscreen);
 		bar.insertBefore(fsBtn, document.getElementById('saveInfo'));

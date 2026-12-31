@@ -42,8 +42,10 @@ def main():
             total += size
             lines.append('%s\t%d\t%s' % (rel, size, file_hash(p)))
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, 'w', encoding='utf-8', newline='\n') as fp:
+    # written beside and renamed: a page never gets half a list (web\sw.js deletes what is not in it)
+    with open(out + '.tmp', 'w', encoding='utf-8', newline='\n') as fp:
         fp.write('\n'.join(lines) + '\n')
+    os.replace(out + '.tmp', out)
     print('%d files, %.1f GB -> %s' % (len(lines), total / 1e9, out))
 
 if __name__ == '__main__':

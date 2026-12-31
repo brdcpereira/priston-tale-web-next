@@ -151,15 +151,17 @@ static void MakeDirs( const std::string &path )
 
 // Fetch from the web server: the main thread waits without blocking the page
 // (Asyncify); other threads use a synchronous request (allowed in workers).
-// Both give up on a request after 45 s and try 3 times (a stalled request used to
-// freeze the game for good, e.g. when changing maps quickly); 404 is final.
+// Both give up on a stalled request and try 3 times (it used to freeze the game for
+// good, e.g. when changing maps quickly); 404 is final. The page's limit is 45 s without
+// data - a big file on a slow connection takes longer than that; a synchronous request
+// cannot see its data arrive, so it has a longer limit for all of it.
 EM_JS( int, PtFs_FetchSync, ( const char *url, int *pSize ), {
 	var u = UTF8ToString( url );
 	for ( var attempt = 0; attempt < 3; attempt++ ) {
 		var xhr = new XMLHttpRequest();
 		xhr.open( 'GET', u, false );
 		xhr.responseType = 'arraybuffer';
-		try { xhr.timeout = 45000; } catch ( e ) {}		// allowed for synchronous requests in workers
+		try { xhr.timeout = 300000; } catch ( e ) {}		// allowed for synchronous requests in workers
 		try { xhr.send( null ); } catch ( e ) { continue; }
 		if ( xhr.status == 404 ) return 0;
 		if ( xhr.status != 200 ) continue;
@@ -174,25 +176,44 @@ EM_JS( int, PtFs_FetchSync, ( const char *url, int *pSize ), {
 
 EM_ASYNC_JS( int, PtFs_FetchAsync, ( const char *url, int *pSize ), {
 	var u = UTF8ToString( url );
-	for ( var attempt = 0; attempt < 3; attempt++ ) {
-		var ctl = self.AbortController ? new AbortController() : null;
-		var timer = ctl ? setTimeout( function () { ctl.abort(); }, 45000 ) : 0;
-		try {
-			var r = await fetch( u, ctl ? { signal: ctl.signal } : {} );
-			if ( r.status == 404 ) { clearTimeout( timer ); return 0; }
-			if ( !r.ok ) throw new Error( 'HTTP ' + r.status );
-			var a = new Uint8Array( await r.arrayBuffer() );
-			clearTimeout( timer );
-			var p = _malloc( a.length || 1 );
-			HEAPU8.set( a, p );
-			HEAP32[pSize >> 2] = a.length;
-			return p;
-		} catch ( e ) {
-			clearTimeout( timer );
-			await new Promise( function ( ok ) { setTimeout( ok, 400 * ( attempt + 1 ) ); } );
+	var ctl = null;
+	var timer = 0;
+	function alive() { clearTimeout( timer ); if ( ctl ) timer = setTimeout( function () { ctl.abort(); }, 45000 ); }
+	// the service worker (web\\sw.js) hands a file over once it has all of it: until then its
+	// messages tell that data is arriving
+	var rel = decodeURIComponent( u.slice( 5 ) );
+	var ch = self.BroadcastChannel ? new BroadcastChannel( 'pt-downloads' ) : null;
+	if ( ch ) ch.onmessage = function ( e ) { if ( e.data && e.data.t == 'bytes' && e.data.rel == rel ) alive(); };
+	try {
+		for ( var attempt = 0; attempt < 3; attempt++ ) {
+			ctl = self.AbortController ? new AbortController() : null;
+			try {
+				alive();
+				var r = await fetch( u, ctl ? { signal: ctl.signal } : {} );
+				if ( r.status == 404 ) return 0;
+				if ( !r.ok ) throw new Error( 'HTTP ' + r.status );
+				var reader = r.body.getReader();
+				var parts = [];
+				var n = 0;
+				for (;;) {
+					var c = await reader.read();
+					if ( c.done ) break;
+					alive();
+					parts.push( c.value );
+					n += c.value.length;
+				}
+				var p = _malloc( n || 1 );
+				var o = p;
+				parts.forEach( function ( b ) { HEAPU8.set( b, o ); o += b.length; } );
+				HEAP32[pSize >> 2] = n;
+				return p;
+			} catch ( e ) {
+				clearTimeout( timer );
+				await new Promise( function ( ok ) { setTimeout( ok, 400 * ( attempt + 1 ) ); } );
+			}
 		}
-	}
-	return 0;
+		return 0;
+	} finally { clearTimeout( timer ); if ( ch ) ch.close(); }
 } );
 
 EM_JS( char *, PtFs_DataUrl, ( const char *rel ), {
@@ -425,9 +446,17 @@ static bool IsLocal( const std::string &abs )
 //////////////////////////////////////////////////////////////////////////////
 // Big data files are read once (models, maps, textures): once the game closes
 // them, drop the browser's copy to save memory; opening one again fetches it again.
+// Only files opened to be read, and never the game's own (saves: s_Local).
 #define PT_EVICT_MIN_SIZE	(256*1024)
 static pthread_mutex_t s_EvictLock = PTHREAD_MUTEX_INITIALIZER;
 static std::map<FILE *, std::string> s_EvictOnClose;
+static void EvictOnClose( FILE *fp, const std::string &real )
+{
+	if ( PtFs_ManifestSize( real )<PT_EVICT_MIN_SIZE || IsLocal( real ) ) return;
+	pthread_mutex_lock( &s_EvictLock );
+	s_EvictOnClose[fp] = real;
+	pthread_mutex_unlock( &s_EvictLock );
+}
 // Files opened for writing are saved when closed - if they really changed (some
 // game files are opened read/write and only read).
 struct PtWriteWatch {
@@ -462,11 +491,7 @@ extern "C" FILE *PtWin_fopen( const char *szPath, const char *szMode )
 		s_WrittenOnClose[fp] = WatchWrite( real, strpbrk( szMode, "wa" )!=NULL );
 		pthread_mutex_unlock( &s_EvictLock );
 	}
-	if ( fp && !bWrite && PtFs_ManifestSize( real )>=PT_EVICT_MIN_SIZE && !IsLocal( real ) ) {
-		pthread_mutex_lock( &s_EvictLock );
-		s_EvictOnClose[fp] = real;
-		pthread_mutex_unlock( &s_EvictLock );
-	}
+	if ( fp && !bWrite ) EvictOnClose( fp, real );
 	return fp;
 }
 
@@ -476,13 +501,21 @@ extern "C" int PtWin_fclose( FILE *fp )
 	PtWriteWatch written;
 	pthread_mutex_lock( &s_EvictLock );
 	auto it = s_EvictOnClose.find( fp );
-	if ( it!=s_EvictOnClose.end() ) { evict = it->second; s_EvictOnClose.erase( it ); }
+	if ( it!=s_EvictOnClose.end() ) {
+		evict = it->second;
+		s_EvictOnClose.erase( it );
+		// open elsewhere: kept (the last one reading drops it, one being written is a save)
+		bool bOpen = false;
+		for ( auto &o : s_EvictOnClose ) if ( o.second==evict ) bOpen = true;
+		for ( auto &o : s_WrittenOnClose ) if ( o.second.path==evict ) bOpen = true;
+		if ( bOpen ) evict.clear();
+	}
 	auto wt = s_WrittenOnClose.find( fp );
 	if ( wt!=s_WrittenOnClose.end() ) { written = wt->second; s_WrittenOnClose.erase( wt ); }
 	else written.path.clear();
 	pthread_mutex_unlock( &s_EvictLock );
 	int r = fclose( fp );
-	if ( !evict.empty() ) unlink( evict.c_str() );		// still listed (manifest), fetched again if reopened
+	if ( !evict.empty() && !IsLocal( evict ) ) unlink( evict.c_str() );		// still listed (manifest), fetched again if reopened
 	if ( !written.path.empty() ) EndWrite( written );
 	return r;
 }
@@ -502,9 +535,8 @@ extern "C" int PtWin_mkdir( const char *szPath ) { std::string r = PtFs_Resolve(
 //////////////////////////////////////////////////////////////////////////////
 struct PtFile : PtObject {
 	FILE *fp;
-	PtWriteWatch written;			// opened for writing: saved when closed (path empty: read only)
 	PtFile( FILE *f ) { magic = PTOBJ_MAGIC; type = PTOBJ_FILE; fp = f; }
-	~PtFile() { if ( fp ) fclose( fp ); magic = 0; if ( !written.path.empty() ) EndWrite( written ); }
+	~PtFile() { if ( fp ) PtWin_fclose( fp ); magic = 0; }			// (opened for writing: saved there)
 };
 
 HANDLE WINAPI CreateFileA( LPCSTR szName, DWORD dwAccess, DWORD, LPSECURITY_ATTRIBUTES, DWORD dwCreation, DWORD, HANDLE )
@@ -525,7 +557,12 @@ HANDLE WINAPI CreateFileA( LPCSTR szName, DWORD dwAccess, DWORD, LPSECURITY_ATTR
 	if ( !fp ) { SetLastError( ERROR_FILE_NOT_FOUND ); return INVALID_HANDLE_VALUE; }
 	if ( !exists ) InvalidateParent( real );
 	PtFile *f = new PtFile( fp );
-	if ( strcmp( mode, "rb" ) ) f->written = WatchWrite( real, mode[0]=='w' );
+	if ( strcmp( mode, "rb" ) ) {
+		pthread_mutex_lock( &s_EvictLock );
+		s_WrittenOnClose[fp] = WatchWrite( real, mode[0]=='w' );
+		pthread_mutex_unlock( &s_EvictLock );
+	}
+	else EvictOnClose( fp, real );
 	return (HANDLE)f;
 }
 

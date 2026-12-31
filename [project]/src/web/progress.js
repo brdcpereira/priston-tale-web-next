@@ -46,7 +46,7 @@
 	var elTitle = box.children[0], elBar = box.children[1], elFill = elBar.firstChild,
 		elDetail = box.children[2], elNote = box.children[3];
 
-	function mb(n) { return n >= 1e7 ? Math.round(n / 1e6) + ' MB' : (n / 1e6).toFixed(1) + ' MB'; }
+	function mb(n) { return n >= 1e7 ? Math.round(n / 1e6) + ' MB' : (n / 1e6).toFixed(1).replace('.', ',') + ' MB'; }
 	function show(size, title, frac, detail, note) {
 		box.hidden = false;
 		box.className = 'pt-load ' + size;
@@ -72,22 +72,22 @@
 			if (own && own.size) pack = { size: own.size, got: own.got, t0: own.t0 };
 			if (pack && pack.size) {
 				frac = pack.got / pack.size;
-				detail = mb(pack.got) + ' of ' + mb(pack.size) + speedText(pack);
+				detail = mb(pack.got) + ' de ' + mb(pack.size) + speedText(pack);
 			}
-			if (frac != null && frac >= 1) show('big', 'Unpacking game data', null, 'Getting the files ready...', '');
-			else if (own && own.cached) show('big', 'Loading saved game data', frac, detail.replace(/ \u00b7.*/, ''), 'Read from this computer, not downloaded.');
-			else show('big', 'Downloading game data', frac, detail,
-				pack ? 'Only the first visit (and updates) download this. Later visits load it from your browser.' : '');
+			if (frac != null && frac >= 1) show('big', 'Descompactando os dados do jogo', null, 'Preparando os arquivos...', '');
+			else if (own && own.cached) show('big', 'Carregando os dados já salvos', frac, detail.replace(/ \u00b7.*/, ''), 'Lidos deste computador, sem baixar de novo.');
+			else show('big', 'Baixando os dados do jogo', frac, detail,
+				pack ? 'Só na primeira visita (e nas atualizações). Depois, o jogo carrega direto do seu navegador.' : '');
 		}
-		else if (/^Preparing/.test(startText)) show('big', 'Starting Priston Tale', null, 'Getting the game ready...', '');
-		else if (/^Error/.test(startText)) show('big', 'Something went wrong', 0, startText.replace(/^Error: /, ''), 'Reload the page to try again.');
-		else show('big', 'Starting Priston Tale', null, 'Loading the game program...', '');
+		else if (/^Preparing/.test(startText)) show('big', 'Iniciando o Priston Tale', null, 'Preparando o jogo...', '');
+		else if (/^Error/.test(startText)) show('big', 'Algo deu errado', 0, startText.replace(/^Error: /, ''), 'Recarregue a página para tentar de novo.');
+		else show('big', 'Iniciando o Priston Tale', null, 'Carregando o programa do jogo...', '');
 	}
 	function speedText(d) {
 		var secs = (Date.now() - d.t0) / 1000;
 		if (secs < 1.5 || !d.got) return '';
 		var rate = d.got / secs, left = d.size ? (d.size - d.got) / rate : 0;
-		return ' · ' + mb(rate) + '/s' + (left > 2 ? ' · about ' + (left < 90 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min') + ' left' : '');
+		return ' · ' + mb(rate) + '/s' + (left > 2 ? ' · faltam cerca de ' + (left < 90 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min') : '');
 	}
 	// The trail: the last things the game did (PtWeb_Crumb in the game: maps, skies, models;
 	// the file waits below), printed with a crash
@@ -134,7 +134,7 @@
 		btn.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9999;padding:16px 24px;' +
 			'font:16px system-ui,sans-serif;background:#15151c;color:#f0b080;border:1px solid #c0703a;border-radius:6px;cursor:pointer';
 		btn.onclick = function () { location.reload(); };
-		document.body.appendChild(btn);
+		stage.appendChild(btn);			// the part of the page fullscreen shows
 	});
 	window.addEventListener('unhandledrejection', function (e) { logError('error (promise)', e.reason); markCrash(); sendReport('crash'); });
 
@@ -159,7 +159,7 @@
 		}, 300);
 	}
 
-	// "Save log": the whole debug window (and the trail) as a text file - selecting and copying
+	// "Salvar log": the whole debug window (and the trail) as a text file - selecting and copying
 	// a long log by hand was slow, and impossible once a crash had frozen the page
 	var saveLogBtn = null;
 	function saveLog() {
@@ -177,7 +177,7 @@
 	function markCrash() {
 		if (!saveLogBtn) return;
 		document.getElementById('bar').style.display = 'flex';		// hidden until now (web\shell.html)
-		saveLogBtn.textContent = 'Save crash log';
+		saveLogBtn.textContent = 'Salvar relatório do erro';
 		saveLogBtn.style.borderColor = '#c0703a';
 		saveLogBtn.style.color = '#f0b080';
 	}
@@ -195,8 +195,8 @@
 		var bar = document.getElementById('bar');
 		if (!bar) return;
 		saveLogBtn = document.createElement('button');
-		saveLogBtn.textContent = 'Save log';
-		saveLogBtn.title = 'Download the debug window as a text file (to send with a bug report)';
+		saveLogBtn.textContent = 'Salvar log';
+		saveLogBtn.title = 'Baixa o registro do jogo em um arquivo de texto (para enviar ao relatar um problema)';
 		saveLogBtn.onclick = saveLog;
 		bar.insertBefore(saveLogBtn, document.getElementById('saveInfo'));
 	})();
@@ -229,11 +229,11 @@
 		var got = burst.done, total = burst.total, name = '';
 		ids.forEach(function (id) { got += Math.min(active[id].got, active[id].size || active[id].got); name = active[id].rel; });
 		if (burst.left > 0)
-			show('small', 'Loading the area', total ? got / total : null,
-				mb(got) + ' of ' + mb(total) + ' · ' + burst.left + ' file' + (burst.left > 1 ? 's' : '') + ' left', '');
+			show('small', 'Carregando a região', total ? got / total : null,
+				mb(got) + ' de ' + mb(total) + ' · ' + (burst.left > 1 ? 'faltam ' + burst.left + ' arquivos' : 'falta 1 arquivo'), '');
 		else
-			show('small', 'Downloading game files', total ? got / total : null,
-				name.split('/').pop() + ' · ' + mb(got) + ' of ' + mb(total) + (ids.length > 1 ? ' · ' + ids.length + ' files at once' : ''), '');
+			show('small', 'Baixando arquivos do jogo', total ? got / total : null,
+				name.split('/').pop() + ' · ' + mb(got) + ' de ' + mb(total) + (ids.length > 1 ? ' · ' + ids.length + ' arquivos ao mesmo tempo' : ''), '');
 	}
 	function later() {			// quick downloads come and go without a flash: show after 300 ms
 		if (!box.hidden) drawPlay();
@@ -256,9 +256,9 @@
 		var names = Object.keys(waits);
 		if (!names.length) { if (!Object.keys(active).length) idle(); return; }
 		if (Object.keys(active).length) return;			// the download bar already shows them
-		show('small', 'Loading game files', null,
-			names[names.length - 1].split('/').pop() + (names.length > 1 ? ' · ' + names.length + ' files' : ''),
-			'Downloading what the game needs - the first time only.');
+		show('small', 'Carregando arquivos do jogo', null,
+			names[names.length - 1].split('/').pop() + (names.length > 1 ? ' · ' + names.length + ' arquivos' : ''),
+			'Baixando o que o jogo precisa, só na primeira vez.');
 	}
 	function onWait(m) {
 		// (not the offline server's own loads: local test builds only, and many)
@@ -331,13 +331,13 @@
 			notice.style.cssText = 'position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;' +
 				'background:rgba(11,11,16,.92);border:1px solid #9a7430;border-radius:8px;color:#d8d4c8;' +
 				'font:13px/1.4 system-ui,sans-serif;padding:8px 12px;display:flex;gap:10px;align-items:center';
-			notice.innerHTML = '<span>A new version of the game is ready.</span>';
+			notice.innerHTML = '<span>Uma nova versão do jogo está pronta.</span>';
 			var b = document.createElement('button');
-			b.textContent = 'Reload';
+			b.textContent = 'Recarregar';
 			b.style.cssText = 'background:#2a2620;color:#e8cf8e;border:1px solid #9a7430;border-radius:4px;padding:3px 10px;cursor:pointer;font:inherit';
 			b.onclick = function () { location.reload(); };
 			var x = document.createElement('button');
-			x.textContent = 'Later';
+			x.textContent = 'Depois';
 			x.style.cssText = 'background:none;color:#807a6c;border:0;cursor:pointer;font:inherit';
 			x.onclick = function () { notice.remove(); };		// stays dismissed until the next page load
 			notice.appendChild(b); notice.appendChild(x);
