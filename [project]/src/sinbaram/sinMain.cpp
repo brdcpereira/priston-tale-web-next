@@ -7,6 +7,7 @@
 #define _SINBARAM_TEST   //빌드시에는 항상 꺼준다 
 
 #include "sinLinkHeader.h"
+#include "..\\ptgfx\\ptgfx.h"
 #ifdef PT_WEB
 #include <emscripten.h>		// the Settings window talks to web\settings.js
 #endif
@@ -235,7 +236,7 @@ static int sinNoticeWidth( HDC hdc , const char *text , int len )
 }
 
 // how much of text goes on a row maxW wide: whole words, or cut when one word is too long
-static int sinNoticeFit( HDC hdc , const char *text , int maxW )
+int sinNoticeFit( HDC hdc , const char *text , int maxW )
 {
 	int len = lstrlen( text );
 	int cut = len;
@@ -864,6 +865,118 @@ static void sinCornerDraw()
 	dsDrawOffsetArray = OldArray;
 }
 
+int sinNotice_Open();
+// M: the area the character is in, as large as the screen allows, over the running game.
+// The old world screen stays behind its button.
+smTEXTUREHANDLE *GetFieldMapPicture( int n , RECT *lpBounds );		// playsub.cpp
+int DrawMapArrow( int x, int y, int Angle , int Half );
+int psDrawTexImage( smTEXTUREHANDLE *hTexHandle , float x, float y, float w, float h , float fx, float fy, float fw, float fh, int Transp , int specular);
+int psSetDefaultRenderState();
+int SetFullZoomMap( int IsSet );		// FullZoomMap.cpp
+
+static int	sinMapOpen = 0;
+static RECT	sinMapBox , sinMapWorld , sinMapExit;
+
+static smTEXTUREHANDLE *sinMapPicture( RECT *lpBounds )
+{
+	if ( !lpCurPlayer || lpCurPlayer->OnStageField<0 ) return 0;
+	return GetFieldMapPicture( lpCurPlayer->OnStageField , lpBounds );
+}
+
+// toggles the large map; FALSE when this area has no picture
+int sinMapShow()
+{
+	RECT rcBounds;
+
+	if ( sinMapOpen ) {
+		sinMapOpen = 0;
+		return TRUE;
+	}
+	if ( !sinMapPicture( &rcBounds ) ) return FALSE;
+	sinNoticeOpen = sinOptionOpen = sinShopOpen = sinQuestOpen = 0;
+	sinMapOpen = 1;
+	return TRUE;
+}
+
+int sinMap_Over()
+{
+	return sinMapOpen && !sinNotice_Open() && sinNoticeInside( &sinMapBox );
+}
+
+static void sinMapDraw()
+{
+	extern int DispInterface;
+	smTEXTUREHANDLE *hTex;
+	RECT	rcBounds;
+	HDC		hdc;
+	float	w , h , scale , s , mx , my , mw , mh;
+	int		cnt , x , y;
+
+	if ( !sinMapOpen || !DispInterface || sinNotice_Open() ) return;
+	hTex = sinMapPicture( &rcBounds );
+	w = (float)( rcBounds.right-rcBounds.left );
+	h = (float)( rcBounds.bottom-rcBounds.top );
+	if ( !hTex || w<=0 || h<=0 ) {
+		sinMapOpen = 0;
+		return;
+	}
+
+	scale = (float)( WinSizeX-80 ) / w;
+	s = (float)( WinSizeY-200 ) / h;
+	if ( s<scale ) scale = s;
+	mw = w*scale;
+	mh = h*scale;
+	mx = ( WinSizeX-mw )/2;
+	my = 24 + ( WinSizeY-200-mh )/2;
+
+	SetRect( &sinMapBox , (int)mx-12 , (int)my-12 , (int)(mx+mw)+12 , (int)(my+mh)+22+NOTICE_BUTTON_H );
+	SetRect( &sinMapWorld , (int)mx , (int)(my+mh)+10 , (int)mx+120 , (int)(my+mh)+10+NOTICE_BUTTON_H );
+	SetRect( &sinMapExit , (int)(mx+mw)-90 , sinMapWorld.top , (int)(mx+mw) , sinMapWorld.bottom );
+
+	sinNoticeFrame( &sinMapBox );
+	sinNoticeFill( 0xF0000000 , (int)mx , (int)my , (int)mw , (int)mh );
+
+	PtGfx_Smooth2D( TRUE );
+	lpD3DDevice->BeginScene();
+	psSetDefaultRenderState();
+	psDrawTexImage( hTex , mx , my , mw , mh , 0 , 0 , 1 , 1 , 255 , 0 );
+	lpD3DDevice->EndScene();
+	PtGfx_Smooth2D( FALSE );
+
+	// party, then the character on top
+	for( cnt=0;cnt<InterfaceParty.PartyMemberCount;cnt++ ) {
+		if ( InterfaceParty.PartyMember[cnt].ChrCode==lpCurPlayer->dwObjectSerial ) continue;
+		x = InterfaceParty.PartyMember[cnt].CharacterPos.x;
+		y = InterfaceParty.PartyMember[cnt].CharacterPos.z;
+		if ( x<rcBounds.left || x>rcBounds.right || y<rcBounds.top || y>rcBounds.bottom ) continue;
+		sinNoticeFill( 0xFF40FF40 , (int)( mx+(x-rcBounds.left)*scale )-4 , (int)( my+(rcBounds.bottom-y)*scale )-4 , 8 , 8 );
+	}
+	lpD3DDevice->BeginScene();
+	DrawMapArrow( (int)( mx+(lpCurPlayer->pX-rcBounds.left)*scale ) , (int)( my+(rcBounds.bottom-lpCurPlayer->pZ)*scale ) , lpCurPlayer->Angle.y , 14 );
+	lpD3DDevice->EndScene();
+
+	sinNoticeSkin( &sinMapWorld );
+	sinNoticeSkin( &sinMapExit );
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	sinNoticeButtonLabel( hdc , &sinMapWorld , "Mapa-m\372ndi" );
+	sinNoticeButtonLabel( hdc , &sinMapExit , "Fechar" );
+	lpDDSBack->ReleaseDC( hdc );
+}
+
+// a click on the large map stays on it; elsewhere the game gets it, so the character can still walk
+static int sinMapClick()
+{
+	if ( !sinMap_Over() ) return FALSE;
+	if ( sinNoticeInside( &sinMapExit ) ) sinMapOpen = 0;
+	if ( sinNoticeInside( &sinMapWorld ) ) {
+		sinMapOpen = 0;
+		SetFullZoomMap( 1 );
+	}
+	return TRUE;
+}
+
 int sinNotice_Open()
 {
 	return sinShopOpen || sinOptionOpen || sinQuestOpen || (sinNoticeCount>0 && sinNoticeOpen);
@@ -871,6 +984,10 @@ int sinNotice_Open()
 
 int sinNotice_KeyDown( int key )
 {
+	if ( sinMapOpen && !sinNotice_Open() && key==VK_ESCAPE ) {
+		sinMapOpen = 0;
+		return TRUE;
+	}
 	if ( !sinNotice_Open() ) return FALSE;		// open: no key reaches the game
 	if ( key>='1' && key<='3' && !(sinShopOpen && sinShopTyping) ) return FALSE;	// except the potion hotkeys
 	if ( sinQuestOpen ) {
@@ -924,6 +1041,7 @@ void sinNotice_Wheel( int delta )
 
 int sinNotice_LButtonDown()
 {
+	if ( sinMapClick() ) return TRUE;
 	if ( sinQuestMiniShown() && sinNoticeInside( &sinQuestMore ) ) {
 		sinQuest_Show();
 		return TRUE;
@@ -1181,6 +1299,7 @@ void sinDraw()
 		cMessageBox.Draw();		
 	lpD3DDevice->EndScene();
 	cMessageBox.DrawMessageText();
+	sinMapDraw();
 	sinCornerDraw();
 	sinNoticeDraw();
 	sinOptionDraw();

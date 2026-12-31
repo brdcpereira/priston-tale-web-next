@@ -2915,7 +2915,7 @@ int psDrawTexImage_Point( smTEXTUREHANDLE *hTexHandle , float x, float y, float 
 int psDrawTexImage2( smTEXTUREHANDLE *hTexHandle , float *x, float *y, 
 					float fx, float fy, float fw, float fh, int Transp , int specular);
 
-int DrawMapArrow( int x, int y, int Angle );
+int DrawMapArrow( int x, int y, int Angle , int Half );
 int psSetDefaultRenderState();
 
 //필드 맵 그리기
@@ -3036,7 +3036,7 @@ int DrawFieldMap()
 
 
 	//화살표 그리기
-	DrawMapArrow( px+64,py+64, lpCurPlayer->Angle.y );
+	DrawMapArrow( px+64,py+64, lpCurPlayer->Angle.y , 8 );
 
 
 	if ( GetFieldMapCursor()==TRUE )
@@ -3151,7 +3151,7 @@ int	DrawMapNPC( int px, int py )
 
 
 
-int DrawMapArrow( int x, int y, int Angle )
+int DrawMapArrow( int x, int y, int Angle , int Half )
 {
 	float fx[4],fy[4];
 	int sinY,cosY;
@@ -3161,10 +3161,10 @@ int DrawMapArrow( int x, int y, int Angle )
 	sinY = GetSin[ Angle&ANGCLIP ];
 	cosY = GetCos[ (Angle+ANGLE_180)&ANGCLIP ];
 
-	dx[0] = -8; dy[0] = -8;
-	dx[1] = -8; dy[1] =  8;
-	dx[2] =  8; dy[2] = -8;
-	dx[3] =  8; dy[3] =  8;
+	dx[0] = -Half; dy[0] = -Half;
+	dx[1] = -Half; dy[1] =  Half;
+	dx[2] =  Half; dy[2] = -Half;
+	dx[3] =  Half; dy[3] =  Half;
 
 
 	for( cnt=0;cnt<4;cnt++) {

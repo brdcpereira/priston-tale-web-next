@@ -5129,6 +5129,8 @@ int sinCloseInterFace()
 	return TRUE;
 }
 
+int sinMapShow();	// sinMain.cpp
+
 int sinCheck_ShowHelpMap()
 {
 	//if(cWareHouse.OpenFlag || MouseItem.Flag ||cShop.OpenFlag || ExitButtonClick ||){ //  pluto 제련 , 제작
@@ -5138,7 +5140,7 @@ int sinCheck_ShowHelpMap()
 
 	}
 	if( g_IsDxProjectZoomIn <= 0 )
-      SetFullZoomMap(1);
+      if ( !sinMapShow() ) SetFullZoomMap(1);
 	return TRUE;
 }
 

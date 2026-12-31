@@ -2368,14 +2368,14 @@ void HoParty_KTJ::menuSet(int sw)
 		qNameS_ENDs=0, qNameE_ENDs=5;		//퀘스트이름의 화면상에 나올 맨위쪽과 맨아래쪽 
 		
 
-		qNamePosx =BackStartPos.x+110;
+		qNamePosx =BackStartPos.x+88;
 		qNamePosy =BackStartPos.y+40;
 
 		for(i=0; i<5; i++) {
-			menuPos[menuSu ].left  = qNamePosx;
-			menuPos[menuSu ].top   = qNamePosy;
-			menuPos[menuSu ].right = menuPos[menuSu ].left+(12*10);	//(한글한글자 12도트*10자)
-			menuPos[menuSu ].bottom= menuPos[menuSu ].top +20;
+			menuPos[menuSu ].left  = qNamePosx-16;
+			menuPos[menuSu ].top   = qNamePosy-6;
+			menuPos[menuSu ].right = menuPos[menuSu ].left+173;	//(한글한글자 12도트*10자)
+			menuPos[menuSu ].bottom= menuPos[menuSu ].top +29;
 			menuSu ++;
 			qNamePosy += 30;
 		}
@@ -2921,6 +2921,59 @@ int QuestnotCharMove = 0;				//메뉴판안의 마우스의 움직임에 캐릭�
 int QuestnotCharMove2 = 0;				//QuestnotCharMove2 는 퀘스트의 왼쪽에 튀어나오는 메뉴임.
 
 
+// quest tab of the small panel: names and texts are wrapped to the art's width.
+// The .Msg files are broken by hand for a narrower font, so their lines are joined first.
+int sinNoticeFit( HDC hdc , const char *text , int maxW );	// sinMain.cpp
+
+#define QUEST_NAME_W	155
+#define QUEST_TEXT_W	166
+#define QUEST_TEXT_ROWS	9
+#define QUEST_LINES		64
+
+static int	QuestTextNew = 0;
+
+static void QuestWrap( HDC hdc , char (*Line)[128] )
+{
+	static char All[ QUEST_LINES*128 ] , Out[ QUEST_LINES ][128];
+	int cnt , len , cut , n = 0;
+	char *p;
+
+	ZeroMemory( Out , sizeof(Out) );
+	All[0] = 0;
+	for( cnt=0;cnt<=QUEST_LINES;cnt++ ) {
+		len = cnt<QUEST_LINES ? lstrlen( Line[cnt] ) : 0;
+		while( len>0 && Line[cnt][len-1]==' ' ) Line[cnt][--len] = 0;
+		if ( len ) {
+			if ( All[0] ) lstrcat( All , " " );
+			lstrcat( All , Line[cnt] );
+			continue;
+		}
+		for( p=All;n<QUEST_LINES;p+=cut ) {		// a blank line ends the paragraph
+			while( *p==' ' ) p++;
+			if ( !*p ) break;
+			cut = sinNoticeFit( hdc , p , QUEST_TEXT_W );
+			lstrcpyn( Out[n++] , p , cut<127 ? cut+1 : 128 );
+		}
+		All[0] = 0;
+	}
+	memcpy( Line , Out , sizeof(Out) );
+}
+
+// a text in up to two rows: y is the row of a one-row text
+static void QuestTwoRows( HDC hdc , int x , int y , const char *text , int maxW )
+{
+	int cut = sinNoticeFit( hdc , text , maxW );
+	const char *rest = text+cut;
+
+	while( *rest==' ' ) rest++;
+	if ( !*rest ) {
+		dsTextLineOut( hdc , x , y , text , cut );
+		return;
+	}
+	dsTextLineOut( hdc , x , y-7 , text , cut );
+	dsTextLineOut( hdc , x , y+8 , rest , sinNoticeFit( hdc , rest , maxW ) );
+}
+
 int HoParty_KTJ::Draw()
 {
 	int i, j, j2;
@@ -3010,7 +3063,7 @@ int HoParty_KTJ::Draw()
 
 
 	//퀘스트용 퀘스트이름 ======================================start
-	qNamePosx =BackStartPos.x+116;
+	qNamePosx =BackStartPos.x+88;
 	qNamePosy =BackStartPos.y+40;
 	HDC hdc;
 	HFONT oldFont;
@@ -3037,16 +3090,16 @@ int HoParty_KTJ::Draw()
 
 		if(questSelN == 5) {	//진행중인경우
 #ifdef _LANGUAGE_ARGENTINA
-			dsTextLineOut(hdc, qNamePosx-30, qNamePosy, qNameb[i], lstrlen(qNameb[i])); // 퀘스트명(폰트) 수정
+			QuestTwoRows( hdc , qNamePosx-30 , qNamePosy , qNameb[i] , QUEST_NAME_W ); // 퀘스트명(폰트) 수정
 #else
-			dsTextLineOut(hdc, qNamePosx, qNamePosy, qNameb[i], lstrlen(qNameb[i]));
+			QuestTwoRows( hdc , qNamePosx , qNamePosy , qNameb[i] , QUEST_NAME_W );
 #endif
 		}
 		else {					//case 6:		//완수
 #ifdef _LANGUAGE_ARGENTINA
-			dsTextLineOut(hdc, qNamePosx-30, qNamePosy, qNameb_E[i], lstrlen(qNameb_E[i])); // 퀘스트명(폰트) 수정
+			QuestTwoRows( hdc , qNamePosx-30 , qNamePosy , qNameb_E[i] , QUEST_NAME_W ); // 퀘스트명(폰트) 수정
 #else
-			dsTextLineOut(hdc, qNamePosx, qNamePosy, qNameb_E[i], lstrlen(qNameb_E[i]));
+			QuestTwoRows( hdc , qNamePosx , qNamePosy , qNameb_E[i] , QUEST_NAME_W );
 #endif
 		}
 
@@ -3057,7 +3110,7 @@ int HoParty_KTJ::Draw()
 	lpDDSBack->ReleaseDC(hdc);
 
 
-	qNamePosx =BackStartPos.x+110;			//퀘스트이름앞의 폰트표시 ==start(글자하고 같이 못쓴다 :안그려짐)
+	qNamePosx =BackStartPos.x+88;			//퀘스트이름앞의 폰트표시 ==start(글자하고 같이 못쓴다 :안그려짐)
 	qNamePosy =BackStartPos.y+40;
 	for(i= qNameS; i < qNameE; i++) {
 
@@ -4151,15 +4204,15 @@ int HoParty_KTJ::Main(int sw)
 
 				case 14:	//left 버튼임.
 					if(qN_Pressf==0) break;
-					q_explationS -= 8;
+					q_explationS -= QUEST_TEXT_ROWS;
 					if(q_explationS<0)q_explationS=0;
 					break;
 				case 15:	//right 버튼임.
 					if(qN_Pressf==0) break;
 
-					q_explationS += 8;
-					if(q_explation[ q_explationS ][0] == 0){		//공백이면 원래대로 돌린다.
-						q_explationS-=8;
+					q_explationS += QUEST_TEXT_ROWS;
+					if(q_explationS>=QUEST_LINES || q_explation[ q_explationS ][0] == 0){		//공백이면 원래대로 돌린다.
+						q_explationS-=QUEST_TEXT_ROWS;
 					}
 					break;
 				case 16:
@@ -4511,13 +4564,19 @@ void HoParty_KTJ::Draw_questExplane(int x, int y)	//퀘스트의 설명글 그�
 		oldFont = (HFONT)SelectObject( hdc , hFont );
 
 	
-	SetTextColor( hdc, RGB(255, 190, 107));		//헤더이름
-	dsTextLineOut(hdc, x+30, y-20, q_explationTitle, lstrlen(q_explationTitle));
+	x -= 8;
+	if ( QuestTextNew ) {
+		QuestTextNew = 0;
+		QuestWrap( hdc , q_explation );
+	}
 
-	for(i= q_explationS; i < q_explationS +8; i++) {
-		SetTextColor( hdc, RGB(255, 190, 107));
+	SetTextColor( hdc, RGB(255, 190, 107));
+	QuestTwoRows( hdc , x , y-23 , q_explationTitle , QUEST_TEXT_W );
+
+	y += 4;
+	for(i= q_explationS; i < q_explationS+QUEST_TEXT_ROWS && i<QUEST_LINES; i++) {
 		dsTextLineOut(hdc, x, y, q_explation[i], lstrlen(q_explation[i]));
-		y += 20;
+		y += 18;
 	}
 	if(oldFont)
 		SelectObject( hdc, oldFont);
@@ -4557,6 +4616,7 @@ char QuestReadBuf[64*50];
 //퀘스트의 설명글이 있는 버퍼에서 데이타를 읽어서 각 줄용 데이타로 다시 옮긴다.
 void HoParty_KTJ::ReadFileData_moveBuf(char *savebuf, int lineLen)	
 {
+	QuestTextNew = 1;	// only the quest texts come through here
 	int i, bufC=0,cnt=0;
 	char c;
 	for(i=0; ; i++) {

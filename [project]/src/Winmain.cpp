@@ -2339,7 +2339,7 @@ LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam)
 			break;
 
 		case WM_LBUTTONDBLCLK:
-			if ( GameMode==2 && sinNotice_Open() ) break;
+			if ( GameMode==2 && (sinNotice_Open() || sinMap_Over()) ) break;
 			MouseDblClick = TRUE;
 
 			if ( GameMode==2 ) {
