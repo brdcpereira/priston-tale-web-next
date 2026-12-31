@@ -24,7 +24,7 @@
 	if (!window.Module) return;
 	var KEY = 'pt-settings';
 	var DEF = { quality: 'max', shadows: true, shadowDark: 0.6, shadowQuality: 4096, view: 38, music: 70, musicOn: true, effects: 80, effectsOn: true,
-		lang: 7, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true };
+		lang: 7, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true, sceneFilter: true };
 	// lang\pt_lang.h PT_LANG_* order, each in its own language
 	var LANGS = ['English', '한국어 (Korean)', '日本語 (Japanese)', '简体中文 (Chinese, simplified)', '繁體中文 (Chinese, traditional)',
 		'ไทย (Thai)', 'Tiếng Việt (Vietnamese)', 'Português (Brazil)', 'Español (Argentina)'];
@@ -105,6 +105,7 @@
 			smooth: s.smooth !== false,			// fpsfix.md: draw between game ticks (default on)
 			// these used to need a restart (fpsfix.md "Settings without a restart")
 			color16: s.quality == 'standard', shadows: !!s.shadows, cameraInvert: !!s.cameraInvert,
+			sceneFilter: s.sceneFilter !== false,	// mipmaps and anisotropic filtering on the map (default on)
 			hudCenter: s.hudCenter !== false };
 		if (typeof Module.ptAdmin == 'boolean') Module.ptOpts.admin = Module.ptAdmin;	// admin.js
 		Module.ptShadowDark = s.shadowDark;
@@ -268,6 +269,9 @@
 		'<div class="pt-row"><label>Image quality</label><div class="ctl"><span class="pt-seg" id="setQuality">' +
 			'<button type="button" data-v="standard">Standard</button><button type="button" data-v="max">Max</button></span></div></div>' +
 		'<p class="note">Max: 32-bit colour (no banding). Standard: the original 16-bit colour. Changes straight away.</p>' +
+		'<div class="pt-row"><label>Scenery detail</label><div class="ctl"><span class="pt-seg" id="setScene">' +
+			'<button type="button" data-v="0">Original</button><button type="button" data-v="1">Smooth</button></span></div></div>' +
+		'<p class="note">Smooth: distant ground and walls stay sharp and do not flicker. Changes straight away.</p>' +
 		'<div class="pt-row"><label>Shadows</label><div class="ctl"><span class="pt-seg" id="setShadows">' +
 			'<button type="button" data-v="0">Round</button><button type="button" data-v="1">Real-time</button></span></div></div>' +
 		'<div class="pt-row"><label for="setShadowDark">Shadow darkness</label><div class="ctl">' +
@@ -336,6 +340,7 @@
 				' with no scaling, so on a big monitor the HUD is small.') + ' Changes straight away.';
 		seg('setScaleMode', window.ptDisplay ? window.ptDisplay.getScaleMode() : 'fit');
 		seg('setQuality', s.quality);
+		seg('setScene', s.sceneFilter !== false ? 1 : 0);
 		seg('setShadows', s.shadows ? 1 : 0);
 		$('setShadowDark').value = Math.round(s.shadowDark*100);
 		$('setShadowDarkV').textContent = Math.round(s.shadowDark*100) + '%';
@@ -356,6 +361,7 @@
 	function change() { save(); pushLive(); render(); }
 
 	$('setQuality').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.quality = v; change(); } });
+	$('setScene').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.sceneFilter = v == '1'; change(); } });
 	$('setShadows').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.shadows = v == '1'; change(); } });
 	$('setSmooth').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.smooth = v == '1'; change(); } });
 	$('setShadowQ').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.shadowQuality = +v; change(); } });
@@ -412,6 +418,7 @@
 		item('Tamanho da interface', 'uiLines', [768, 720, 600], ['Normal', 'Large', 'Extra Large'], null, null, true),
 		item('Barra do jogo', 'hudCenter', [true, false], ['Centro', 'Esquerda']),
 		item('Qualidade de imagem', 'quality', ['standard', 'max'], ['Padrao', 'Maxima']),
+		item('Cenario ao longe', 'sceneFilter', [true, false], ['Nitido', 'Original']),
 		item('Sombras', 'shadows', [false, true], ['Redonda', 'Tempo real']),
 		item('Escuridao da sombra', 'shadowDark', [20, 30, 40, 50, 60, 70, 80, 90], null,
 			function (v) { return v / 100; }, function (v) { return Math.round(v * 100); }),

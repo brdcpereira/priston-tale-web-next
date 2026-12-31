@@ -116,7 +116,7 @@ PtSurface::PtSurface()
 	m_dwLockFlags = 0;
 	m_bHasSrcKey = FALSE;
 	ZeroMemory( &m_SrcKey, sizeof(m_SrcKey) );
-	m_GLTex = 0; m_bDirty = TRUE; m_bGPUNewer = FALSE; m_ColorGen = 0; m_FBO = 0; m_DepthRB = 0;
+	m_GLTex = 0; m_bDirty = TRUE; m_bGPUNewer = FALSE; m_ColorGen = 0; m_bAutoMips = FALSE; m_FBO = 0; m_DepthRB = 0;
 	m_PhysW = m_PhysH = 0;
 	m_hDC = 0; m_hDIB = 0; m_hOldBmp = 0; m_pDIBBits = 0;
 }
@@ -215,6 +215,16 @@ void PtGfx_SetColor16( BOOL bOn )
 	PtGL_Log( "image quality: %s", bOn ? "Standard (16-bit colour)" : "Max (32-bit colour)" );
 }
 
+BOOL	g_PtSceneFilter = TRUE;
+
+void PtGfx_SetSceneFilter( BOOL bOn )
+{
+	bOn = bOn ? TRUE : FALSE;
+	if ( bOn==g_PtSceneFilter ) return;
+	g_PtSceneFilter = bOn;
+	PtGfx_InvalidateDeviceState();
+}
+
 BOOL PtSurface::NeedsUpload() const
 {
 	// a render target (m_FBO) is never uploaded again for the image quality alone: its GPU copy
@@ -228,6 +238,18 @@ static inline DWORD Cut( DWORD c, int n )
 {
 	DWORD q = c >> (8-n), maxv = (1u<<n) - 1;
 	return ( q*255 + maxv/2 ) / maxv;
+}
+
+// One row of a 32-bit X8R8G8B8 / A8R8G8B8 surface to RGBA: the same result as Read, IsKeyed
+// and ToRGBA on each pixel, without their divisions (tools/test_ptgfx_row.py compares them).
+static void ConvertRow32( const DWORD *src, DWORD *dst, int w, BOOL bAlpha, BOOL bKey, DWORD keyLow, DWORD keyHigh )
+{
+	DWORD opaque = bAlpha ? 0 : 0xFF000000;
+	for ( int x=0; x<w; x++ ) {
+		DWORD p = src[x];
+		dst[x] = ( p & 0xFF00FF00 ) | ( (p>>16) & 0xFF ) | ( (p & 0xFF)<<16 ) | opaque;
+	}
+	if ( bKey ) for ( int x=0; x<w; x++ ) if ( src[x]>=keyLow && src[x]<=keyHigh ) dst[x] = 0;
 }
 
 // Converts the CPU copy (and mip chain) to RGBA and uploads it.
@@ -244,10 +266,16 @@ GLuint PtSurface::GetGLTexture()
 		int w = s->Width(), h = s->Height();
 		DWORD *rgba = (DWORD *)malloc( w*h*4 );
 		if ( !rgba ) break;
-		DWORD bpp = s->m_Format.BytesPerPixel();
+		const PtFormat &f = s->m_Format;
+		DWORD bpp = f.BytesPerPixel();
+		BOOL b8888 = f.bpp==32 && f.mask[0]==0xFF0000 && f.mask[1]==0xFF00 && f.mask[2]==0xFF && ( !f.mask[3] || f.mask[3]==0xFF000000 );
 		for ( int y=0; y<h; y++ ) {
 			const BYTE *src = s->m_pPixels + y*s->m_Pitch;
 			DWORD *dst = rgba + y*w;
+			if ( b8888 ) {
+				ConvertRow32( (const DWORD *)src, dst, w, f.mask[3]!=0, s->m_bHasSrcKey, s->m_SrcKey.dwColorSpaceLowValue, s->m_SrcKey.dwColorSpaceHighValue );
+				continue;
+			}
 			for ( int x=0; x<w; x++, src+=bpp ) {
 				DWORD raw = s->m_Format.Read( src );
 				dst[x] = s->IsKeyed( raw ) ? 0 : s->m_Format.ToRGBA( raw ) | ( s->m_bHasSrcKey && !s->m_Format.mask[3] ? 0xFF000000 : 0 );
@@ -292,8 +320,25 @@ GLuint PtSurface::GetGLTexture()
 	}
 	glTexParameteri( GL_TEXTURE_2D, 0x813D /*GL_TEXTURE_MAX_LEVEL*/, level>0 ? level : 0 );
 	m_bDirty = FALSE;
+	m_bAutoMips = FALSE;				// the levels made from the old picture
 	m_ColorGen = g_PtColorGen;
 	return m_GLTex;
+}
+
+// Mip levels for the scenery. The game only loads its own (_mm1.bmp...) for textures under
+// 512, and few have them: the GPU makes the rest, once per upload. Only opaque textures:
+// averaging a cut-out one (leaves, fences) would thin it out with distance.
+BOOL PtSurface::SceneMips()
+{
+	if ( m_pAttached ) return TRUE;
+	if ( !g_PtSceneFilter || m_Format.mask[3] || m_bHasSrcKey || m_FBO || !IsTextureCap() || !m_GLTex ) return FALSE;
+	if ( !m_bAutoMips ) {
+		PTPERF_TIME( PTP_UPLOAD );
+		glTexParameteri( GL_TEXTURE_2D, 0x813D /*GL_TEXTURE_MAX_LEVEL*/, 1000 );
+		glGenerateMipmap( GL_TEXTURE_2D );
+		m_bAutoMips = TRUE;
+	}
+	return TRUE;
 }
 
 BOOL PtSurface::MakeRenderTarget()
@@ -1058,20 +1103,22 @@ void PtGLCache_Reset()
 }
 static struct PtGLCacheInit { PtGLCacheInit() { PtGLCache_Reset(); } } s_PtGLCacheInit;
 
-// filters / wraps last set on each texture (by GL id): MAG, MIN, WRAP_S, WRAP_T (-1 unknown)
-struct PtTexParams { GLint v[4]; };
+// filters / wraps last set on each texture (by GL id): MAG, MIN, WRAP_S, WRAP_T, anisotropy (-1 unknown)
+#define PTTEXPARAMS	5
+struct PtTexParams { GLint v[PTTEXPARAMS]; };
 static std::vector<PtTexParams> s_TexParams;
 static int TexParamIndex( GLenum pname )
 {
 	switch ( pname ) {
 	case GL_TEXTURE_MAG_FILTER: return 0; case GL_TEXTURE_MIN_FILTER: return 1;
 	case GL_TEXTURE_WRAP_S: return 2; case GL_TEXTURE_WRAP_T: return 3;
+	case PTGL_MAX_ANISOTROPY: return 4;
 	}
 	return -1;
 }
 static void ForgetTexParams( GLuint tex )
 {
-	if ( tex<s_TexParams.size() ) for ( int i=0; i<4; i++ ) s_TexParams[tex].v[i] = -1;
+	if ( tex<s_TexParams.size() ) for ( int i=0; i<PTTEXPARAMS; i++ ) s_TexParams[tex].v[i] = -1;
 }
 void PtPerf_glTexParameteri( GLenum target, GLenum pname, GLint value )
 {
@@ -1081,7 +1128,7 @@ void PtPerf_glTexParameteri( GLenum target, GLenum pname, GLint value )
 		if ( tex>=s_TexParams.size() ) {
 			size_t n = s_TexParams.size();
 			s_TexParams.resize( tex+256 );
-			for ( size_t i=n; i<s_TexParams.size(); i++ ) for ( int j=0; j<4; j++ ) s_TexParams[i].v[j] = -1;
+			for ( size_t i=n; i<s_TexParams.size(); i++ ) for ( int j=0; j<PTTEXPARAMS; j++ ) s_TexParams[i].v[j] = -1;
 		}
 		if ( s_TexParams[tex].v[k]==value ) { PTGLC_SKIP(); return; }
 		s_TexParams[tex].v[k] = value;

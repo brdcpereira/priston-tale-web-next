@@ -74,6 +74,10 @@ void PtGfx_ShadowAllow( BOOL bOn );
 // 16-bit colour, made when textures are uploaded (the game itself always runs at 32-bit).
 void PtGfx_SetColor16( BOOL bOn );
 
+// The page's Scenery detail, any time: TRUE = mipmaps and anisotropic filtering on the
+// map's opaque textures (the draws made with a mip filter: playmain.cpp around the stage).
+void PtGfx_SetSceneFilter( BOOL bOn );
+
 // Test view (browser page with ?shadowtest): the intro scene casts onto itself,
 // one frame late. cam = camera position in world units.
 BOOL PtGfx_ShadowTestBegin( float camX, float camY, float camZ );		// TRUE: test view on

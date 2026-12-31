@@ -362,7 +362,7 @@ static void sinNoticeButtonLabel( HDC hdc , const RECT *lpRect , const char *tex
 // ---- the Settings window, opened from the Help/Quit menu (sinInterFace.cpp) ----
 // It only draws: the options, their values and where they are saved are web\settings.js's
 // (Module.ptMenu), the same ones as the page's Settings panel.
-#define	OPTION_ROWS		15
+#define	OPTION_ROWS		16
 #define	OPTION_ROW_H	28
 
 static char	sinOptionText[1024];

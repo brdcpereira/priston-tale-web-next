@@ -35,6 +35,8 @@ extern PtFormat	g_PtDisplayFormat;
 // it is uploaded. Changing it bumps g_PtColorGen, so every texture is uploaded again.
 extern BOOL		g_PtColor16;
 extern DWORD	g_PtColorGen;
+extern BOOL		g_PtSceneFilter;		// PtGfx_SetSceneFilter
+#define PTGL_MAX_ANISOTROPY	0x84FE		// GL_TEXTURE_MAX_ANISOTROPY_EXT
 
 class PtSurface;
 class PtDevice;
@@ -80,6 +82,7 @@ public:
 	BOOL			m_bDirty;				// CPU copy changed: re-upload before use
 	BOOL			m_bGPUNewer;			// rendered into on the GPU: CPU copy is stale
 	DWORD			m_ColorGen;				// g_PtColorGen of the last upload (Standard/Max image quality)
+	BOOL			m_bAutoMips;			// the uploaded texture has mip levels made by the GPU (SceneMips)
 	BOOL			NeedsUpload() const;	// CPU copy changed, or the image quality since the last upload
 	GLuint			m_FBO;					// when used as a render target
 	GLuint			m_DepthRB;
@@ -106,6 +109,7 @@ public:
 
 	BOOL	Create( DDSURFACEDESC2 *lpDesc, PtSurfaceKind kind );
 	GLuint	GetGLTexture();						// uploads if dirty
+	BOOL	SceneMips();						// after GetGLTexture, texture bound: TRUE = it has mip levels to use
 	BOOL	MakeRenderTarget();					// FBO for SetRenderTarget
 	void	ReadBackFromGPU();					// GPU -> CPU copy
 	DWORD	PixelRGBA( int x, int y ) const;

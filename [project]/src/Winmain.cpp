@@ -39,7 +39,7 @@ static int s_WebViewCells = 0;
 static int s_WebSmooth = 1;			// fpsfix.md: draw every display refresh, blending between game ticks
 // Settings that used to need a restart (fpsfix.md "Settings without a restart"): image
 // quality (color16: 1 = Standard), shadows (1 = real-time), cameraInvert. -1 = not sent. Applied by PtWeb_ApplyOptions (further down, next to PlayD3D).
-static int s_WebColor16 = -1, s_WebShadows = -1, s_WebCamInv = -1;
+static int s_WebColor16 = -1, s_WebShadows = -1, s_WebCamInv = -1, s_WebScene = 1;		// s_WebScene: scenery detail (mipmaps)
 static void PtWeb_ApplyOptions();
 static void PtWeb_PollOptions()
 {
@@ -59,6 +59,7 @@ static void PtWeb_PollOptions()
 	s_WebColor16 = EM_ASM_INT({ var o = Module['ptOpts']; return o && typeof o.color16=='boolean' ? (o.color16 ? 1 : 0) : -1; });
 	s_WebShadows = EM_ASM_INT({ var o = Module['ptOpts']; return o && typeof o.shadows=='boolean' ? (o.shadows ? 1 : 0) : -1; });
 	s_WebCamInv = EM_ASM_INT({ var o = Module['ptOpts']; return o && typeof o.cameraInvert=='boolean' ? (o.cameraInvert ? 1 : 0) : -1; });
+	s_WebScene = EM_ASM_INT({ var o = Module['ptOpts']; return o && o.sceneFilter===false ? 0 : 1; });
 	{ extern int dsHudCenterOff; dsHudCenterOff = EM_ASM_INT({ var o = Module['ptOpts']; return o && o.hudCenter===false ? 1 : 0; }); }
 	PtWeb_ApplyOptions();
 }
@@ -3258,6 +3259,7 @@ static void PtWeb_ApplyOptions()
 	if ( s_WebColor16>=0 ) PtGfx_SetColor16( s_WebColor16 );
 	if ( s_WebShadows>=0 ) PtGfx_ShadowAllow( s_WebShadows );
 	if ( s_WebCamInv>=0 ) CameraInvRot = s_WebCamInv;
+	PtGfx_SetSceneFilter( s_WebScene );
 }
 #endif
 

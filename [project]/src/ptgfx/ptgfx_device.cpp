@@ -554,11 +554,12 @@ public:
 	GLuint		m_VAO, m_VBO;
 	DWORD		m_RingCap, m_RingOfs, m_Layout;
 	BOOL		m_bNoRing;		// vertices go in a fresh buffer each draw (Init)
+	int			m_Aniso;		// anisotropic samples for the scenery, 0 = not available (Init)
 
 	PtDevice()
 	{
 		memset( m_UC, 0, sizeof(m_UC) );
-		m_VAO = m_VBO = 0; m_RingCap = m_RingOfs = 0; m_bNoRing = FALSE; m_Layout = 0xFFFFFFFF;
+		m_VAO = m_VBO = 0; m_RingCap = m_RingOfs = 0; m_bNoRing = FALSE; m_Aniso = 0; m_Layout = 0xFFFFFFFF;
 		ZeroMemory( m_RS, sizeof(m_RS) );
 		ZeroMemory( m_TSS, sizeof(m_TSS) );
 		ZeroMemory( m_pTex, sizeof(m_pTex) );
@@ -610,6 +611,11 @@ public:
 		// fpsfix.md: on a Mac, writing into the vertex ring while the GPU reads it made every
 		// such frame wait (about half the frame rate); a fresh buffer per draw does not
 		m_bNoRing = EM_ASM_INT({ return /Mac/.test(navigator.platform) ? 1 : 0; });
+		// anisotropic filtering for the scenery: up to 8 samples (0 = the browser has none)
+		m_Aniso = EM_ASM_INT({
+			var e = GLctx.getExtension( 'EXT_texture_filter_anisotropic' );
+			return e ? Math.min( 8, GLctx.getParameter( e.MAX_TEXTURE_MAX_ANISOTROPY_EXT ) ) : 0;
+		});
 #endif
 		static char *s_FSFull = NULL;
 		const char *defs = bOld ?
@@ -876,10 +882,11 @@ public:
 			// sharp-bilinear (needs GL_LINEAR), and 1:1 flat 2D with linear filtering too
 			if ( bScaled ) { sharp[s] = bLinear ? 2 : 1; bLinear = TRUE; }
 			BOOL bMinLinear = m_TSS[s][D3DTSS_MINFILTER]==D3DTFN_LINEAR;
-			BOOL bMips = t->m_pAttached && m_TSS[s][D3DTSS_MIPFILTER]!=D3DTFP_NONE;
+			BOOL bMips = m_TSS[s][D3DTSS_MIPFILTER]!=D3DTFP_NONE && t->SceneMips();
 			GLenum minf = bMips ? ( bMinLinear ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST ) : ( bMinLinear ? GL_LINEAR : GL_NEAREST );
 			glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, bLinear ? GL_LINEAR : GL_NEAREST );
 			glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minf );
+			if ( m_Aniso ) glTexParameteri( GL_TEXTURE_2D, PTGL_MAX_ANISOTROPY, bMips && bMinLinear && g_PtSceneFilter ? m_Aniso : 1 );
 			glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, WrapMode( m_TSS[s][D3DTSS_ADDRESSU] ) );
 			glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, WrapMode( m_TSS[s][D3DTSS_ADDRESSV] ) );
 		}
