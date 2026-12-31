@@ -1053,7 +1053,7 @@ int CheckChangeJob3QuestItem(DWORD Monster_CODE)
 #ifdef _LANGUAGE_BRAZIL
 					cMessageBox.ShowMessageEvent("Voce matou 20 Bargons.");
 #else
-					cMessageBox.ShowMessageEvent("You have killed 20 Bargons.");
+					cMessageBox.ShowMessageEvent("Voc\352 matou 20 Bargons.");
 #endif
 					sinQuest_Level30.State =2;
 				}

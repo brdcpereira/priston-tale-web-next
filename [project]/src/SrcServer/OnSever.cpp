@@ -6164,11 +6164,11 @@ int SendOpenEvent( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo , int EventFlag )
 	if ( lpPlayInfo->smCharInfo.Level<rsServerConfig.SodLevel[Arena] ) {			//벨라트라 렙제 확인 (성근수정)
 		//응답 메세지 보냄 ( 레벨이 낮음 )
 		if ( Arena==0 && rsServerConfig.SodRookie )
-			wsprintf( TransChatMessage.szMessage , "Bellatra is for level %d and up. Try Ardor in Ricarten." , rsServerConfig.SodLevel[0] );
+			wsprintf( TransChatMessage.szMessage , "Bellatra \351 para n\355vel %d ou mais. Tente Ardor, em Ricarten." , rsServerConfig.SodLevel[0] );
 		else if ( MsgCnt && Arena==0 )
 			lstrcpy( TransChatMessage.szMessage , lpChar->smMonsterInfo.lpNpcMessage[ 8 ] );
 		else
-			wsprintf( TransChatMessage.szMessage , "You need level %d to enter %s." , rsServerConfig.SodLevel[Arena] , lpSod->szName );
+			wsprintf( TransChatMessage.szMessage , "Voc\352 precisa do n\355vel %d para entrar em %s." , rsServerConfig.SodLevel[Arena] , lpSod->szName );
 
 		TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
 		lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
@@ -6179,7 +6179,7 @@ int SendOpenEvent( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo , int EventFlag )
 
 	if ( rsServerConfig.SodLevelMax[Arena] && lpPlayInfo->smCharInfo.Level>rsServerConfig.SodLevelMax[Arena] && !lpPlayInfo->AdminMode ) {
 		//응답 메세지 보냄 ( 레벨이 너무 높음 )
-		wsprintf( TransChatMessage.szMessage , "%s is for levels %d to %d. You are too strong: go to Bellatra in Navisko." ,
+		wsprintf( TransChatMessage.szMessage , "%s \351 para n\355veis %d a %d. Voc\352 \351 forte demais: v\341 a Bellatra, em Navisko." ,
 			lpSod->szName , rsServerConfig.SodLevel[Arena] , rsServerConfig.SodLevelMax[Arena] );
 		TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
 		lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
@@ -6269,14 +6269,14 @@ int rsEnterHardCoreEvent( rsPLAYINFO *lpPlayInfo , int Money )
 	Fee = lpPlayInfo->smCharInfo.Level*rsServerConfig.SodFeePerLevel[Arena];
 
 	if ( lpPlayInfo->EventMode==rsHARDCORE_EVENT_FLAG )
-		szFail = "You are already in a SOD run.";
+		szFail = "Voc\352 j\341 est\341 em uma partida de SOD.";
 	else if ( lpPlayInfo->EventMode==0 )
-		szFail = "Talk to a team guide first.";
+		szFail = "Fale antes com um guia de equipe.";
 	else if ( lpPlayInfo->smCharInfo.Level<rsServerConfig.SodLevel[Arena] ||
 		( rsServerConfig.SodLevelMax[Arena] && lpPlayInfo->smCharInfo.Level>rsServerConfig.SodLevelMax[Arena] ) )
-		szFail = "Your level does not fit this arena.";
+		szFail = "Seu n\355vel n\343o serve para esta arena.";
 	else if ( Money<Fee )
-		szFail = "That is not enough gold for the entry fee.";
+		szFail = "O gold n\343o basta para pagar a entrada.";
 
 	if ( szFail || rsEventTicketLevel[lpPlayInfo->sEventParam[0]]>rsEVENT_TICKET_LEVEL_TOTAL ||
 		(DWORD)rsHardCoreEvent_TicketHour>dwServ_GameTimeHour ||
@@ -19345,7 +19345,7 @@ static const int BeginnerBuffExp[3]     = { 50, 75, 100 };	// EXP %
 static const int BeginnerBuffDrop       = 30;				// drop rate %, every blessing
 static const int BeginnerBuffMinutes[3] = { 60, 120, 180 };
 static const char *BeginnerBuffHelper[4] = { "", "Pria", "Stonia", "Tairee" };
-static const char *BeginnerBuffTier[3]   = { "kind", "grand", "divine" };
+static const char *BeginnerBuffTier[3]   = { "gentil", "grandiosa", "divina" };
 
 // the server's local day, as days since 1970 (DST-safe: noon of that day / 86400)
 static DWORD rsBeginnerBuff_Today()
@@ -19430,7 +19430,7 @@ int rsBeginnerBuff_Npc( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar )
 
 	const sBEGINNER_BUFF_RANGE *lpRange = rsBeginnerBuff_Range( lpPlayInfo->smCharInfo.Level );
 	if ( !lpRange ) {
-		rsBeginnerBuff_Say( lpPlayInfo , lpChar , "You have grown strong, adventurer. You no longer need my blessing." );
+		rsBeginnerBuff_Say( lpPlayInfo , lpChar , "Voc\352 ficou forte, aventureiro. J\341 n\343o precisa da minha b\352n\347\343o." );
 		return TRUE;
 	}
 
@@ -19440,7 +19440,7 @@ int rsBeginnerBuff_Npc( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar )
 	int   Streak  = (lpPlayInfo->dwBeginnerBuff_Day>>24)&0xFF;
 
 	if ( LastDay==Today ) {					// (GM /BeginnerBuff N lets a tester ask again)
-		rsBeginnerBuff_Say( lpPlayInfo , lpChar , "I have already blessed you today. Come back tomorrow!" );
+		rsBeginnerBuff_Say( lpPlayInfo , lpChar , "J\341 dei a minha b\352n\347\343o hoje. Volte amanh\343!" );
 		return TRUE;
 	}
 
@@ -19458,7 +19458,7 @@ int rsBeginnerBuff_Npc( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar )
 
 	rsBeginnerBuff_Send( lpPlayInfo );
 
-	wsprintf( szMsg , "%s's %s blessing is upon you for %d minutes. Visit me again tomorrow!" ,
+	wsprintf( szMsg , "%s concede a voc\352 a b\352n\347\343o %s por %d minutos. Volte amanh\343!" ,
 		BeginnerBuffHelper[lpRange->Helper] , BeginnerBuffTier[Tier] , BeginnerBuffMinutes[Tier] );
 	rsBeginnerBuff_Say( lpPlayInfo , lpChar , szMsg );
 	return TRUE;

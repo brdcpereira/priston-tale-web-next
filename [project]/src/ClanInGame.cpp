@@ -1010,7 +1010,7 @@ static void Page_isCheckClanName( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_R
 	const char *clname = Arg( a , "ClName" );
 	if ( !clname[0] ) { Put( r , "Code=100\r" ); return; }
 	if ( !ClanNameOk( clname ) )
-		ClanWhisper( lpPlayInfo , "> Clan names are 2-19 characters. Any symbol is fine except spaces and =." );
+		ClanWhisper( lpPlayInfo , "> O nome do cl\343 tem de 2 a 19 letras. Vale qualquer s\355mbolo, menos espa\347o e =." );
 	// a name that cannot be used is answered like a name that is taken
 	Put( r , ( FindClanByName( clname ) || !ClanNameOk( clname ) ) ? "Code=1\r" : "Code=0\r" );
 }
@@ -1038,12 +1038,12 @@ static void Page_clanInsert( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_REPLY 
 	if ( FindMember( chname , NULL ) ) { Put( r , "Code=2\rCMoney=0\r" ); return; }			// already in a clan
 	if ( FindClanByName( clname ) || !ClanNameOk( clname ) ) {
 		if ( !ClanNameOk( clname ) )
-			ClanWhisper( lpPlayInfo , "> Clan names are 2-19 characters. Any symbol is fine except spaces and =." );
+			ClanWhisper( lpPlayInfo , "> O nome do cl\343 tem de 2 a 19 letras. Vale qualquer s\355mbolo, menos espa\347o e =." );
 		Put( r , "Code=3\rCMoney=0\r" );
 		return;
 	}
 	if ( lpPlayInfo->smCharInfo.Level<rsServerConfig.ClanMakeLevel ) {
-		wsprintf( szMsg , "> You need level %d to make a clan." , rsServerConfig.ClanMakeLevel );
+		wsprintf( szMsg , "> Voc\352 precisa do n\355vel %d para criar um cl\343." , rsServerConfig.ClanMakeLevel );
 		ClanWhisper( lpPlayInfo , szMsg );
 		Put( r , "Code=100\r" );
 		return;
@@ -1082,10 +1082,10 @@ static void Page_clanInsert( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_REPLY 
 	// the client takes the gold itself (g_ClanMakeMoney, from CMoney= in isClanMember's answer)
 	Put( r , "Code=1\rCMoney=%d\r" , rsServerConfig.ClanMakeMoney );
 
-	wsprintf( szMsg , "> Clan [%s] is made. Upload a clan mark at the clan NPC (Clan mark button)." , c->szName );
+	wsprintf( szMsg , "> Cl\343 [%s] criado. Envie a marca no NPC de cl\343s (bot\343o Clan mark)." , c->szName );
 	ClanWhisper( lpPlayInfo , szMsg );
 	if ( c->dwBelowSince ) {
-		wsprintf( szMsg , "> A clan needs %d members to stay. You have %d days to recruit them, or it is disbanded." ,
+		wsprintf( szMsg , "> O cl\343 precisa de %d membros para continuar. Voc\352 tem %d dias para recrutar, ou ele ser\341 desfeito." ,
 			rsServerConfig.ClanMinCount , rsServerConfig.ClanRemoveDays );
 		ClanWhisper( lpPlayInfo , szMsg );
 	}
@@ -1106,7 +1106,7 @@ static void ClanRemoveExpired()
 		if ( !c->dwBelowSince || ClanSecondsLeft( c , dwNow )>0 || c->ClanMoney>0 ) { i++; continue; }
 
 		std::vector<CLAN_MEMBER> Old = c->Members;
-		wsprintf( szMsg , "> Clan [%s] has been disbanded: it had fewer than %d members for %d days." ,
+		wsprintf( szMsg , "> O cl\343 [%s] foi desfeito: ficou com menos de %d membros por %d dias." ,
 			c->szName , rsServerConfig.ClanMinCount , rsServerConfig.ClanRemoveDays );
 
 		// a line in DataServer\Clan\removed.log for each removed clan
@@ -1162,7 +1162,7 @@ static void Page_clanInsertClanWon( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN
 	if ( !lpTarget ) { Put( r , "Code=0\r" ); return; }
 
 	if ( rsServerConfig.ClanMaxMembers>0 && (int)c->Members.size()>=rsServerConfig.ClanMaxMembers ) {
-		wsprintf( szMsg , "> Clan [%s] is full (%d members)." , c->szName , rsServerConfig.ClanMaxMembers );
+		wsprintf( szMsg , "> O cl\343 [%s] est\341 cheio (%d membros)." , c->szName , rsServerConfig.ClanMaxMembers );
 		ClanWhisper( lpPlayInfo , szMsg );
 		Put( r , "Code=4\r" );
 		return;
@@ -1252,7 +1252,7 @@ static void Page_clanRemove( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_REPLY 
 		// clan: this owner just leaves it.
 		ClanRemoveMember( c , chname );
 		ClanSaveAll();
-		wsprintf( szMsg , "> %s has left clan [%s]." , chname , c->szName );
+		wsprintf( szMsg , "> %s saiu do cl\343 [%s]." , chname , c->szName );
 		ClanTellAll( c , szMsg );
 		ClanRefreshAll( c );
 		Put( r , "Code=1\r" );
@@ -1260,14 +1260,14 @@ static void Page_clanRemove( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_REPLY 
 	}
 
 	if ( c->ClanMoney>0 ) {		// disbanding would destroy the gold
-		wsprintf( szMsg , "> Clan [%s] still has %d gold in its treasury: take it before disbanding." , c->szName , c->ClanMoney );
+		wsprintf( szMsg , "> O cl\343 [%s] ainda tem %d gold no cofre: retire antes de desfazer." , c->szName , c->ClanMoney );
 		ClanWhisper( lpPlayInfo , szMsg );
 		Put( r , "Code=0\r" );
 		return;
 	}
 
 	std::vector<CLAN_MEMBER> Old = c->Members;
-	wsprintf( szMsg , "> Clan [%s] has been disbanded." , c->szName );
+	wsprintf( szMsg , "> O cl\343 [%s] foi desfeito." , c->szName );
 	ClanDelete( c );
 	ClanSaveAll();
 	for ( size_t i=0; i<Old.size(); i++ ) {
@@ -1310,11 +1310,11 @@ static void Page_clanWonRelease( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_RE
 	}
 	if ( Removed ) ClanSaveAll();
 	for ( size_t i=0; i<Gone.size(); i++ ) {
-		wsprintf( szMsg , "> You have been removed from clan [%s]." , c->szName );
+		wsprintf( szMsg , "> Voc\352 foi removido do cl\343 [%s]." , c->szName );
 		ClanWhisperName( Gone[i].c_str() , szMsg );
 		ClanRefreshPlayer( Gone[i].c_str() );
 	}
-	if ( Refused ) ClanWhisper( lpPlayInfo , "> Some were not removed: only the founder removes owners, and only owners remove vice leaders." );
+	if ( Refused ) ClanWhisper( lpPlayInfo , "> Alguns n\343o foram removidos: s\363 o fundador remove donos, e s\363 donos removem vice-l\355deres." );
 	if ( Removed ) ClanRefreshAll( c );
 	Put( r , Removed ? "Code=1\r" : ( Refused ? "Code=4\r" : "Code=0\r" ) );
 }
@@ -1334,7 +1334,7 @@ static void Page_clanWonSelfLeave( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_
 
 	ClanRemoveMember( c , chname );
 	ClanSaveAll();
-	wsprintf( szMsg , "> %s has left clan [%s]." , chname , c->szName );
+	wsprintf( szMsg , "> %s saiu do cl\343 [%s]." , chname , c->szName );
 	ClanTellAll( c , szMsg );
 	ClanRefreshAll( c );
 	Put( r , "Code=1\r" );
@@ -1355,27 +1355,27 @@ static int ClanSetRank( rsPLAYINFO *lpPlayInfo , const char *szTarget , int NewR
 {
 	CLAN_DATA *c, *c2;
 	CLAN_MEMBER *lpMe, *lpTarget;
-	static const char *szRankName[3] = { "a member" , "a vice leader" , "an owner" };
+	static const char *szRankName[3] = { "membro" , "vice-l\355der" , "dono" };
 
 	lpMsg[0] = 0;
 	lpMe = ClanRankRequester( lpPlayInfo , &c );
-	if ( !lpMe ) { lstrcpy( lpMsg , "> Only clan owners can change ranks." ); return 0; }
+	if ( !lpMe ) { lstrcpy( lpMsg , "> S\363 donos do cl\343 podem mudar cargos." ); return 0; }
 	lpTarget = FindMember( szTarget , &c2 );
-	if ( !lpTarget || c2!=c ) { wsprintf( lpMsg , "> %s is not in clan [%s]." , szTarget , c->szName ); return 0; }
-	if ( lpTarget->Rank==NewRank ) { wsprintf( lpMsg , "> %s is already %s." , lpTarget->szName , szRankName[NewRank] ); return 1; }
-	if ( IsFounder( c , lpTarget ) ) { lstrcpy( lpMsg , "> The founder's rank cannot be changed." ); return 0; }
-	if ( lpTarget->Rank==CLAN_RANK_OWNER && !IsFounder( c , lpMe ) ) { lstrcpy( lpMsg , "> Only the founder can change another owner's rank." ); return 0; }
+	if ( !lpTarget || c2!=c ) { wsprintf( lpMsg , "> %s n\343o est\341 no cl\343 [%s]." , szTarget , c->szName ); return 0; }
+	if ( lpTarget->Rank==NewRank ) { wsprintf( lpMsg , "> %s j\341 \351 %s." , lpTarget->szName , szRankName[NewRank] ); return 1; }
+	if ( IsFounder( c , lpTarget ) ) { lstrcpy( lpMsg , "> O cargo do fundador n\343o pode ser mudado." ); return 0; }
+	if ( lpTarget->Rank==CLAN_RANK_OWNER && !IsFounder( c , lpMe ) ) { lstrcpy( lpMsg , "> S\363 o fundador pode mudar o cargo de outro dono." ); return 0; }
 	if ( NewRank==CLAN_RANK_OWNER && ClanCountRank( c , CLAN_RANK_OWNER )>=rsServerConfig.ClanMaxOwners ) {
-		wsprintf( lpMsg , "> Clan [%s] already has %d owners." , c->szName , rsServerConfig.ClanMaxOwners );
+		wsprintf( lpMsg , "> O cl\343 [%s] j\341 tem %d donos." , c->szName , rsServerConfig.ClanMaxOwners );
 		return 3;
 	}
 	if ( NewRank==CLAN_RANK_VICE && ClanCountRank( c , CLAN_RANK_VICE )>=rsServerConfig.ClanMaxVices ) {
-		wsprintf( lpMsg , "> Clan [%s] already has %d vice leaders." , c->szName , rsServerConfig.ClanMaxVices );
+		wsprintf( lpMsg , "> O cl\343 [%s] j\341 tem %d vice-l\355deres." , c->szName , rsServerConfig.ClanMaxVices );
 		return 3;
 	}
 	lpTarget->Rank = NewRank;
 	ClanSaveAll();
-	wsprintf( lpMsg , "> %s is now %s of clan [%s]." , lpTarget->szName , szRankName[NewRank] , c->szName );
+	wsprintf( lpMsg , "> %s agora \351 %s do cl\343 [%s]." , lpTarget->szName , szRankName[NewRank] , c->szName );
 	ClanTellAll( c , lpMsg );
 	ClanRefreshAll( c );
 	lpMsg[0] = 0;		// everyone was told already
@@ -1444,10 +1444,10 @@ static void Page_sod2info( rsPLAYINFO *lpPlayInfo , CLAN_ARGS *a , CLAN_REPLY *r
 			// no owner yet. A clan leader with clan money left (from an earlier ownership) may still take it.
 			if ( m && m->Rank==CLAN_RANK_OWNER && c->ClanMoney>0 )
 				Put( r , "Code=4|CClanMoney=%d|CTax=%d|CName=%s|CNote=%s|CZang=%s|CIMG=%u|" , c->ClanMoney , Tax ,
-					"(no owner yet)" , "The clan with the most points at the end of the week owns the arena." , "-" , ClanMarkNum( c ) );
+					"(ainda sem dono)" , "O cl\343 com mais pontos no fim da semana fica com a arena." , "-" , ClanMarkNum( c ) );
 			else
 				Put( r , "Code=0|CClanMoney=0|CTax=%d|CName=%s|CNote=%s|CZang=%s|CIMG=0|" , Tax ,
-					"(no owner yet)" , "The clan with the most points at the end of the week owns the arena." , "-" );
+					"(ainda sem dono)" , "O cl\343 com mais pontos no fim da semana fica com a arena." , "-" );
 			return;
 		}
 		int Code = 0;
@@ -1631,7 +1631,7 @@ int rsClanWeb_RecvMark( rsPLAYINFO *lpPlayInfo , TRANS_CLAN_MARK *lpPacket )
 
 	if ( lpPacket->size<(int)( sizeof(TRANS_CLAN_MARK)-sizeof(lpPacket->Data) )+CLAN_MARK_FILE_SIZE ||
 		!CheckMarkBmp( (BYTE *)lpPacket->Data , lpPacket->Len ) ) {
-		ClanWhisper( lpPlayInfo , "> That clan mark could not be used." );
+		ClanWhisper( lpPlayInfo , "> Essa marca de cl\343 n\343o p\364de ser usada." );
 		return FALSE;
 	}
 
@@ -1639,8 +1639,8 @@ int rsClanWeb_RecvMark( rsPLAYINFO *lpPlayInfo , TRANS_CLAN_MARK *lpPacket )
 	m = FindMember( lpPlayInfo->smCharInfo.szName , &c );
 	if ( !m || ( m->Rank!=CLAN_RANK_OWNER && !( m->Rank==CLAN_RANK_VICE && rsServerConfig.ClanMarkVice ) ) ) {
 		LeaveCriticalSection( &csClans );
-		ClanWhisper( lpPlayInfo , rsServerConfig.ClanMarkVice ? "> Only clan owners and vice leaders can change the clan mark." :
-			"> Only clan owners can change the clan mark." );
+		ClanWhisper( lpPlayInfo , rsServerConfig.ClanMarkVice ? "> S\363 donos e vice-l\355deres podem mudar a marca do cl\343." :
+			"> S\363 donos podem mudar a marca do cl\343." );
 		return FALSE;
 	}
 	DWORD dwOld = ClanMarkNum( c );
@@ -1648,12 +1648,12 @@ int rsClanWeb_RecvMark( rsPLAYINFO *lpPlayInfo , TRANS_CLAN_MARK *lpPacket )
 	if ( !WriteMarkFile( ClanMarkNum( c ) , (BYTE *)lpPacket->Data , CLAN_MARK_FILE_SIZE ) ) {
 		c->MarkVer = ( c->MarkVer+99 )%100;
 		LeaveCriticalSection( &csClans );
-		ClanWhisper( lpPlayInfo , "> The clan mark could not be saved on the server." );
+		ClanWhisper( lpPlayInfo , "> A marca do cl\343 n\343o p\364de ser salva no servidor." );
 		return FALSE;
 	}
 	DeleteMarkFile( dwOld );
 	ClanSaveAll();
-	wsprintf( szMsg , "> %s changed the clan mark of [%s]." , lpPlayInfo->smCharInfo.szName , c->szName );
+	wsprintf( szMsg , "> %s mudou a marca do cl\343 [%s]." , lpPlayInfo->smCharInfo.szName , c->szName );
 	ClanTellAll( c , szMsg );
 	ClanRefreshAll( c );
 	LeaveCriticalSection( &csClans );
@@ -1807,7 +1807,7 @@ int rsClanWeb_UiRequest( rsPLAYINFO *lpPlayInfo , TRANS_CLAN_WEB *lpPacket )
 	CLAN_ARGS Args;
 	CLAN_DATA *c;
 	CLAN_MEMBER *me;
-	static const char *szRankName[3] = { "a member" , "a vice leader" , "an owner" };
+	static const char *szRankName[3] = { "membro" , "vice-l\355der" , "dono" };
 
 	if ( !rsServerConfig.ClanInGame || !lpPlayInfo || !lpPlayInfo->lpsmSock || !lpPlayInfo->smCharInfo.szName[0] ) return FALSE;
 	ClanLoad();
@@ -1832,28 +1832,28 @@ int rsClanWeb_UiRequest( rsPLAYINFO *lpPlayInfo , TRANS_CLAN_WEB *lpPacket )
 		// just the clan as it is
 	}
 	else if ( !me ) {
-		lstrcpy( szMsg , "You are not in a clan." );
+		lstrcpy( szMsg , "Voc\352 n\343o est\341 em um cl\343." );
 	}
 	else if ( lstrcmpi( szVerb , "rank" )==0 && szName[0] ) {
 		int Rank = atoi( szArg2 );
 		if ( Rank<CLAN_RANK_MEMBER || Rank>CLAN_RANK_OWNER ) Rank = CLAN_RANK_MEMBER;
 		if ( ClanSetRank( lpPlayInfo , szName , Rank , szMsg )==1 && !szMsg[0] )
-			wsprintf( szMsg , "%s is now %s." , szName , szRankName[Rank] );
+			wsprintf( szMsg , "%s agora \351 %s." , szName , szRankName[Rank] );
 	}
 	else if ( lstrcmpi( szVerb , "kick" )==0 && szName[0] ) {
 		ClanUiArgs( &Args , lpPlayInfo->smCharInfo.szName , c->szName , "clwon1" , szName );
 		Page_clanWonRelease( lpPlayInfo , &Args , &Tmp );
-		if ( strncmp( szTmp , "Code=1" , 6 )==0 ) wsprintf( szMsg , "%s has been removed from the clan." , szName );
-		else wsprintf( szMsg , "%s was not removed: only the founder removes owners, and only owners remove vice leaders." , szName );
+		if ( strncmp( szTmp , "Code=1" , 6 )==0 ) wsprintf( szMsg , "%s foi removido do cl\343." , szName );
+		else wsprintf( szMsg , "%s n\343o foi removido: s\363 o fundador remove donos, e s\363 donos removem vice-l\355deres." , szName );
 	}
 	else if ( lstrcmpi( szVerb , "leave" )==0 ) {
 		char szClan[32];
 		lstrcpy( szClan , c->szName );
 		ClanUiArgs( &Args , lpPlayInfo->smCharInfo.szName , szClan , NULL , NULL );
 		Page_clanWonSelfLeave( lpPlayInfo , &Args , &Tmp );
-		if ( strncmp( szTmp , "Code=1" , 6 )==0 ) wsprintf( szMsg , "You have left clan [%s]." , szClan );
-		else if ( strncmp( szTmp , "Code=4" , 6 )==0 ) lstrcpy( szMsg , "The founder can't leave the clan: disband it instead." );
-		else lstrcpy( szMsg , "You could not leave the clan." );
+		if ( strncmp( szTmp , "Code=1" , 6 )==0 ) wsprintf( szMsg , "Voc\352 saiu do cl\343 [%s]." , szClan );
+		else if ( strncmp( szTmp , "Code=4" , 6 )==0 ) lstrcpy( szMsg , "O fundador n\343o pode sair do cl\343: \351 preciso desfaz\352-lo." );
+		else lstrcpy( szMsg , "N\343o foi poss\355vel sair do cl\343." );
 	}
 	else if ( lstrcmpi( szVerb , "disband" )==0 ) {
 		char szClan[32];
@@ -1862,10 +1862,10 @@ int rsClanWeb_UiRequest( rsPLAYINFO *lpPlayInfo , TRANS_CLAN_WEB *lpPacket )
 		ClanUiArgs( &Args , lpPlayInfo->smCharInfo.szName , szClan , NULL , NULL );
 		Page_clanRemove( lpPlayInfo , &Args , &Tmp );
 		if ( strncmp( szTmp , "Code=1" , 6 )==0 )
-			wsprintf( szMsg , Founder ? "Clan [%s] has been disbanded." : "You have left clan [%s] (only its founder can disband it)." , szClan );
+			wsprintf( szMsg , Founder ? "O cl\343 [%s] foi desfeito." : "Voc\352 saiu do cl\343 [%s] (s\363 o fundador pode desfaz\352-lo)." , szClan );
 		else if ( Founder && c->ClanMoney>0 )		// refused: c is still there
-			wsprintf( szMsg , "The clan treasury still has %d gold: take it before disbanding." , c->ClanMoney );
-		else lstrcpy( szMsg , "Only the clan's owners can do that." );
+			wsprintf( szMsg , "O cofre do cl\343 ainda tem %d gold: retire antes de desfazer." , c->ClanMoney );
+		else lstrcpy( szMsg , "S\363 os donos do cl\343 podem fazer isso." );
 	}
 
 	ClanLogRequest( lpPlayInfo , "clanwindow" , szCmd , szMsg , lstrlen( szMsg ) , FALSE );
@@ -1891,7 +1891,7 @@ int rsClanWeb_Command( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 	EnterCriticalSection( &csClans );
 
 	if ( lstrcmpi( szCmd , "owner" )==0 || lstrcmpi( szCmd , "vice" )==0 || lstrcmpi( szCmd , "member" )==0 ) {
-		if ( !szName[0] ) ClanWhisper( lpPlayInfo , "> Use: /clan owner Name, /clan vice Name or /clan member Name" );
+		if ( !szName[0] ) ClanWhisper( lpPlayInfo , "> Use: /clan owner Nome, /clan vice Nome ou /clan member Nome" );
 		else {
 			int Rank = lstrcmpi( szCmd , "owner" )==0 ? CLAN_RANK_OWNER : ( lstrcmpi( szCmd , "vice" )==0 ? CLAN_RANK_VICE : CLAN_RANK_MEMBER );
 			ClanSetRank( lpPlayInfo , szName , Rank , szMsg );
@@ -1900,10 +1900,10 @@ int rsClanWeb_Command( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 	}
 	else if ( lstrcmpi( szCmd , "list" )==0 ) {
 		m = FindMember( lpPlayInfo->smCharInfo.szName , &c );
-		if ( !m ) ClanWhisper( lpPlayInfo , "> You are not in a clan." );
+		if ( !m ) ClanWhisper( lpPlayInfo , "> Voc\352 n\343o est\341 em um cl\343." );
 		else {
-			static const char *szRank[3] = { "Members" , "Vice leaders" , "Owners" };
-			wsprintf( szMsg , "> Clan [%s]: %d in all, founder %s" , c->szName , (int)c->Members.size() , c->szFounder );
+			static const char *szRank[3] = { "Membros" , "Vice-l\355deres" , "Donos" };
+			wsprintf( szMsg , "> Cl\343 [%s]: %d no total, fundador %s" , c->szName , (int)c->Members.size() , c->szFounder );
 			ClanWhisper( lpPlayInfo , szMsg );
 			for ( int Rank=CLAN_RANK_OWNER; Rank>=CLAN_RANK_VICE; Rank-- ) {
 				wsprintf( szMsg , "> %s:" , szRank[Rank] );
@@ -1922,10 +1922,10 @@ int rsClanWeb_Command( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 		ClanUiSend( lpPlayInfo , 0 , "" , TRUE );
 	}
 	else {
-		wsprintf( szMsg , "> Clan owners: /clan owner Name (up to %d owners), /clan vice Name (up to %d vice leaders), /clan member Name." ,
+		wsprintf( szMsg , "> Donos do cl\343: /clan owner Nome (at\351 %d donos), /clan vice Nome (at\351 %d vice-l\355deres), /clan member Nome." ,
 			rsServerConfig.ClanMaxOwners , rsServerConfig.ClanMaxVices );
 		ClanWhisper( lpPlayInfo , szMsg );
-		ClanWhisper( lpPlayInfo , "> Everyone: /clan or Alt+C opens the clan window (all members, ranks, clan mark). /clan list lists the members in chat." );
+		ClanWhisper( lpPlayInfo , "> Todos: /clan ou Alt+C abre a janela do cl\343 (membros, cargos, marca). /clan list mostra os membros no chat." );
 	}
 
 	LeaveCriticalSection( &csClans );

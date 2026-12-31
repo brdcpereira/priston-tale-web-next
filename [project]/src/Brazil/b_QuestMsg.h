@@ -3,8 +3,8 @@
 	{	"Desafio de Classe"	,	"Desafio de Classe (completo)" , "ChangeJob2a.Msg" , "ChangeJob1b.Msg" },
 	{	"Desafio de Classe"	,	"Desafio de Classe(completo)" , "ChangeJob3a.Msg" , "ChangeJob1b.Msg" },
 
-	{	"2o Desafio de Classe"		,	"Rank up quest [Second]" , "ChangeJob3-1.msg" , "ChangeJob3-2.msg" },
-	{	"2o Desafio de Classe"		,	"Rank up quest (Completed)" , "ChangeJob3-3.msg" , "ChangeJob3-4.msg" },
+	{	"2o Desafio de Classe"		,	"2o Desafio de Classe [2]" , "ChangeJob3-1.msg" , "ChangeJob3-2.msg" },
+	{	"2o Desafio de Classe"		,	"2o Desafio de Classe (completo)" , "ChangeJob3-3.msg" , "ChangeJob3-4.msg" },
 
 	//Fighter Pikeman Mecanicion Knight
 	{	"2o Desafio de Classe[1]"		,	"2o Desafio de Classe[2]"		, "Quest3\\ChangeJob3-1.msg" , "Quest3\\ChangeJob3-W1-2.msg" },
