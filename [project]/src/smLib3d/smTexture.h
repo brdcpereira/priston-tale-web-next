@@ -261,7 +261,7 @@ LPDIRECTDRAWSURFACE4 LoadDibSurfaceAlpha( char *Filename , char *FileAlpha , int
 int smCreateTexture( smTEXTUREHANDLE *lpTexHandle, int MipMap = 0 );
 //######################################################################################
 
-LPDIRECTDRAWSURFACE4 LoadDibSurfaceOffscreen( char *Filename );
+LPDIRECTDRAWSURFACE4 LoadDibSurfaceOffscreen( char *Filename , BOOL bTrueColor=FALSE );	// TRUE: 32-bit surface
 
 //LPDIRECT3DTEXTURE2 *LoadDibTexture( char *Filename );
 //LPDIRECT3DTEXTURE2 *LoadDibTextureAlpha( char *Filename, char *FileAlpha );

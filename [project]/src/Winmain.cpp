@@ -3113,6 +3113,8 @@ static void PtWeb_PollDisplay()
 		// the 1024x1024 filter-effect target can't hold a bigger screen (FilterEffect.cpp)
 		if ( ( gw>1024 || gh>1024 ) && IsCreateNewRenderTarget() ) ReleaseNewRenderTarget();
 		WinSizeX = gw; WinSizeY = gh;
+		g_fWinSizeRatio_X = float(gw) / 800.f;		// the full map (M) and its clicks
+		g_fWinSizeRatio_Y = float(gh) / 600.f;
 		smConfig.ScreenSize.x = gw; smConfig.ScreenSize.y = gh;
 		smScreenWidth = gw; smScreenHeight = gh;
 		D3DRect.x2 = gw; D3DRect.y2 = gh;

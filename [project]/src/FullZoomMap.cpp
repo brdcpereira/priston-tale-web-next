@@ -11,6 +11,7 @@
 #include "field.h"
 #include "FullZoomMap.h"
 #include "sinbaram\\sinlinkheader.h"
+#include "ptgfx\\ptgfx.h"
 
 //######################################################################################
 //
@@ -773,7 +774,12 @@ extern int psDrawTexImage2( smTEXTUREHANDLE *hTexHandle , float *x, float *y, fl
 
 //
 static void	CreateFullZoomMap(void);		
-static void DestroyFullZoomMap(void);		
+static void DestroyFullZoomMap(void);
+smTEXTUREHANDLE *GetFieldMapPicture( int n , RECT *lpBounds );		// playsub.cpp
+int psDrawTexImage( smTEXTUREHANDLE *hTexHandle , float x, float y, float w, float h , float fx, float fy, float fw, float fh, int Transp , int specular );
+static smTEXTUREHANDLE *GetFzmHdMap( float *fpRect , RECT *lpBounds );
+static void AddFzmHdPos( ECharType eType , int x , int z , const float *fpRect , const RECT *lpBounds );
+static int FzmHasArt( int iFieldCode );
 static int  LoadZoomInMap( SFullZoomMapInfo  *lpZoomMapInfo );		
 static void	SetFzmEffect( EFzmEffectType eEffectType, SFullZoomMapEffectInfo *lpEffectInfo, int EventNum, int ActiveName );
 static void	MainFzmEffect(void);
@@ -803,6 +809,7 @@ static int						s_iFzmCharPosNameEffectTime;
 
 static SFzmCharPos				s_FzmCharPosBuff[ dMAX_FZM_CHAR_POS ];
 static int						s_iFzmCharPosNum;
+static int s_iFzmHd;		// the panel shows the field's own map
 
 static LPDIRECTDRAWSURFACE4		s_lpDDS_FullMapImage;
 static int						s_iFzmUserLargeMatNum;
@@ -865,7 +872,7 @@ static void MainFzmEffect(void)
 		if( lpCurPlayer->OnStageField >= 0 )
 		{
 			iFieldCode = StageField[ lpCurPlayer->OnStageField ]->FieldCode;
-			SetFzmEffect(CHAR_POS_NAME_EFFECT, &s_NameEffectDataInfo, 2, FzmFieldCode( iFieldCode ) );
+			if( FzmHasArt( iFieldCode ) ) SetFzmEffect(CHAR_POS_NAME_EFFECT, &s_NameEffectDataInfo, 2, FzmFieldCode( iFieldCode ) );
 		}
 		
 		s_iFzmCharPosNameEffectTime = 0;
@@ -1016,6 +1023,45 @@ static void SetMapStageInfo(void)
 //설    명 :
 //작 성 자 : 오 영 석
 //######################################################################################
+// the fields this screen has a picture of (the newer ones would get another area's)
+static int FzmHasArt( int iFieldCode )
+{
+	if( sField[iFieldCode].OriginField>=0 ) iFieldCode = sField[iFieldCode].OriginField;
+	return iFieldCode < int(sizeof(s_iFzmFieldCodeInfo)/sizeof(s_iFzmFieldCodeInfo[0]));
+}
+
+// The current field's own map (field\map\*_hd.tga, the HUD minimap's picture) is far sharper
+// than the 320x320 art of this screen. It covers the stage bounds, and is drawn in the panel at
+// (30,15) with their shape. Not while another area's name is selected. fpRect: screen x,y,w,h.
+static smTEXTUREHANDLE *GetFzmHdMap( float *fpRect , RECT *lpBounds )
+{
+	int st = lpCurPlayer->OnStageField;
+	if( st<0 || s_iFzmActiveName != FzmFieldCode( StageField[st]->FieldCode ) ) return 0;
+	smTEXTUREHANDLE *hTex = GetFieldMapPicture( st , lpBounds );
+	if( !hTex ) return 0;
+	float w = float( lpBounds->right - lpBounds->left ) , h = float( lpBounds->bottom - lpBounds->top );
+	if( w<=0 || h<=0 ) return 0;
+	float sw = 320.f*g_fWinSizeRatio_X , sh = 320.f*g_fWinSizeRatio_Y;
+	float scale = sw/w < sh/h ? sw/w : sh/h;
+	fpRect[2] = w*scale;
+	fpRect[3] = h*scale;
+	fpRect[0] = 30.f*g_fWinSizeRatio_X + (sw-fpRect[2])/2;
+	fpRect[1] = 15.f*g_fWinSizeRatio_Y + (sh-fpRect[3])/2;
+	return hTex;
+}
+
+// a marker on that map, in the 800x600 coordinates DrawFzmBackToTexture2D takes
+static void AddFzmHdPos( ECharType eType , int x , int z , const float *fpRect , const RECT *lpBounds )
+{
+	if( s_iFzmCharPosNum>=dMAX_FZM_CHAR_POS || x<lpBounds->left || x>lpBounds->right || z<lpBounds->top || z>lpBounds->bottom ) return;
+	float u = float( x-lpBounds->left ) / float( lpBounds->right-lpBounds->left );
+	float v = float( lpBounds->bottom-z ) / float( lpBounds->bottom-lpBounds->top );
+	s_FzmCharPosBuff[ s_iFzmCharPosNum ].eCharType = eType;
+	s_FzmCharPosBuff[ s_iFzmCharPosNum ].iXpos = int( (fpRect[0] + u*fpRect[2]) / g_fWinSizeRatio_X );
+	s_FzmCharPosBuff[ s_iFzmCharPosNum ].iYpos = int( (fpRect[1] + v*fpRect[3]) / g_fWinSizeRatio_Y );
+	s_iFzmCharPosNum++;
+}
+
 static void SetFzmCharPos(void)
 {
 	//
@@ -1023,6 +1069,20 @@ static void SetFzmCharPos(void)
 		return;
 
 	s_iFzmCharPosNum = 0;
+
+	float fRect[4];
+	RECT rcBounds;
+	s_iFzmHd = GetFzmHdMap( fRect , &rcBounds )!=0;
+	if( s_iFzmHd )
+	{
+		AddFzmHdPos( USER_CHAR , lpCurPlayer->pX , lpCurPlayer->pZ , fRect , &rcBounds );
+		for( int m=0; m < InterfaceParty.PartyMemberCount; m++ )
+		{
+			if( InterfaceParty.PartyMember[m].ChrCode != lpCurPlayer->dwObjectSerial )
+				AddFzmHdPos( PARTY_CHAR , InterfaceParty.PartyMember[m].CharacterPos.x , InterfaceParty.PartyMember[m].CharacterPos.z , fRect , &rcBounds );
+		}
+		return;
+	}
 
 	//
 	SFullZoomMapInfo  *lpZoomMapInfo  = &s_FzmInfo[ s_iFzmActiveName ];
@@ -1122,12 +1182,12 @@ static void CreateFullZoomMap(void)
 	//
 	::CopyMemory( szFullName, szDirectory, 32 );
 	::lstrcat( szFullName, "_AFull.bmp" );
-	s_lpDDS_FullMapImage = LoadDibSurfaceOffscreen( szFullName );
+	s_lpDDS_FullMapImage = LoadDibSurfaceOffscreen( szFullName, TRUE );
 
 	//
 	::CopyMemory( szFullName, szDirectory, 32 );
 	::lstrcat( szFullName, "exit_1.bmp" );
-	s_lpDDS_ExitImage = LoadDibSurfaceOffscreen( szFullName );
+	s_lpDDS_ExitImage = LoadDibSurfaceOffscreen( szFullName, TRUE );
 
 	s_lpDDS_Exit      = s_lpDDS_ExitImage;
 	s_ExitButtonPos.x = 682;
@@ -1136,7 +1196,7 @@ static void CreateFullZoomMap(void)
 	//
 	::CopyMemory( szFullName, szDirectory, 32 );
 	::lstrcat( szFullName, "exit_2.bmp" );
-	s_lpDDS_ExitFocusImage = LoadDibSurfaceOffscreen( szFullName );	
+	s_lpDDS_ExitFocusImage = LoadDibSurfaceOffscreen( szFullName, TRUE );	
 
 	//
 	for( int i=0; i < EFzmNameMax; i++ )
@@ -1144,7 +1204,7 @@ static void CreateFullZoomMap(void)
 		//
 		::CopyMemory( szFullName, szDirectory, 32 );
 		::lstrcat( szFullName, s_lpFzmINamePtrBuff[i*2] );
-		s_FzmImage[i].lpDDS_Name   = LoadDibSurfaceOffscreen( szFullName );
+		s_FzmImage[i].lpDDS_Name   = LoadDibSurfaceOffscreen( szFullName, TRUE );
 		s_FzmImage[i].iCheckWideh  = g_DibLastReadWidth;
 		s_FzmImage[i].iCheckHeight = g_DibLastReadHeight;
 
@@ -1230,7 +1290,7 @@ static int LoadZoomInMap( SFullZoomMapInfo  *lpZoomMapInfo )
 		::lstrcat( szFullName, s_lpFzmINamePtrBuff[ (index << 1) + 1 ] );
 	}
 
-	LPDIRECTDRAWSURFACE4 lpDDS_FzmActiveMap = LoadDibSurfaceOffscreen( szFullName );
+	LPDIRECTDRAWSURFACE4 lpDDS_FzmActiveMap = LoadDibSurfaceOffscreen( szFullName, TRUE );
 	if( lpDDS_FzmActiveMap == NULL )
 		return FALSE;
 
@@ -1440,8 +1500,8 @@ void DrawFullZoomMapCharPos(void)
 						SFullZoomMapEffect *lpCharPosEffect = &s_NameEffectBuff[i];
 
 						DrawFzmBackToTexture2D( smMaterial[ s_iFzmUserLargeMatNum ].smTexture[0],
-												30 + lpZoomMapImage->iMapOffset_x + s_FzmCharPosBuff[ cnt ].iXpos,
-												15 + lpZoomMapImage->iMapOffset_y + s_FzmCharPosBuff[ cnt ].iYpos,
+												( s_iFzmHd ? 0 : 30 + lpZoomMapImage->iMapOffset_x ) + s_FzmCharPosBuff[ cnt ].iXpos,
+												( s_iFzmHd ? 0 : 15 + lpZoomMapImage->iMapOffset_y ) + s_FzmCharPosBuff[ cnt ].iYpos,
 												lpCurPlayer->Angle.y, 
 												lpCharPosEffect->HalfSize + int(lpCharPosEffect->fScaleNum),
 												int(lpCharPosEffect->fBlendNum) );
@@ -1452,8 +1512,8 @@ void DrawFullZoomMapCharPos(void)
 			//
 			case PARTY_CHAR:
 				DrawFzmBackToTexture2D( smMaterial[ s_iFzmPartyLargeMatNum ].smTexture[0],
-										30 + lpZoomMapImage->iMapOffset_x + s_FzmCharPosBuff[ cnt ].iXpos,
-										15 + lpZoomMapImage->iMapOffset_y + s_FzmCharPosBuff[ cnt ].iYpos,
+										( s_iFzmHd ? 0 : 30 + lpZoomMapImage->iMapOffset_x ) + s_FzmCharPosBuff[ cnt ].iXpos,
+										( s_iFzmHd ? 0 : 15 + lpZoomMapImage->iMapOffset_y ) + s_FzmCharPosBuff[ cnt ].iYpos,
 										0, 8, 255 );
 				break;
 			}
@@ -1471,11 +1531,26 @@ void DrawFullZoomMapCharPos(void)
 //######################################################################################
 void DrawFullZoomMap(void)
 {
+	PtGfx_Smooth2D( TRUE );		// 800x600 art stretched to the window
 	SFullZoomMapInfo  *lpZoomMapInfo;
 	SFullZoomMapImage *lpZoomMapImage;
 
 	//
-	if( s_lpDDS_FzmActiveMap )
+	float fRect[4];
+	RECT rcBounds;
+	smTEXTUREHANDLE *hHdMap = GetFzmHdMap( fRect , &rcBounds );
+	if( hHdMap )
+	{
+		RECT rcPanel = { int(30*g_fWinSizeRatio_X) , int(15*g_fWinSizeRatio_Y) , int(350*g_fWinSizeRatio_X) , int(335*g_fWinSizeRatio_Y) };
+		DDBLTFX fx;
+		ZeroMemory( &fx , sizeof(fx) );
+		fx.dwSize = sizeof(fx);
+		lpDDSBack->Blt( &rcPanel , NULL , NULL , DDBLT_COLORFILL | DDBLT_WAIT , &fx );
+		lpD3DDevice->BeginScene();
+		psDrawTexImage( hHdMap , fRect[0] , fRect[1] , fRect[2] , fRect[3] , 0 , 0 , 1 , 1 , 255 , 0 );
+		lpD3DDevice->EndScene();
+	}
+	else if( s_lpDDS_FzmActiveMap )
 		DrawFzmBackToSurface( 30, 15, s_lpDDS_FzmActiveMap, 0, 0, 320, 320, DDBLT_WAIT );	
 
 	//
@@ -1498,7 +1573,7 @@ void DrawFullZoomMap(void)
 	}
 
 	//
-	if( s_iFzmActiveName >= 0 )
+	if( s_iFzmActiveName >= 0 && !( hHdMap && !FzmHasArt( StageField[ lpCurPlayer->OnStageField ]->FieldCode ) ) )
 	{
 		lpZoomMapInfo  = &s_FzmInfo[ s_iFzmActiveName ];
 		lpZoomMapImage = &s_FzmImage[ lpZoomMapInfo->eNameType-1 ];
@@ -1511,6 +1586,7 @@ void DrawFullZoomMap(void)
 	lpD3DDevice->BeginScene();
 	DrawFzmEffect();
 	lpD3DDevice->EndScene();
+	PtGfx_Smooth2D( FALSE );
 }
 
 

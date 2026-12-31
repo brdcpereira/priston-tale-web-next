@@ -155,6 +155,10 @@ BOOL PtGfx_ResizeBackBuffer( int gw, int gh, int pw, int ph );
 // shape kept, centred, smoothly scaled at the GPU size (ptgfx_surface.cpp).
 void PtGfx_DrawImageFit( LPDIRECTDRAWSURFACE4 lpSrc );
 
+// TRUE: the Blts onto the back buffer that follow are scaled with a smooth filter instead of
+// nearest (large art stretched to the window, e.g. the full map). Call with FALSE afterwards.
+void PtGfx_Smooth2D( BOOL bOn );
+
 // Fonts are forced to non-antialiased so GDI text has no colour fringes when
 // drawn into the transparent text overlay.
 HFONT WINAPI PtGfx_CreateFontA( int cHeight, int cWidth, int cEscapement, int cOrientation, int cWeight,

@@ -2814,6 +2814,14 @@ struct	sCOMPACT_MAP {
 
 sCOMPACT_MAP sCompactMap[4];
 
+// the map picture and the bounds it covers of loaded field slot n, for the full map (FullZoomMap.cpp)
+smTEXTUREHANDLE *GetFieldMapPicture( int n , RECT *lpBounds )
+{
+	if ( n<0 || n>1 || !sCompactMap[n].lpField || sCompactMap[n].lpField!=StageField[n] ) return 0;
+	*lpBounds = sCompactMap[n].StageRect;
+	return sCompactMap[n].hTexHandle;
+}
+
 int MatArrow;
 int MatMapBox;
 int	MatPartyPos;

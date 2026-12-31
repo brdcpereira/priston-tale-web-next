@@ -999,6 +999,8 @@ void PtGfx_Draw2DQuad( GLuint tex, int texW, int texH, const RECT &src, const RE
 	(void)rt;
 }
 
+void PtGfx_Smooth2D( BOOL bOn ) { s_2DSmooth = bOn; }
+
 // ptgfx.h: a whole picture onto the back buffer, as big as fits (aspect kept, centred), in
 // the GPU's own pixels and smoothly scaled - the loading screens are 1920x1280 and the old
 // code showed only their top-left 800x600.

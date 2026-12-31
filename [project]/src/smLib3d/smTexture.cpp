@@ -70,7 +70,7 @@ int						New_DrawSurfaceFromTga( LPDIRECTDRAWSURFACE4 lpDDSurface );
 
 LPDIRECTDRAWSURFACE4	new_LoadBmpCreateTexSurface( char *Filename, int MipMap, int &rTexHalf );
 LPDIRECTDRAWSURFACE4	new_LoadTgaCreateTexSurface( char *Filename, int MipMap, int &rTexHalf );
-LPDIRECTDRAWSURFACE4	new_LoadBmpSurfaceOffscreen( char *Filename );
+LPDIRECTDRAWSURFACE4	new_LoadBmpSurfaceOffscreen( char *Filename , BOOL bTrueColor );
 //######################################################################################
 
 
@@ -3997,11 +3997,11 @@ int smCreateTexture( smTEXTUREHANDLE *lpTexHandle, int MipMap )
 
 
 /////////////////[ BMP 파일을 OFFSCREEN 서페이스로 만든다 //////////////
-LPDIRECTDRAWSURFACE4 LoadDibSurfaceOffscreen( char *Filename )
+LPDIRECTDRAWSURFACE4 LoadDibSurfaceOffscreen( char *Filename , BOOL bTrueColor )
 {
 	//######################################################################################
 	//작 성 자 : 오 영 석
-	return new_LoadBmpSurfaceOffscreen( Filename );
+	return new_LoadBmpSurfaceOffscreen( Filename , bTrueColor );
 	//######################################################################################
 
 
@@ -5206,7 +5206,7 @@ LPDIRECTDRAWSURFACE4 new_LoadTgaCreateTexSurface( char *Filename, int MipMap, in
 
 /////////////////////////////////////////////////////////////////////////////////////////
 //
-LPDIRECTDRAWSURFACE4 new_LoadBmpSurfaceOffscreen( char *Filename )
+LPDIRECTDRAWSURFACE4 new_LoadBmpSurfaceOffscreen( char *Filename , BOOL bTrueColor )
 {
 	//
 	if( new_LoadDib(Filename) == NULL )
@@ -5225,6 +5225,15 @@ LPDIRECTDRAWSURFACE4 new_LoadBmpSurfaceOffscreen( char *Filename )
 	ddsd.dwWidth		= g_DibLastReadWidth;
 	ddsd.dwHeight		= g_DibLastReadHeight;
 	ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
+	if ( bTrueColor ) {		// without it: the 16-bit colour of the display, which bands 24-bit art
+		ddsd.dwFlags |= DDSD_PIXELFORMAT;
+		ddsd.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+		ddsd.ddpfPixelFormat.dwFlags = DDPF_RGB;
+		ddsd.ddpfPixelFormat.dwRGBBitCount = 32;
+		ddsd.ddpfPixelFormat.dwRBitMask = 0x00FF0000;
+		ddsd.ddpfPixelFormat.dwGBitMask = 0x0000FF00;
+		ddsd.ddpfPixelFormat.dwBBitMask = 0x000000FF;
+	}
 
 	LPDIRECTDRAWSURFACE4 lpDDSurface;
 	hresult = lpDD->CreateSurface( &ddsd, &lpDDSurface, NULL );
