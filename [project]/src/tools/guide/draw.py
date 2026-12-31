@@ -63,9 +63,31 @@ def load(path):
     return rect, mats, verts, faces
 
 
+def shoot(script, data, width, height, target):
+    """Run a drawing script of this folder in Chrome and save its canvas as a JPEG."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(tmp, 'data.js'), 'w') as f:
+            f.write(data)
+        with open(os.path.join(here, script)) as f, open(os.path.join(tmp, 'draw.js'), 'w') as t:
+            t.write(f.read())
+        with open(os.path.join(tmp, 'draw.html'), 'w') as f:
+            f.write('<!doctype html><meta charset=utf-8><body style="margin:0;overflow:hidden">'
+                    '<canvas id=c style="display:block;width:%dpx"></canvas>'
+                    '<script src=data.js></script><script src=draw.js></script>' % width)
+        shot = os.path.join(tmp, 'shot.png')
+        subprocess.run([CHROME, '--headless=new', '--user-data-dir=' + os.path.join(tmp, 'profile'),
+                        '--allow-file-access-from-files', '--force-device-scale-factor=2',
+                        '--window-size=%d,%d' % (width, height), '--virtual-time-budget=30000',
+                        '--screenshot=' + shot, 'file://' + os.path.join(tmp, 'draw.html')],
+                       check=True, capture_output=True, timeout=300)
+        os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+        subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '82', shot, '--out', target],
+                       check=True, capture_output=True)
+
+
 def main(stage, name, out):
     (left, top, right, bottom), mats, verts, faces = load(stage)
-    here = os.path.dirname(os.path.abspath(__file__))
     geo = {'pad': PAD, 'v': verts, 'f': faces, 'vis': [int(seen) for _, seen in mats],
            'rock': [int(n.lower().startswith('stone-3')) for n, _ in mats]}
     # the same frame draw.js picks: what can be seen from above, plus a margin
@@ -75,24 +97,8 @@ def main(stage, name, out):
     x0, x1, z0, z1 = min(xs) - pad, max(xs) + pad, min(zs) - pad, max(zs) + pad
     width = 1100                                     # CSS pixels; drawn at twice that
     height = round((z1 - z0) * 2200 / (x1 - x0) / 2)
-    with tempfile.TemporaryDirectory() as tmp:
-        with open(os.path.join(tmp, 'geo.js'), 'w') as f:
-            f.write('window.GEO=' + json.dumps(geo, separators=(',', ':')) + ';')
-        with open(os.path.join(here, 'draw.js')) as f, open(os.path.join(tmp, 'draw.js'), 'w') as t:
-            t.write(f.read())
-        with open(os.path.join(tmp, 'draw.html'), 'w') as f:
-            f.write('<!doctype html><meta charset=utf-8><body style="margin:0;overflow:hidden">'
-                    '<canvas id=c style="display:block;width:%dpx"></canvas>'
-                    '<script src=geo.js></script><script src=draw.js></script>' % width)
-        shot = os.path.join(tmp, 'shot.png')
-        subprocess.run([CHROME, '--headless=new', '--user-data-dir=' + os.path.join(tmp, 'profile'),
-                        '--allow-file-access-from-files', '--force-device-scale-factor=2',
-                        '--window-size=%d,%d' % (width, height), '--virtual-time-budget=30000',
-                        '--screenshot=' + shot, 'file://' + os.path.join(tmp, 'draw.html')],
-                       check=True, capture_output=True, timeout=300)
-        os.makedirs(out, exist_ok=True)
-        subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '82', shot,
-                        '--out', os.path.join(out, name + '.jpg')], check=True, capture_output=True)
+    shoot('draw.js', 'window.GEO=' + json.dumps(geo, separators=(',', ':')) + ';', width, height,
+          os.path.join(out, name + '.jpg'))
     crop_file = os.path.join(out, 'crop.json')
     crops = json.load(open(crop_file)) if os.path.exists(crop_file) else {}
     crops[name] = [round((x0 - left) / (right - left), 5), round((bottom - z1) / (bottom - top), 5),

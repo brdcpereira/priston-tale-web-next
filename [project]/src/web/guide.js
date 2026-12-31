@@ -1,7 +1,9 @@
-// guide.js - the "Mapa Guia" window over the game (key M). sinMain.cpp only feeds it: the
+// guide.js - the "Mapa Guia" window over the game (key M) and the X menu. For the map, sinMain.cpp only feeds it: the
 // area, its exits and where the player is. The drawing (data/guide/<map>.png, made by
 // tools/guide, with the part of the map it kept in data/guide/crop.json) and
 // the NPC list (data/guide/npc.json, made by tools/guide/export_npc.py) are files on the site.
+// "Mapa do Mundo" is its second window; frame() answers 2, the game's own world map, only
+// when that one's files are missing.
 (function () {
 	var NAMES = {
 		'ancientw': 'Armas Antigas', 'boss': 'Covil de Kelvezu', 'castle': 'Castelo Bless', 'crystalnest': 'Ninho de Cristal',
@@ -22,7 +24,7 @@
 		'losttemple': 'Templo Perdido', 'mcave': 'Caverna da Colmeia', 'mine-1': 'Mina de Gelo 1F',
 		'oblivion': 'Praia do Esquecimento', 'pilai': 'Pillai', 'r_ground': 'Campo Rival', 'ruin-1': 'Terra Amaldiçoada',
 		'ruin-2': 'Vila Ruinen', 'ruin-3': 'Castelo dos Perdidos', 'ruin-4': 'Refúgio dos Antigos',
-		'seaa': 'Mar do Abismo', 'stemple': 'Templo do Mar Profundo', 'sod-1': 'Bellatra', 'sod-2': 'Torre de Ardor',
+		'seaa': 'Mar do Abismo', 'slab': 'Laboratório Secreto', 'stemple': 'Templo do Mar Profundo', 'sod-1': 'Bellatra', 'sod-2': 'Torre de Ardor',
 		'tcave': 'Caverna dos Cogumelos', 'village-1': 'Navisko', 'village-2': 'Ricarten', 'village-2f': 'Ricarten'
 	};
 	// icon (24x24 drawing), colour of the disc, legend text; the order is the naming priority
@@ -54,7 +56,7 @@
 	var CSS =
 		'.pg{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;gap:14px;pointer-events:none;' +
 		'color:#f4ead0;font:14px/1.3 Georgia,serif;user-select:none}' +
-		'.pg-win,.pg-legend{pointer-events:auto}' +
+		'.pg-win,.pg-legend{pointer-events:auto}.pg.world>.pg-win:not(.pw),.pg.world>.pg-legend,.pg:not(.world)>.pw{display:none!important}' +
 		// frame: copper bevel around a dark window
 		'.pg-win{position:relative;margin-top:20px;padding:26px 16px 0;background:#0b0c0bf2;border:7px solid;border-color:#9a6440 #5a3420 #4a2a19 #83522f;border-radius:7px;' +
 		'box-shadow:inset 0 0 0 2px #1c0f07,inset 0 0 0 3px #7a4e2f,0 0 0 2px #160c06,0 14px 44px #000d}' +
@@ -107,7 +109,7 @@
 	try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in opt) if (k in saved) opt[k] = !!saved[k]; } catch (e) {}
 
 	var box, mapEl, img, areaEl, legendEl, meEl, npcs = null, crops = null, loading = false;
-	var map = null, result = 0, last = 0, party = [], partyEls = [];
+	var map = null, own = null, result = 0, last = 0, party = [], partyEls = [];
 
 	function add(parent, cls, text) {
 		var d = document.createElement('div');
@@ -143,7 +145,11 @@
 		box.setAttribute('role', 'dialog');
 		box.setAttribute('aria-label', 'Mapa Guia');
 		// the keyboard stays with the game (M and Esc close the window there)
-		box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+		box.addEventListener('mousedown', function (e) {
+			if (e.target.tagName === 'INPUT' && e.target.type === 'search') return;
+			e.preventDefault();
+			if (document.activeElement && document.activeElement.type === 'search') document.activeElement.blur();
+		});
 		box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 		var win = add(box, 'pg-win');
 		add(win, 'pg-title', 'Mapa Guia');
@@ -178,12 +184,13 @@
 			label.appendChild(document.createTextNode(o[1]));
 			opts.appendChild(label);
 		});
-		[['Mapa do Mundo', 2], ['Fechar', 0]].forEach(function (b) {
+		[['Mapa do Mundo', function () { world.show(true); }], ['Fechar', function () { result = 0; hide(); }]].forEach(function (b) {
 			var el = document.createElement('button');
 			el.textContent = b[0];
-			el.onclick = function () { result = b[1]; box.style.display = 'none'; };
+			el.onclick = b[1];
 			foot.appendChild(el);
 		});
+		world = makeWorld();
 		window.addEventListener('resize', fit);
 		// the game stopped feeding the window (back to character select, a crash): take it away
 		setInterval(function () {
@@ -192,7 +199,11 @@
 		return true;
 	}
 
-	function hide() { if (box) box.style.display = 'none'; }
+	function hide() {
+		if (box) box.style.display = 'none';
+		if (world) world.show(false);
+		map = own;
+	}
 
 	// the largest picture of the area's own shape that fits the game's window
 	function fit() {
@@ -264,6 +275,267 @@
 		partyEls = [];
 		meEl = add(mapEl, 'pg-me');
 		meEl.innerHTML = ME;
+		if (map !== own) meEl.style.display = 'none';
+	}
+
+	// ---- Mapa do Mundo --------------------------------------------------------------------
+	// data/guide/world.jpg and world.json: tools/guide/export_world.py and draw_world.py
+	var world = null;
+	var WORLD_CSS =
+		'.pw{width:calc(100% - 70px);height:calc(100% - 60px);box-sizing:border-box;display:flex;flex-direction:column}' +
+		'.pw-top{position:relative;display:flex;gap:12px;margin:0 30px 10px 0;z-index:5}' +
+		'.pw-top input{width:min(360px,60%);box-sizing:border-box;height:32px;padding:0 12px;background:#0b0b09;border:1px solid #a8864a;color:#f4ead0;font:15px system-ui,sans-serif;outline:none;color-scheme:dark}' +
+		'.pw-top input:focus{border-color:#ffd84f;box-shadow:0 0 0 1px #ffd84f}' +
+		'.pw-found{position:absolute;left:0;top:34px;width:min(420px,80%);max-height:46vh;overflow:auto;background:#0c1310f8;border:1px solid #a8864a;font:14px/1.3 system-ui,sans-serif;color-scheme:dark}' +
+		'.pw-found:empty{display:none}.pw-found div{padding:7px 12px;cursor:pointer;border-bottom:1px solid #ffffff12}.pw-found div:hover{background:#4a2e1a}' +
+		'.pw-found b{color:#ffd84f}.pw-found span{color:#c9bd9c}' +
+		'.pw-view{position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;background:#cfc29a;border:2px solid #0a0704;box-shadow:0 0 0 1px #8a6a3c;touch-action:none}' +
+		'.pw-view.drag{cursor:grabbing}.pw-in{position:absolute}.pw-in img{display:block;width:100%;height:100%;pointer-events:none}' +
+		'.pg .pw-l{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 13px 4px;font-size:15px;border-width:2px;border-radius:3px;z-index:2}' +
+		'.far .pw-l small{display:none}.pg .far .pw-l{font-size:13px;padding:2px 9px 3px}.pw-l small{display:block;font:11px/1.1 system-ui,sans-serif;color:#e2cfa0;text-align:center}' +
+		'.pg .pw-l.on{color:#fff;border-color:#ffe98a;box-shadow:0 0 0 2px #170c05,0 0 14px #ffd84f;z-index:4}.pw-l:hover{z-index:4}' +
+		'.pg .pw-d{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:3px;border-radius:50%;border:2px solid #14100a;background:#86cfd0;box-shadow:0 0 0 1px #f7ebc8aa,0 2px 6px #000a;z-index:3}' +
+		'.pw-d svg{width:100%;height:100%}' +
+		'.pw-me{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:5;pointer-events:none;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 7px #7ff)}' +
+		'.pw-zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:9px;z-index:6}.pg .pw-zoom button{width:38px;height:34px;padding:0;font-size:20px}' +
+		'.pw-rose{position:absolute;left:14px;bottom:12px;width:112px;height:112px;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 8px #000a)}' +
+		'.pw-side{position:absolute;right:62px;top:10px;width:270px;max-width:60%;max-height:calc(100% - 20px);box-sizing:border-box;overflow:auto;z-index:7;background:#0c1310f2;border:2px solid #a08048;padding:11px 14px;font:14px/1.45 system-ui,sans-serif;color-scheme:dark;cursor:default}' +
+		'.pw-side h3{margin:0 24px 6px 0;font:bold 18px Georgia,serif;color:#ffd84f}.pw-side h4{margin:9px 0 3px;font:bold 13px system-ui,sans-serif;color:#d9b469;border-bottom:1px solid #a8864a88}' +
+		'.pw-side p{margin:0;display:flex;justify-content:space-between;gap:10px}.pw-side p span{color:#c9bd9c;white-space:nowrap}.pw-side p.go{cursor:pointer}.pw-side p.go:hover{color:#ffd84f}' +
+		'.pg .pw-side button{margin-top:11px;width:100%}.pg .pw-side .shut{position:absolute;right:6px;top:6px;width:26px;height:26px;margin:0;padding:0}' +
+		'.pw .pg-foot{align-items:center;margin-top:10px}.pw-hint{font:14px system-ui,sans-serif;color:#f4ead0}.pw-hint kbd{font:bold 12px system-ui,sans-serif;color:#ffd84f;background:#0b0b09;border:1px solid #a8864a;padding:1px 7px;margin:0 3px}' +
+		'.pw-foot{display:flex;gap:10px}';
+	var CAVE = '<svg viewBox="0 0 24 24" fill="none" stroke="#14100a" stroke-width="2.400" stroke-linecap="round"><path d="M4 20v-7a8 8 0 0 1 16 0v7M9 20v-7a3 3 0 0 1 6 0v7"/></svg>';
+	var ROSE = (function () {
+		var s = '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#16110b" stroke="#c49a4e" stroke-width="3"/><circle cx="60" cy="60" r="46" fill="#dcc48c" stroke="#6b4a20" stroke-width="2"/>';
+		for (var a = 0; a < 360; a += 10) s += '<path d="M60 6v' + (a % 30 ? 4 : 7) + '" stroke="#e8cf95" stroke-width="1.500" transform="rotate(' + a + ' 60 60)"/>';
+		[[45, 26, '#8a6a3a', '#b8935a'], [0, 42, '#3a2510', '#a33a1e']].forEach(function (r) {
+			for (var a = 0; a < 360; a += 90) s += '<g transform="rotate(' + (a + r[0]) + ' 60 60)"><path d="M60 ' + (60 - r[1]) + 'L68 52 60 60z" fill="' + r[2] + '"/><path d="M60 ' + (60 - r[1]) + 'L52 52 60 60z" fill="' + (a || r[0] ? '#f3e2b4' : r[3]) + '" stroke="#3a2510" stroke-width=".6"/></g>';
+		});
+		return s + '<circle cx="60" cy="60" r="5" fill="#c49a4e" stroke="#3a2510"/><text x="60" y="16" font="Georgia" font-weight="bold" font-size="11" fill="#ffd84f" text-anchor="middle">N</text></svg>';
+	})();
+	function plain(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+	function makeWorld() {
+		document.head.appendChild(document.createElement('style')).textContent = WORLD_CSS;
+		var data = null, asked = false, scale = 0, cx = 0, cy = 0, at0 = null, pos = null, labels = {}, picked = null, IW = 2700, IH = 0;
+		var win = add(box, 'pg-win pw');
+		add(win, 'pg-title', 'Mapa do Mundo');
+		var x = document.createElement('button');
+		x.className = 'pg-x'; x.setAttribute('aria-label', 'Fechar');
+		x.innerHTML = box.querySelector('.pg-x').innerHTML;
+		x.onclick = function () { result = 0; hide(); };
+		win.appendChild(x);
+		var top = add(win, 'pw-top'), find = top.appendChild(document.createElement('input')), found = add(top, 'pw-found');
+		find.type = 'search'; find.placeholder = 'Buscar região, NPC, monstro ou chefe'; find.setAttribute('aria-label', find.placeholder);
+		var bossBtn = top.appendChild(document.createElement('button')); bossBtn.textContent = 'Chefes';
+		var view = add(win, 'pw-view'), inner = add(view, 'pw-in'), pic = inner.appendChild(document.createElement('img')), me = add(inner, 'pw-me');
+		pic.alt = 'Mapa do Mundo'; pic.draggable = false; me.innerHTML = ME; me.style.display = 'none';
+		add(view, 'pw-rose').innerHTML = ROSE;
+		var side = add(view, 'pw-side'); side.style.display = 'none';
+		var zoom = add(view, 'pw-zoom');
+		var foot = add(win, 'pg-foot');
+		add(foot, 'pw-hint').innerHTML = '<kbd>M</kbd>ou<kbd>Esc</kbd>fecha · role para aproximar · arraste para mover';
+		var right = add(foot, 'pw-foot');
+		[['Mapa da Região', function () { api.show(false); showArea(own); }], ['Fechar', x.onclick]].forEach(function (b) {
+			var el = right.appendChild(document.createElement('button')); el.textContent = b[0]; el.onclick = b[1];
+		});
+
+		// ---- moving about: (cx,cy) is the picture's point (0-1) in the middle of the view
+		function least() { return Math.max(view.clientWidth / IW, view.clientHeight / IH); }
+		function draw() {
+			if (!data || !view.clientWidth) return;
+			scale = Math.max(least(), Math.min(1.5, scale));
+			var w = IW * scale, h = IH * scale, vw = view.clientWidth, vh = view.clientHeight;
+			cx = w > vw ? Math.max(vw / 2 / w, Math.min(1 - vw / 2 / w, cx)) : .5;
+			cy = h > vh ? Math.max(vh / 2 / h, Math.min(1 - vh / 2 / h, cy)) : .5;
+			inner.style.width = w + 'px'; inner.style.height = h + 'px';
+			inner.style.left = vw / 2 - cx * w + 'px'; inner.style.top = vh / 2 - cy * h + 'px';
+			if (spread !== scale) { spread = scale; arrange(w, h); }
+		}
+		// names that would lie on one another, or on a dungeon, move aside
+		var spread = 0, order = [], doors = [];
+		function arrange(w, h) {
+			inner.classList.toggle('far', scale < .56);
+			var used = doors.map(function (p) { return [p[0] * w, p[1] * h, 19, 19]; });
+			order.forEach(function (l) {
+				var hw = l.b.offsetWidth / 2 + 3, hh = l.b.offsetHeight / 2 + 3, x = l.p[0] * w, y = l.p[1] * h, best = null;
+				for (var r = 0; r < 5 && !best; r++) for (var k = 0; k < (r ? 6 : 1) && !best; k++) {
+					var dx = r ? [0, 0, -1, 1, -1, 1][k] * r * 22 : 0, dy = r ? [-1, 1, -1, -1, 1, 1][k] * r * 17 : 0;
+					if (!used.some(function (u) { return Math.abs(u[0] - x - dx) < u[2] + hw && Math.abs(u[1] - y - dy) < u[3] + hh; })) best = [dx, dy];
+				}
+				best = best || [0, 0];
+				used.push([x + best[0], y + best[1], hw, hh]);
+				l.b.style.marginLeft = best[0] + 'px'; l.b.style.marginTop = best[1] + 'px';
+			});
+		}
+		function zoomBy(k, px, py) {		// about a point of the view
+			var vw = view.clientWidth, vh = view.clientHeight, old = scale;
+			if (px === undefined) { px = vw / 2; py = vh / 2; }
+			scale = Math.max(least(), Math.min(1.5, scale * k));
+			cx += (px - vw / 2) * (1 / old - 1 / scale) / IW; cy += (py - vh / 2) * (1 / old - 1 / scale) / IH;
+			draw();
+		}
+		function point(x, z) { var v = data.view; return [(x - v[0]) / (v[2] - v[0]), (v[3] - z) / (v[3] - v[1])]; }
+		function spot(key) {		// where an area, or the way into a dungeon, is on the picture
+			var a = data.areas[key]; if (!a) return null;
+			if (a.r) { var o = a.o || [0, 0]; return point(a.c[0] + o[0], a.c[1] + o[1]); }
+			return a.e ? point(a.e[0], a.e[1]) : null;
+		}
+		function look(p) { if (p) { cx = p[0]; cy = p[1]; scale = Math.max(scale, .6); draw(); } }
+		[['+', 'Aproximar', function () { zoomBy(1.3); }], ['−', 'Afastar', function () { zoomBy(1 / 1.3); }], ['◎', 'Onde estou', function () { look(pos); }]].forEach(function (b) {
+			var el = zoom.appendChild(document.createElement('button')); el.textContent = b[0]; el.title = b[1]; el.setAttribute('aria-label', b[1]); el.onclick = b[2];
+		});
+		box.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
+		view.addEventListener('wheel', function (e) {
+			if (side.contains(e.target)) return;
+			e.preventDefault();
+			var r = view.getBoundingClientRect(); zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 260), e.clientX - r.left, e.clientY - r.top);
+		}, { passive: false });
+		view.addEventListener('pointerdown', function (e) { if (e.button === 0 && !side.contains(e.target) && !zoom.contains(e.target)) at0 = [e.clientX, e.clientY, cx, cy, false]; });
+		window.addEventListener('pointermove', function (e) {
+			if (!at0) return;
+			var dx = e.clientX - at0[0], dy = e.clientY - at0[1];
+			if (!at0[4] && Math.hypot(dx, dy) < 5) return;
+			at0[4] = true; view.classList.add('drag');
+			cx = at0[2] - dx / (IW * scale); cy = at0[3] - dy / (IH * scale); draw();
+		}, true);
+		window.addEventListener('pointerup', function () { if (at0) { var moved = at0[4]; at0 = null; view.classList.remove('drag'); if (moved) dragged = performance.now(); } }, true);
+		var dragged = 0;
+		view.addEventListener('click', function (e) { if (performance.now() - dragged < 60) { e.stopPropagation(); e.preventDefault(); } }, true);
+		window.addEventListener('resize', draw);
+
+		// ---- the panel on the right: an area, a dungeon, or the bosses
+		function panel(title) {
+			side.textContent = ''; side.style.display = ''; side.scrollTop = 0;
+			var s = side.appendChild(document.createElement('button')); s.className = 'shut'; s.textContent = '×'; s.setAttribute('aria-label', 'Fechar painel');
+			s.onclick = function () { pick(null); side.style.display = 'none'; };
+			side.appendChild(document.createElement('h3')).textContent = title;
+		}
+		function line(l, r, go) {
+			var p = side.appendChild(document.createElement('p')); p.appendChild(document.createTextNode(l));
+			if (r) p.appendChild(document.createElement('span')).textContent = r;
+			if (go) { p.className = 'go'; p.onclick = go; }
+		}
+		// bosses come at these hours of the server's clock (UTC), at a minute drawn each hour
+		function next(hours) {
+			var now = new Date();
+			for (var i = now.getUTCMinutes() < 46 ? 0 : 1; i < 25; i++) if (hours.indexOf((now.getUTCHours() + i) % 24) >= 0) return i;
+			return 99;
+		}
+		function when(hours) {
+			if (hours.length > 22) return 'toda hora';
+			var i = next(hours); if (i > 24) return '';
+			var h = new Date(Date.now() + i * 3600000).getHours();
+			return i ? 'às ' + h + 'h' : 'nesta hora';
+		}
+		function pick(key) {
+			if (picked && labels[picked]) labels[picked].classList.remove('on');
+			picked = key;
+			if (key && labels[key]) labels[key].classList.add('on');
+		}
+		function levels(a) { return a.m.length ? 'Nível ' + a.m[0][1] + (a.m[a.m.length - 1][1] > a.m[0][1] ? '–' + a.m[a.m.length - 1][1] : '') : ''; }
+		function openArea(key) {
+			var a = data.areas[key], people = (npcs && npcs[key]) || [];
+			pick(key); panel(areaName(key));
+			if (!a.r) line(a.e ? 'Masmorra: entrada no ponto marcado' : 'Não aparece no mapa-múndi');
+			if (a.m.length) { side.appendChild(document.createElement('h4')).textContent = 'Monstros'; a.m.forEach(function (m) { line(m[0], 'Nv ' + m[1]); }); }
+			if (a.b.length) { side.appendChild(document.createElement('h4')).textContent = 'Chefes (seu horário)'; a.b.forEach(function (b) { line(b[0], 'Nv ' + b[1] + ' · ' + when(b[2])); }); }
+			if (people.length) {
+				side.appendChild(document.createElement('h4')).textContent = 'NPCs';
+				people.slice(0, 14).forEach(function (n) { line(n[0], (TYPES[n[1]] || TYPES.other)[2]); });
+				if (people.length > 14) line('e mais ' + (people.length - 14));
+			}
+			if (a.r && crops && crops[key]) {
+				var b = side.appendChild(document.createElement('button')); b.textContent = 'Abrir mapa';
+				b.onclick = function () { api.show(false); showArea(own && own.key.replace(/^o_/, '') === key ? own : { key: key, l: a.r[0], t: a.r[1], r: a.r[2], b: a.r[3], exits: [] }); };
+			}
+		}
+		bossBtn.onclick = function () {
+			pick(null); panel('Chefes');
+			line('Próxima aparição, no seu horário');
+			var all = [];
+			Object.keys(data.areas).forEach(function (k) { data.areas[k].b.forEach(function (b) { if (b[2].length) all.push([b[2].length > 22 ? 98 : next(b[2]), b, k]); }); });
+			all.sort(function (a, b) { return a[0] - b[0] || a[1][1] - b[1][1]; }).forEach(function (v) {
+				line(v[1][0] + ' (' + v[1][1] + ')', when(v[1][2]), function () { look(spot(v[2])); openArea(v[2]); });
+				side.lastChild.title = areaName(v[2]);
+			});
+		};
+
+		// ---- search
+		['keydown', 'keyup', 'keypress'].forEach(function (n) {
+			find.addEventListener(n, function (e) { e.stopPropagation(); if (n === 'keydown' && e.key === 'Escape') { find.value = ''; found.textContent = ''; find.blur(); } if (n === 'keydown' && e.key === 'Enter' && found.firstChild) found.firstChild.click(); });
+		});
+		find.addEventListener('input', function () {
+			found.textContent = '';
+			var q = plain(find.value.trim()), hits = [];
+			if (q.length < 2 || !data) return;
+			Object.keys(data.areas).forEach(function (k) {
+				var a = data.areas[k], where = areaName(k);
+				if (plain(where).indexOf(q) >= 0) hits.push([0, where, a.r ? 'Região' : 'Masmorra', k]);
+				a.b.forEach(function (b) { if (plain(b[0]).indexOf(q) >= 0) hits.push([1, b[0], 'Chefe · ' + where, k]); });
+				a.m.forEach(function (m) { if (plain(m[0]).indexOf(q) >= 0) hits.push([3, m[0], 'Monstro nv ' + m[1] + ' · ' + where, k]); });
+				((npcs && npcs[k]) || []).forEach(function (n) { if (plain(n[0]).indexOf(q) >= 0) hits.push([2, n[0], 'NPC · ' + where, k]); });
+			});
+			hits.sort(function (a, b) { return a[0] - b[0]; }).slice(0, 14).forEach(function (h) {
+				var d = add(found, ''); d.appendChild(document.createElement('b')).textContent = h[1] + ' '; d.appendChild(document.createElement('span')).textContent = h[2];
+				d.onclick = function () { found.textContent = ''; find.value = ''; find.blur(); look(spot(h[3])); openArea(h[3]); };
+			});
+			if (!hits.length) add(found, '', 'Nada encontrado');
+		});
+
+		function fill() {
+			IH = IW * (data.view[3] - data.view[1]) / (data.view[2] - data.view[0]);
+			delete data.areas.quest_iv;		// the rank-up arena is no place to go
+			pic.src = 'data/guide/world.jpg?v=' + encodeURIComponent(window.PT_BUILD || '');
+			var caves = {};
+			Object.keys(data.areas).forEach(function (k) {
+				var a = data.areas[k], p = spot(k);
+				if (a.r) {
+					var b = inner.appendChild(document.createElement('button')); b.className = 'pw-l'; b.textContent = areaName(k);
+					var lv = levels(a); if (lv && !/^village|^pilai|^castle/.test(k)) b.appendChild(document.createElement('small')).textContent = lv;
+					place(b, [p[0] * 100, p[1] * 100]); labels[k] = b; b.onclick = function () { openArea(k); };
+					order.push({ b: b, p: p, town: /^village|^pilai|^ice_ura/.test(k) });
+				} else if (p) (caves[p] = caves[p] || []).push(k);
+			});
+			order.sort(function (a, b) { return b.town - a.town; });		// towns keep their place
+			Object.keys(caves).forEach(function (c) {
+				var list = caves[c], p = spot(list[0]), b = inner.appendChild(document.createElement('button')); b.className = 'pw-d'; b.innerHTML = CAVE;
+				b.title = list.map(areaName).join(', '); b.setAttribute('aria-label', b.title);
+				place(b, [p[0] * 100, p[1] * 100]); doors.push(p);
+				b.onclick = function () {
+					if (list.length === 1) return openArea(list[0]);
+					pick(null); panel('Masmorras');
+					list.forEach(function (k) { line(areaName(k), levels(data.areas[k]), function () { openArea(k); }); });
+				};
+			});
+		}
+		var api = {
+			open: function () { return box.classList.contains('world'); },
+			show: function (on) {
+				box.classList.toggle('world', on);
+				if (!on) { found.textContent = ''; find.value = ''; find.blur(); side.style.display = 'none'; pick(null); return; }
+				if (data) { scale = .62; if (pos) { cx = pos[0]; cy = pos[1]; } draw(); return; }
+				if (asked) return;
+				asked = true;
+				fetch('data/guide/world.json?v=' + encodeURIComponent(window.PT_BUILD || '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+					.then(function (j) { data = j; fill(); scale = .62; cx = .3; cy = .55; at1 = false; draw(); })
+					.catch(function (e) { asked = false; console.warn('[web] world map: ' + e.message); box.classList.remove('world'); result = 2; box.style.display = 'none'; });	// the game's own world map
+			},
+			// every frame while open: where the player is
+			me: function (x, z, angle) {
+				if (!data) return;
+				var key = own.key.replace(/^o_/, ''), a = data.areas[key], p = null;
+				if (a && a.r) p = point(own.key === key ? x + (a.o ? a.o[0] : 0) : a.c[0], own.key === key ? z + (a.o ? a.o[1] : 0) : a.c[1]);
+				else if (a) p = spot(key);
+				me.style.display = p ? '' : 'none';
+				if (!p) return;
+				pos = p; place(me, [p[0] * 100, p[1] * 100]);
+				me.style.transform = 'rotate(' + angle * 360 / 4096 + 'deg)';
+				if (!at1) { at1 = true; look(p); }		// first time: start at the player
+			}
+		}, at1 = false;
+		return api;
 	}
 
 	// the two lists, fetched once; the window redraws when they are here
@@ -279,25 +551,32 @@
 			.catch(function (e) { loading = false; console.warn('[web] guide: ' + e.message); });
 	}
 
+	// the Mapa Guia window on an area: the player's own, or one picked on the world map
+	function showArea(m) {
+		map = m;
+		if (!areaEl) { areaEl = document.createElement('div'); areaEl.className = 'pg-area'; }
+		areaEl.textContent = '';
+		areaEl.appendChild(document.createElement('b')).textContent = areaName(m.key);
+		areaEl.appendChild(document.createElement('span')).textContent = m === own ? 'Você está aqui' : 'Outra região';
+		fit();
+		markers();
+	}
+
 	window.ptGuide = {
 		// open the window on an area: path of its map picture and the game area it covers
 		map: function (path, l, t, r, b) {
 			if (!box && !build()) return;
-			map = { key: keyOf(path), l: l, t: t, r: r, b: b, exits: [] };
+			own = { key: keyOf(path), l: l, t: t, r: r, b: b, exits: [] };
 			result = 1;
 			last = performance.now();
-			box.style.display = 'flex';
-			if (!areaEl) { areaEl = document.createElement('div'); areaEl.className = 'pg-area'; }
-			areaEl.textContent = '';
-			areaEl.appendChild(document.createElement('b')).textContent = areaName(map.key);
-			areaEl.appendChild(document.createElement('span')).textContent = 'Você está aqui';
 			loadLists();
-			fit();
-			markers();
+			if (box.style.display === 'flex' && world.open()) return;		// walked into another area while looking at the world
+			box.style.display = 'flex';
+			showArea(own);
 		},
 		exit: function (x, z, path, warp) {
-			if (!map) return;
-			map.exits.push({ x: x, z: z, to: keyOf(path), warp: warp });
+			if (!own) return;
+			own.exits.push({ x: x, z: z, to: keyOf(path), warp: warp });
 		},
 		member: function (x, z) { party.push([x, z]); },
 		// every game frame while open. Returns 1 open, 0 closed, 2 wants the world map
@@ -305,7 +584,9 @@
 			last = performance.now();
 			var members = party;
 			party = [];
-			if (result !== 1 || !map || !meEl) return result;
+			if (result !== 1 || !map) return result;
+			if (world.open()) { world.me(x, z, angle); return result; }
+			if (map !== own || !meEl) return result;
 			// exits arrive after map(): draw them once they are all in
 			if (map.exits.length && !map.drawn) { map.drawn = true; markers(); }
 			place(meEl, at(x, z));
@@ -319,5 +600,54 @@
 			return result;
 		},
 		close: function () { result = 0; hide(); }
+	};
+
+	// ---- the X menu: planks on chains over the button. sinInterFace.cpp calls frame() while
+	// it is open, with the point (0-1 of the game's picture) they hang above
+	var ITEMS = [['Atualizar Jogo', 1, 'Salva o personagem e recarrega a página na versão mais nova'], ['Personagens', 1, 'Salva e volta à entrada, para trocar de personagem'],
+		['Configurações', 2, ''], ['Ajuda', 3, ''], ['Sair', 1, 'Salva e sai do jogo']];
+	var MENU_CSS =
+		'.pm{position:absolute;z-index:19;display:none;transform:translate(-50%,-100%);width:172px;user-select:none}' +
+		'.pm button{display:block;position:relative;width:100%;height:36px;margin:0;padding:0;cursor:pointer;font:bold 17px/30px Georgia,serif;color:#ffd84f;' +
+		'text-shadow:-1px 0 0 #1a0d04,1px 0 0 #1a0d04,0 -1px 0 #1a0d04,0 2px 1px #1a0d04;border:2px solid #1c0f07;border-radius:3px;' +
+		'box-shadow:inset 0 2px 0 #b98a66,inset 0 -3px 0 #3f2415,0 3px 6px #0009;background:' +
+		'radial-gradient(circle at 9px 8px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),radial-gradient(circle at 9px 24px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),' +
+		'radial-gradient(circle at calc(100% - 9px) 8px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),radial-gradient(circle at calc(100% - 9px) 24px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),' +
+		'repeating-linear-gradient(1deg,#0000 0 4px,#2a12062e 4px 5px,#0000 5px 9px,#ffdcb014 9px 10px),repeating-linear-gradient(90deg,#0000 0 31px,#1e0c0326 31px 33px,#0000 33px 57px),linear-gradient(#936347,#6b4129)}' +
+		'.pm button:hover,.pm button:focus-visible{color:#fff;filter:brightness(1.2);outline:none}.pm button:active{filter:brightness(.85)}' +
+		'.pm i{display:block;height:13px;margin:-1px 12px;background:' +
+		'radial-gradient(ellipse 4px 7px at 5px 50%,#0000 45%,#b9b9c4 50% 78%,#23232b 84% 98%,#0000 100%),radial-gradient(ellipse 4px 7px at calc(100% - 5px) 50%,#0000 45%,#b9b9c4 50% 78%,#23232b 84% 98%,#0000 100%),' +
+		'repeating-linear-gradient(90deg,#17171c 0 2px,#0000 2px 27px) 16px 3px/calc(100% - 32px) 8px no-repeat,linear-gradient(#8d8d98,#4a4a54 60%,#2c2c33) 16px 3px/calc(100% - 32px) 8px no-repeat}';
+	var menu = null, choice = 0, menuAt = 0;
+	window.ptMenu = {
+		frame: function (x, y) {
+			var stage = document.querySelector('.pt-stage'), c = choice;
+			if (!stage) return 0;
+			if (!menu) {
+				document.head.appendChild(document.createElement('style')).textContent = MENU_CSS;
+				menu = add(stage, 'pm');
+				menu.setAttribute('role', 'menu');
+				menu.setAttribute('aria-label', 'Sistema');
+				menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
+				menu.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+				ITEMS.forEach(function (it, i) {
+					if (i) menu.appendChild(document.createElement('i'));
+					var b = document.createElement('button');
+					b.textContent = it[0]; b.title = it[2]; b.setAttribute('role', 'menuitem');
+					b.onclick = function () { choice = it[1]; menu.style.display = 'none'; };
+					menu.appendChild(b);
+				});
+				// the game stops calling when the menu closes
+				setInterval(function () { if (menu.style.display === 'block' && performance.now() - menuAt > 250) menu.style.display = 'none'; }, 100);
+			}
+			choice = 0;
+			if (c && performance.now() - menuAt < 1000) return c;
+			menuAt = performance.now();
+			var half = 94, w = stage.clientWidth;
+			menu.style.left = Math.max(half, Math.min(w - half, x * w)) + 'px';
+			menu.style.top = y * stage.clientHeight + 'px';
+			menu.style.display = 'block';
+			return 0;
+		}
 	};
 })();

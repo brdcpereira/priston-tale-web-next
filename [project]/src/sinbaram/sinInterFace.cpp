@@ -5,6 +5,9 @@
 *	적성자 :  박상열 
 *-----------------------------------------------------------------------------*/	
 
+#ifdef PT_WEB
+#include <emscripten.h>
+#endif
 #include "sinLinkHeader.h"
 #include "..\\tjboy\\clanmenu\\tjclan.h"
 #include "..\\field.h"
@@ -590,18 +593,25 @@ void cINTERFACE::Draw()
 		
 	}
 */ 
-	if(ExitButtonClick){    
 #ifdef PT_WEB
-		{	// a third plank above the two, from their own picture: the ends of the top one
-			// and a bare strip of its wood, so no "Help" on it, then the chains below it
-			int x = 698 , y = 473;
-			dsGetDrawOffset( &x , &y );
-			dsDrawTexImage( MatExitMenu , x    , y    , 22 , 20 , 128 , 64 , 0  , 0  , 21 , 19 , 255 );
-			dsDrawTexImage( MatExitMenu , x+22 , y    , 53 , 20 , 128 , 64 , 16 , 0  , 21 , 19 , 255 );
-			dsDrawTexImage( MatExitMenu , x+75 , y    , 53 , 20 , 128 , 64 , 75 , 0  , 127, 19 , 255 );
-			dsDrawTexImage( MatExitMenu , x    , y+20 , 128, 11 , 128 , 64 , 0  , 20 , 127, 30 , 255 );
+	if ( ExitButtonClick ) {		// planks over the X button: web\guide.js draws them and tells the choice
+		extern int WinSizeX , WinSizeY;
+		void sinOption_Show();
+		int x = 746 , y = 562;
+		dsGetDrawOffset( &x , &y );
+		int choice = EM_ASM_INT({ return window.ptMenu ? window.ptMenu.frame( $0 , $1 ) : 0; } ,
+			(double)x/WinSizeX , (double)y/WinSizeY );
+		if ( choice ) ExitButtonClick = 0;
+		if ( choice==1 ) QuitGame();		// saves, then the page loads again: update, characters, quit
+		if ( choice==2 ) sinOption_Show();
+		if ( choice==3 ) {
+			cSinHelp.sinShowHelp( SIN_HELP_KIND_NORMAL , 208 , 61-50 , 11 , 11 , RGBA_MAKE(19,27,20,165) ,
+				"image\\Sinimage\\Help\\Help.sin" );
+			HelpBoxKindIndex = SIN_HELP;
 		}
-#endif
+	}
+#else
+	if(ExitButtonClick){    
 		dsDrawTexImage( MatExitMenu , 698, 504, 128, 64 , 255 );     //나가기 창   
 
 		if(sinMenuBottonPosi ==1 )
@@ -615,6 +625,7 @@ void cINTERFACE::Draw()
 
 
 	}
+#endif
 
 	//채팅커서 표시 
 	if ( hFocusWnd && sinChatInputMode && !usehFocus) {   
@@ -1344,6 +1355,7 @@ void cINTERFACE::Main()
 		}
 	}
 
+#ifndef PT_WEB
 	if(ExitButtonClick){
 		if ( 699 < pCursorPos.x  && 795 > pCursorPos.x  && 
 			 535 < pCursorPos.y  && 555 > pCursorPos.y  )
@@ -1352,11 +1364,6 @@ void cINTERFACE::Main()
 		if ( 698 < pCursorPos.x  && 795 > pCursorPos.x  && 
 			 504 < pCursorPos.y  && 524 > pCursorPos.y  )
 			 sinMenuBottonPosi = 1;
-#ifdef PT_WEB
-		if ( 698 < pCursorPos.x  && 795 > pCursorPos.x  && 
-			 473 < pCursorPos.y  && 493 > pCursorPos.y  )
-			 sinMenuBottonPosi = 4;		// Settings (sinMain.cpp takes the click)
-#endif
 		
 		
 
@@ -1372,6 +1379,7 @@ void cINTERFACE::Main()
 		*/
 			
 	}
+#endif
 
 	////////////////////  채팅관련 (복잡하니까 안건드린다)
 	if(cInvenTory.OpenFlag || cCharStatus.OpenFlag || cSkill.OpenFlag){
@@ -2809,19 +2817,6 @@ void cINTERFACE::DrawInterText()
 
 	}
 
-#ifdef PT_WEB
-	if ( ExitButtonClick ) {		// the Settings plank's name
-		SIZE size;
-		int OldArray = dsDrawOffsetArray;
-		dsDrawOffsetArray = dsARRAY_BOTTOM;
-		SelectObject( hdc , sinBoldFont );
-		GetTextExtentPoint32( hdc , "Settings" , 8 , &size );
-		SetTextColor( hdc , sinMenuBottonPosi==4 ? RGB(255,255,255) : RGB(255,205,40) );
-		dsTextLineOut( hdc , 746-size.cx/2 , 476 , "Settings" , 8 );
-		SelectObject( hdc , sinFont );
-		dsDrawOffsetArray = OldArray;
-	}
-#endif
 	lpDDSBack->ReleaseDC( hdc );
 
 }

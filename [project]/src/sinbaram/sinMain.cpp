@@ -12,7 +12,6 @@
 #include <emscripten.h>		// the Settings window talks to web\settings.js
 #include "..\\field.h"		// the Mapa Guia reads the area and its gates
 #endif
-extern int sinMenuBottonPosi;	// sinInterFace.cpp: what the pointer is on in the Help/Quit menu
 
 /*----------------------------------------------------------------------------*
 *					         전역 변수 
@@ -1055,11 +1054,6 @@ int sinNotice_LButtonDown()
 	}
 	if ( sinOptionOpen ) {		// the Settings window takes every click
 		sinOptionClick();
-		return TRUE;
-	}
-	if ( ExitButtonClick && sinMenuBottonPosi==4 ) {	// "Settings" in the Help/Quit menu
-		ExitButtonClick = 0;
-		sinOption_Show();
 		return TRUE;
 	}
 	if ( !sinNoticeOpen && sinNoticeInside( &sinShopCorner ) ) {
