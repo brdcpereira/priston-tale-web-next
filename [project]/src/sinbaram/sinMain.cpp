@@ -493,7 +493,7 @@ void sinOptionDraw()
 #define	SHOP_CARD_W		140
 #define	SHOP_CARD_H		134
 #define	SHOP_GAP		8
-#define	SHOP_SIDE		130				// the category column
+#define	SHOP_SIDE		148				// the category column
 #define	SHOP_ROW_H		30
 
 static TRANS_PT_SHOP	sinShopList;		// categories and the server's answer
@@ -511,23 +511,28 @@ static RECT	sinShopWindow , sinShopCross , sinShopOk , sinShopCorner , sinShopBo
 static RECT	sinShopCatRect[PT_SHOP_GROUPS+1] , sinShopCard[SHOP_CARDS] , sinShopBuy[SHOP_CARDS];
 
 // the item's inventory picture, as a material so it can be drawn twice its 22x22 size
-static int sinShopIcon( DWORD Code )
+struct SHOP_ICON { DWORD Code; LPDIRECTDRAWSURFACE4 lpDDS; int w , h; };
+
+// the icon as the inventory draws it: the bitmap itself, one pixel per pixel (many are only 22x22)
+static SHOP_ICON *sinShopIcon( DWORD Code )
 {
-	static DWORD	code[PT_SHOP_MAX];
-	static int		mat[PT_SHOP_MAX] , count = 0;
+	extern int g_DibLastReadWidth , g_DibLastReadHeight;
+	static SHOP_ICON	icon[PT_SHOP_MAX];
+	static int			count = 0;
 	char	szPath[128];
 	int		cnt;
 
 	for( cnt=0;cnt<count;cnt++ )
-		if ( code[cnt]==Code ) return mat[cnt];
+		if ( icon[cnt].Code==Code ) return &icon[cnt];
 	if ( count>=PT_SHOP_MAX ) return 0;
 	for( cnt=0;cnt<MAX_ITEM;cnt++ ) {
 		if ( sItem[cnt].CODE!=Code ) continue;
 		wsprintf( szPath , "Image\\sinImage\\Items\\%s\\it%s.bmp" , sItem[cnt].ItemFilePath , sItem[cnt].LastCategory );
-		code[count] = Code;
-		mat[count] = CreateTextureMaterial( szPath , 0 , 0 , 0 , 0 , 0 );
-		ReadTextures();
-		return mat[count++];
+		icon[count].Code = Code;
+		icon[count].lpDDS = LoadDibSurfaceOffscreen( szPath );
+		icon[count].w = g_DibLastReadWidth;
+		icon[count].h = g_DibLastReadHeight;
+		return &icon[count++];
 	}
 	return 0;
 }
@@ -722,7 +727,8 @@ static void sinShopCardText( HDC hdc , const RECT *lpCard , int y , const char *
 static void sinShopDraw()
 {
 	HDC		hdc;
-	int		cnt , item , left , top , OldArray , len , cut , icon[SHOP_CARDS];
+	int		cnt , item , left , top , OldArray , len , cut;
+	SHOP_ICON *icon[SHOP_CARDS];
 	RECT	rc;
 	char	szGold[24] , szLine[64] , *szName;
 
@@ -744,8 +750,6 @@ static void sinShopDraw()
 		RECT *card = &sinShopCard[cnt];
 		sinNoticeFill( RGBA_MAKE( 92,70,42,255 ) , card->left , card->top , SHOP_CARD_W , SHOP_CARD_H );
 		sinNoticeFill( RGBA_MAKE( 24,20,16,255 ) , card->left+1 , card->top+1 , SHOP_CARD_W-2 , SHOP_CARD_H-2 );
-		sinNoticeFill( RGBA_MAKE( 0,0,0,255 ) , card->left+SHOP_CARD_W/2-24 , card->top+4 , 48 , 48 );
-		if ( icon[cnt] ) dsDrawTexImage( icon[cnt] , card->left+SHOP_CARD_W/2-22 , card->top+6 , 44 , 44 , 255 );
 	}
 	// balance, then the categories: the chosen one is a lit row
 	sinNoticeFill( RGBA_MAKE( 150,115,55,255 ) , left+18 , sinShopBox.top , SHOP_SIDE , 22 );
@@ -760,6 +764,11 @@ static void sinShopDraw()
 	for( cnt=0;cnt<sinShopCount;cnt++ ) sinNoticeSkin( &sinShopBuy[cnt] );
 	if ( sinShopPages>1 ) { sinNoticeSkin( &sinShopPrev ); sinNoticeSkin( &sinShopNext ); }
 	sinNoticeSkin( &sinShopOk );
+	for( cnt=0;cnt<sinShopCount;cnt++ ) {
+		if ( !icon[cnt] || !icon[cnt]->lpDDS ) continue;
+		DrawSprite( sinShopCard[cnt].left+(SHOP_CARD_W-icon[cnt]->w)/2 , sinShopCard[cnt].top+25-icon[cnt]->h/2 ,
+			icon[cnt]->lpDDS , 0 , 0 , icon[cnt]->w , icon[cnt]->h );
+	}
 
 	lpDDSBack->GetDC( &hdc );
 	SelectObject( hdc , sinBoldFont );
@@ -806,13 +815,13 @@ static void sinShopDraw()
 			int fit = sinNoticeFit( hdc , szLine , SHOP_CARD_W-8 );
 			const char *rest = szLine+fit;
 			while( *rest==' ' ) rest++;
-			sinShopCardText( hdc , card , 52 , szLine , fit , RGB(235,235,240) );
-			if ( *rest ) sinShopCardText( hdc , card , 66 , rest , sinNoticeFit( hdc , rest , SHOP_CARD_W-8 ) , RGB(235,235,240) );
+			sinShopCardText( hdc , card , 49 , szLine , fit , RGB(235,235,240) );
+			if ( *rest ) sinShopCardText( hdc , card , 63 , rest , sinNoticeFit( hdc , rest , SHOP_CARD_W-8 ) , RGB(235,235,240) );
 		}
-		if ( cut>0 && len-cut>2 ) sinShopCardText( hdc , card , 80 , szName+cut+1 , len-cut-2 , RGB(150,200,235) );
+		if ( cut>0 && len-cut>2 ) sinShopCardText( hdc , card , 77 , szName+cut+1 , len-cut-2 , RGB(150,200,235) );
 		sinShopNumber( szGold , sinShopItem[item].Price );
 		wsprintf( szLine , "%s ouro" , szGold );
-		sinShopCardText( hdc , card , 93 , szLine , lstrlen(szLine) ,
+		sinShopCardText( hdc , card , 90 , szLine , lstrlen(szLine) ,
 			sinShopItem[item].Price<=sinChar->Money ? RGB(255,205,60) : RGB(190,100,90) );
 		sinNoticeButtonLabel( hdc , &sinShopBuy[cnt] , sinShopConfirm==item ? "CONFIRMAR" : "COMPRAR" );
 	}
