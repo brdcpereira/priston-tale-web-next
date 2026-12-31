@@ -2293,10 +2293,12 @@ static void cj5StartHunt( int Hunt )
 }
 
 // the rank-up button at the class master (called with the other rank-up buttons)
+int sinTier5On();	// sinSkill.cpp
+
 int sinCheckChangeJob5Button()
 {
 	sinChangeJobButtonShow5 = 0;
-	if( sinChar->ChangeJob!=3 || sinChar->Level<80 || sinQuest_ChangeJob5.CODE ) return FALSE;
+	if( !sinTier5On() || sinChar->ChangeJob!=3 || sinChar->Level<80 || sinQuest_ChangeJob5.CODE ) return FALSE;
 	for( int i=1; i<17; i++ )					// every rank 1..4 skill learned
 		if( !sinSkill.UseSkill[i].Point ) return FALSE;
 	sinChangeJobButtonShow5 = 1;

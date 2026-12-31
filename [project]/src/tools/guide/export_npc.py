@@ -101,7 +101,10 @@ def main(server, target, field_cpp):
                 missing.add(base)
                 continue
             x, _, z = struct.unpack_from('<iii', rec, RECORD - 28)
-            entry = [*describe(base), x >> 8, z >> 8]
+            name, what = describe(base)
+            if what == 'other' and name.startswith('Guarda'):
+                what = 'guard'
+            entry = [name, what, x >> 8, z >> 8]
             if entry not in found:
                 found.append(entry)
         if found:

@@ -6,6 +6,9 @@
 *-----------------------------------------------------------------------------*/	
 
 #include "sinLinkHeader.h"
+#ifdef PT_WEB
+#include <emscripten.h>
+#endif
 #include "..\\skillsub.h"
 #include "..\\field.h" // 박재원 - 부스터 아이템 사용장소를 설정하기 위해
 /*----------------------------------------------------------------------------*
@@ -427,6 +430,18 @@ sSKILLBOX	sSkillBox[SIN_MAX_SKILLBOX] = {
 };
 
 // whether skill window slot i shows on the page that is open (page 2 = the tier 5 slots)
+// Tier 5 (the second skill page and the fifth rank-up) stays off until the site turns it on
+// with "tier5: true" in config.js; no new build is needed.
+int sinTier5On()
+{
+#ifdef PT_WEB
+	static int on = EM_ASM_INT({ return window.PT_CONFIG && PT_CONFIG.tier5 === true ? 1 : 0; });
+	return on;
+#else
+	return 1;
+#endif
+}
+
 extern int SkillMain2OpenFlag;
 static int SkillOnShownPage( int i )
 {
@@ -770,6 +785,9 @@ void cSKILL::Draw()
 
 	if(!SkillMain2OpenFlag){
 		DrawSprite(0,600-sinMoveKindInter[SIN_SKILL]+56,lpSkillMain,0,0,800,200);
+		if ( !sinTier5On() )		// the art has the "next page" arrow painted: cover it with the leather below
+			for ( int k=0; k<20; k+=10 )
+				DrawSprite(766,600+82-sinMoveKindInter[SIN_SKILL]+56+k,lpSkillMain,766,102,20,10);
 		//오른쪽
 		if(SkillMain2ButtonFlag[1]){
 			DrawSprite(766,600+83-sinMoveKindInter[SIN_SKILL]+56,lpSkillMainRightB,0,0,20,20);
@@ -1179,11 +1197,11 @@ void cSKILL::Main()
 		}
 
 	}
-	if(SkillMain2OpenFlag && sinChar->ChangeJob<4){	// no fifth rank (any more): back to the first page
+	if(SkillMain2OpenFlag && (sinChar->ChangeJob<4 || !sinTier5On())){	// no fifth rank (any more): back to the first page
 		SkillMain2OpenFlag = 0;
 		SkillMain2ButtonFlag[0] = 0;
 	}
-	if(OpenFlag&&!SkillMain2OpenFlag&&sinChar->ChangeJob>=4){	// the second page holds the tier 5 skills
+	if(OpenFlag&&!SkillMain2OpenFlag&&sinChar->ChangeJob>=4&&sinTier5On()){	// the second page holds the tier 5 skills
 		//오른쪽
 		if(765 < pCursorPos.x && 765+20 > pCursorPos.x &&
 		   482 < pCursorPos.y && 482+20 > pCursorPos.y ){
