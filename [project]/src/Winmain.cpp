@@ -67,6 +67,7 @@ static void PtWeb_PollOptions()
 #include "smreg.h"
 
 #include "character.h"
+#include "AutoWalk.h"
 #include "playmain.h"
 #include "srcsound\\dxwav.h"
 #include "effectsnd.h"
@@ -3716,6 +3717,9 @@ int SetMousePlay( int flag )
 	//######################################################################################
 	#endif
 
+	#ifdef PT_WEB
+	if ( flag==1 || flag==11 ) AutoWalk_Cancel();		// a click in the world takes the character back
+#endif
 	switch( flag ) {
 	case 1:
 
@@ -3972,6 +3976,9 @@ int SetMousePlay( int flag )
 		) return FALSE;
 
 
+	#ifdef PT_WEB
+	if ( AutoWalk_Active() ) return TRUE;		// it steers, not the mouse
+#endif
 	if ( lpCurPlayer->MoveFlag ) {
 
 		if ( MsTraceMode ) {

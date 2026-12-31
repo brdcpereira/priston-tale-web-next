@@ -17,6 +17,8 @@
 #include "field.h"
 #include "effectsnd.h"
 
+#include "AutoWalk.h"
+#include "AutoHunt.h"
 #include "record.h"
 #include "playsub.h"
 #include "skillsub.h"
@@ -2197,6 +2199,10 @@ int PlayPat3D()
 	//CheckInvenMoney();
 
 
+#ifdef PT_WEB
+	AutoWalk_Main();		// "Ir ate aqui"
+	AutoHunt_Main();		// "Auto Caca"
+#endif
 	lpCurPlayer->Main();
 
 	EachPlayerMain();					//확대 캐릭터 메인

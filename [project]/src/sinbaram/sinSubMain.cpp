@@ -1570,7 +1570,7 @@ int sinUsePotion() //모션이 끝난다음에 포션을 사용한다
 		}
 		else{
 			pUsePotion->Flag =0;
-			sInven[pUsePotion->ItemPosition-1].ItemIndex = 0; //사용되지 않는다 
+			if ( pUsePotion->ItemPosition ) sInven[pUsePotion->ItemPosition-1].ItemIndex = 0; //사용되지 않는다 
 			if(PotionKind != 5){
 			/*			
 				if(( pUsePotion->sItemInfo.CODE & sinITEM_MASK3 ) == sin03 ||

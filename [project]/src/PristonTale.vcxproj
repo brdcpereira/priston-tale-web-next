@@ -237,6 +237,8 @@
     <!-- nprotect\PT_KeyCrypt.cpp removed: anti-cheat keyboard driver; every call to it is already commented out in Winmain.cpp -->
     <ClCompile Include="nprotect\nProtect.cpp" />
     <ClCompile Include="pbackground.cpp" />
+    <ClCompile Include="AutoWalk.cpp" />
+    <ClCompile Include="AutoHunt.cpp" />
     <ClCompile Include="playmain.cpp" />
     <ClCompile Include="playsub.cpp" />
     <ClCompile Include="record.cpp" />

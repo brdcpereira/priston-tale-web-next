@@ -70,6 +70,9 @@
 		'.pg button:hover{color:#fff3b8;filter:brightness(1.25)}.pg button:active{transform:translateY(1px)}' +
 		'.pg .pg-x{position:absolute;right:-6px;top:-6px;width:34px;height:34px;padding:5px;z-index:4}' +
 		'.pg-x svg{display:block;width:100%;height:100%}' +
+		'.pg-go{position:absolute;z-index:9;width:0;height:0}.pg-go:before{content:"";position:absolute;left:-9px;top:-9px;width:12px;height:12px;border:3px solid #ffd84f;border-radius:50%;box-shadow:0 0 0 2px #1a0c03,inset 0 0 0 2px #1a0c03}' +
+		'.pg-go div{position:absolute;left:0;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:#0b0c0bf2;border:2px solid #9a6440;border-radius:5px;box-shadow:0 0 0 2px #160c06,0 4px 12px #000b}' +
+		'.pg-go button{white-space:nowrap}.pg-go.low div{bottom:auto;top:16px}.pg-go.left div{left:-24px;transform:none}.pg-go.right div{left:auto;right:-24px;transform:none}' +
 		'.pg-area{position:absolute;right:0;top:0;z-index:3;min-width:32%;padding:8px 16px 9px;background:#0c1310f0;border:1px solid #8c7440;box-sizing:border-box}' +
 		'.pg-area b{display:block;font-size:19px;color:#ffd84f}.pg-area span{color:#bfe6a8;font:bold 15px/1.4 system-ui,sans-serif}' +
 		'.pg-map{position:relative;overflow:hidden;background:#d9c493;border:2px solid #0a0704;box-shadow:0 0 0 1px #8a6a3c}' +
@@ -159,6 +162,7 @@
 		x.onclick = function () { result = 0; hide(); };
 		win.appendChild(x);
 		mapEl = add(win, 'pg-map');
+		mapEl.addEventListener('click', pick);
 		legendEl = add(box, 'pg-legend');
 		legendEl.appendChild(document.createElement('b')).textContent = 'Legenda';
 		function row(text, make) {
@@ -217,9 +221,30 @@
 		legendEl.style.maxHeight = stage.clientHeight - 40 + 'px';
 	}
 
+	// a click on the player's own area: offer to walk there (AutoWalk.cpp)
+	var goEl = null;
+	function pick(e) {
+		if (goEl && goEl.contains(e.target)) return;
+		if (goEl) { goEl.remove(); goEl = null; }
+		if (!map || map !== own) return;
+		var r = mapEl.getBoundingClientRect(), v = view(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+		if (px < 0 || px > 1 || py < 0 || py > 1) return;
+		goEl = add(mapEl, 'pg-go' + (py < .2 ? ' low' : '') + (px < .2 ? ' left' : px > .8 ? ' right' : ''));
+		place(goEl, [px * 100, py * 100]);
+		var bar = add(goEl, '');
+		[['Ir até aqui', function () {
+			window.ptGuide.goal = [Math.round(v.l + px * (v.r - v.l)), Math.round(v.b - py * (v.b - v.t))];
+			result = 3; hide();
+		}], ['Cancelar', function () { goEl.remove(); goEl = null; }]].forEach(function (b) {
+			var el = bar.appendChild(document.createElement('button'));
+			el.textContent = b[0]; el.onclick = b[1];
+		});
+	}
+
 	function markers() {
 		if (!map || !crops) return;
 		mapEl.textContent = '';
+		goEl = null;
 		img = document.createElement('img');
 		img.alt = areaName(map.key);
 		img.draggable = false;
@@ -579,7 +604,7 @@
 			own.exits.push({ x: x, z: z, to: keyOf(path), warp: warp });
 		},
 		member: function (x, z) { party.push([x, z]); },
-		// every game frame while open. Returns 1 open, 0 closed, 2 wants the world map
+		// every game frame while open. Returns 1 open, 0 closed, 2 wants the world map, 3 walk to goal
 		frame: function (x, z, angle) {
 			last = performance.now();
 			var members = party;
@@ -599,7 +624,30 @@
 			});
 			return result;
 		},
-		close: function () { result = 0; hide(); }
+		close: function () { result = 0; hide(); },
+		goal: [0, 0]
+	};
+
+	// ---- the walk to that point: AutoWalk.cpp tells how it goes
+	var WALK = [null, ['Caminhando até o destino selecionado, para cancelar ', 'ESC'], ['Não há caminho até esse ponto'], ['Você chegou ao destino']];
+	var walkEl = null, walkTimer = 0;
+	window.ptWalk = function (what) {
+		var stage = document.querySelector('.pt-stage'), text = WALK[what];
+		if (!stage) return;
+		if (!walkEl) {
+			document.head.appendChild(document.createElement('style')).textContent =
+				'.pk{position:absolute;left:50%;top:34%;z-index:18;transform:translate(-50%,-50%);max-width:86%;box-sizing:border-box;pointer-events:none;user-select:none;padding:9px 30px 11px;text-align:center;' +
+				'font:bold 18px/1.4 Georgia,serif;letter-spacing:.5px;color:#ffd84f;text-shadow:0 2px 2px #000,0 0 6px #000;' +
+				'background:linear-gradient(#4d5a48e8,#20271fe8 45%,#12160fe8 55%,#39442fe8);border:3px solid;border-color:#7c8a6b #333d2c #262e20 #67745a;border-radius:4px;box-shadow:0 0 0 2px #0a0d08,0 4px 14px #000a}' +
+				'.pk b{display:inline-block;padding:0 9px;color:#ffd84f;background:#0b0c0b;border:2px solid #c79a4b;border-radius:4px;font-size:15px}';
+			walkEl = add(stage, 'pk');
+			walkEl.setAttribute('role', 'status');
+		}
+		clearTimeout(walkTimer);
+		walkEl.textContent = text ? text[0] : '';
+		if (text && text[1]) walkEl.appendChild(document.createElement('b')).textContent = text[1];
+		walkEl.style.display = text ? '' : 'none';
+		if (what > 1) walkTimer = setTimeout(function () { walkEl.style.display = 'none'; }, 2500);
 	};
 
 	// ---- the mouse: the game draws its own arrow in the canvas and hides the browser's. Over a

@@ -10,6 +10,8 @@
 #include "..\\ptgfx\\ptgfx.h"
 #ifdef PT_WEB
 #include <emscripten.h>		// the Settings window talks to web\settings.js
+#include "..\\AutoWalk.h"
+#include "..\\AutoHunt.h"
 #include "..\\field.h"		// the Mapa Guia reads the area and its gates
 #endif
 
@@ -485,6 +487,96 @@ void sinOptionDraw()
 	dsDrawOffsetArray = OldArray;
 }
 
+// ---- "Auto Caca (Beta)": the switch and the potion percentages of AutoHunt.cpp
+#define	HUNT_NAME		"Auto Ca\347a (Beta)"
+static int	sinHuntOpen = 0;
+#ifdef PT_WEB
+static RECT	sinHuntCorner , sinHuntWindow , sinHuntCross , sinHuntGo , sinHuntOk;
+static RECT	sinHuntBack[HUNT_POTS] , sinHuntNext[HUNT_POTS];
+
+static void sinHuntLayout()
+{
+	int cnt , x , y , w = 440 , h = 262;
+
+	x = (WinSizeX-w)/2;
+	y = (WinSizeY-h)/2;
+	SetRect( &sinHuntWindow , x , y , x+w , y+h );
+	SetRect( &sinHuntCross , x+w-34 , y+11 , x+w-12 , y+33 );
+	for( cnt=0;cnt<HUNT_POTS;cnt++ ) {
+		SetRect( &sinHuntBack[cnt] , x+w-220 , y+88+cnt*OPTION_ROW_H , x+w-192 , y+88+cnt*OPTION_ROW_H+NOTICE_BUTTON_H );
+		SetRect( &sinHuntNext[cnt] , x+w-52 , y+88+cnt*OPTION_ROW_H , x+w-24 , y+88+cnt*OPTION_ROW_H+NOTICE_BUTTON_H );
+	}
+	SetRect( &sinHuntGo , WinSizeX/2-170 , y+h-35 , WinSizeX/2-10 , y+h-35+NOTICE_BUTTON_H );
+	SetRect( &sinHuntOk , WinSizeX/2+10 , y+h-35 , WinSizeX/2+170 , y+h-35+NOTICE_BUTTON_H );
+}
+
+static void sinHuntClick()
+{
+	if ( sinNoticeInside( &sinHuntOk ) || sinNoticeInside( &sinHuntCross ) ) sinHuntOpen = 0;
+	if ( sinNoticeInside( &sinHuntGo ) ) AutoHunt_Set( !AutoHunt_Active() );
+	for( int cnt=0;cnt<HUNT_POTS;cnt++ ) {
+		if ( sinNoticeInside( &sinHuntBack[cnt] ) ) AutoHunt_PotStep( cnt , -1 );
+		if ( sinNoticeInside( &sinHuntNext[cnt] ) ) AutoHunt_PotStep( cnt , 1 );
+	}
+}
+
+static void sinHuntDraw()
+{
+	static const char *name[HUNT_POTS] = { "Po\347\343o de HP" , "Po\347\343o de RES" , "Po\347\343o de MANA" };
+	HDC		hdc;
+	int		cnt , left , top , village , OldArray;
+	RECT	rc;
+	char	szBuff[64];
+	const char *text;
+
+	if ( !sinHuntOpen ) return;
+	sinHuntLayout();
+	left = sinHuntWindow.left;
+	top = sinHuntWindow.top;
+
+	OldArray = dsDrawOffsetArray;
+	dsDrawOffsetArray = dsARRAY_TOP;
+	lpD3DDevice->BeginScene();
+	sinNoticeFill( RGBA_MAKE( 10,9,8,200 ) , left+8 , top+8 , sinHuntWindow.right-left-16 , sinHuntWindow.bottom-top-16 );
+	sinNoticeFrame( &sinHuntWindow );
+	dsDrawTexImage( MatSod2Box[9] , left+7 , top+37 , sinHuntWindow.right-left-14 , 16 , 255 );
+	lpD3DDevice->EndScene();
+	for( cnt=0;cnt<HUNT_POTS;cnt++ ) {
+		sinNoticeSkin( &sinHuntBack[cnt] );
+		sinNoticeSkin( &sinHuntNext[cnt] );
+	}
+	sinNoticeSkin( &sinHuntGo );
+	sinNoticeSkin( &sinHuntOk );
+
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	SetRect( &rc , left , top+8 , sinHuntWindow.right , top+38 );
+	sinNoticeLabel( hdc , &rc , HUNT_NAME , RGB(255,220,140) );
+	village = lpCurPlayer && lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE;
+	SetRect( &rc , left , top+56 , sinHuntWindow.right , top+80 );
+	text = !AutoHunt_Active() ? "Pausada" : village ? "Ligada: come\347a ao sair da cidade" : "Ca\347ando";
+	sinNoticeLabel( hdc , &rc , text , AutoHunt_Active() ? RGB(150,230,130) : RGB(200,196,188) );
+	for( cnt=0;cnt<HUNT_POTS;cnt++ ) {
+		SetTextColor( hdc , RGB(228,228,232) );
+		dsTextLineOut( hdc , left+28 , sinHuntBack[cnt].top+4 , name[cnt] , lstrlen(name[cnt]) );
+		SetRect( &rc , sinHuntBack[cnt].right , sinHuntBack[cnt].top , sinHuntNext[cnt].left , sinHuntBack[cnt].bottom );
+		if ( AutoHunt_Pot( cnt ) ) wsprintf( szBuff , "abaixo de %d%%" , AutoHunt_Pot( cnt ) );
+		else lstrcpy( szBuff , "desligada" );
+		sinNoticeLabel( hdc , &rc , szBuff , RGB(255,240,210) );
+		sinNoticeButtonLabel( hdc , &sinHuntBack[cnt] , "<" );
+		sinNoticeButtonLabel( hdc , &sinHuntNext[cnt] , ">" );
+	}
+	SetRect( &rc , left , top+178 , sinHuntWindow.right , top+200 );
+	sinNoticeLabel( hdc , &rc , "As po\347\365es s\343o usadas enquanto a ca\347a est\341 ligada." , RGB(170,166,158) );
+	sinNoticeButtonLabel( hdc , &sinHuntGo , AutoHunt_Active() ? "PAUSAR" : "INICIAR" );
+	sinNoticeButtonLabel( hdc , &sinHuntOk , "FECHAR" );
+	sinNoticeButtonLabel( hdc , &sinHuntCross , "X" );
+	lpDDSBack->ReleaseDC( hdc );
+	dsDrawOffsetArray = OldArray;
+}
+#endif
+
 // ---- the Premium Shop: items sold for the character's gold. The server owns the list, the
 // prices (premium.txt beside server.ini) and the sale (SrcServer\OnSever.cpp rsRecvPtShop).
 #define	SHOP_NAME		"Premium Shop"
@@ -847,7 +939,7 @@ static void sinShopDraw()
 // Q and the quest button on the bottom bar
 void sinQuest_Show()
 {
-	sinNoticeOpen = sinOptionOpen = sinShopOpen = 0;
+	sinNoticeOpen = sinOptionOpen = sinShopOpen = sinHuntOpen = 0;
 	sinQuestShow();
 }
 
@@ -856,11 +948,15 @@ static void sinCornerDraw()
 	HDC		hdc;
 	int		w1 , w2 , w , x , y , OldArray;
 
-	if ( sinNoticeOpen || sinOptionOpen || sinShopOpen || sinQuestOpen ) return;
+	if ( sinNoticeOpen || sinOptionOpen || sinShopOpen || sinQuestOpen || sinHuntOpen ) return;
 	lpDDSBack->GetDC( &hdc );
 	SelectObject( hdc , sinBoldFont );
 	w1 = sinNoticeWidth( hdc , NOTICE_NAME , lstrlen(NOTICE_NAME) )+24;
 	w2 = sinNoticeWidth( hdc , SHOP_NAME , lstrlen(SHOP_NAME) )+24;
+#ifdef PT_WEB
+	w = sinNoticeWidth( hdc , HUNT_NAME , lstrlen(HUNT_NAME) )+24;
+	if ( w>w2 ) w2 = w;
+#endif
 	lpDDSBack->ReleaseDC( hdc );
 
 	// top right, stacked, just left of the target's portrait (playmain.cpp DrawEachPlayer: its
@@ -876,11 +972,19 @@ static void sinCornerDraw()
 	dsDrawOffsetArray = dsARRAY_TOP;
 	if ( sinNoticeCount>0 ) sinNoticeSkin( &sinNoticeCorner );
 	sinNoticeSkin( &sinShopCorner );
+#ifdef PT_WEB
+	SetRect( &sinHuntCorner , x , sinShopCorner.bottom+4 , x+w , sinShopCorner.bottom+4+NOTICE_BUTTON_H );
+	sinNoticeSkin( &sinHuntCorner );
+#endif
 	lpDDSBack->GetDC( &hdc );
 	SelectObject( hdc , sinBoldFont );
 	SetBkMode( hdc , TRANSPARENT );
 	if ( sinNoticeCount>0 ) sinNoticeButtonLabel( hdc , &sinNoticeCorner , NOTICE_NAME );
 	sinNoticeButtonLabel( hdc , &sinShopCorner , SHOP_NAME );
+#ifdef PT_WEB
+	if ( AutoHunt_Active() ) sinNoticeLabel( hdc , &sinHuntCorner , HUNT_NAME , RGB(150,230,130) );		// green: hunting
+	else sinNoticeButtonLabel( hdc , &sinHuntCorner , HUNT_NAME );
+#endif
 	lpDDSBack->ReleaseDC( hdc );
 	dsDrawOffsetArray = OldArray;
 }
@@ -943,7 +1047,7 @@ int sinMapShow()
 		return TRUE;
 	}
 	if ( !EM_ASM_INT({ return window.ptGuide ? 1 : 0; }) || !sinMapSend() ) return FALSE;
-	sinNoticeOpen = sinOptionOpen = sinShopOpen = sinQuestOpen = 0;
+	sinNoticeOpen = sinOptionOpen = sinShopOpen = sinQuestOpen = sinHuntOpen = 0;
 	sinMapOpen = 1;
 	return TRUE;
 }
@@ -968,6 +1072,7 @@ static void sinMapDraw()
 	result = EM_ASM_INT({ return window.ptGuide.frame( $0 , $1 , $2 ); } ,
 		lpCurPlayer->pX>>FLOATNS , lpCurPlayer->pZ>>FLOATNS , lpCurPlayer->Angle.y&ANGCLIP );
 	if ( result!=1 ) sinMapOpen = 0;
+	if ( result==3 ) AutoWalk_Start( EM_ASM_INT({ return window.ptGuide.goal[0]; }) , EM_ASM_INT({ return window.ptGuide.goal[1]; }) );		// "Ir ate aqui"
 	if ( result==2 ) SetFullZoomMap( 1 );		// "Mapa-mundi"
 }
 #else
@@ -976,7 +1081,7 @@ int sinMapShow() { return FALSE; }
 
 int sinNotice_Open()
 {
-	return sinShopOpen || sinOptionOpen || sinQuestOpen || (sinNoticeCount>0 && sinNoticeOpen);
+	return sinShopOpen || sinOptionOpen || sinQuestOpen || sinHuntOpen || (sinNoticeCount>0 && sinNoticeOpen);
 }
 
 int sinNotice_KeyDown( int key )
@@ -984,6 +1089,10 @@ int sinNotice_KeyDown( int key )
 #ifdef PT_WEB
 	if ( sinMapOpen && !sinNotice_Open() && key==VK_ESCAPE ) {
 		sinMapClose();
+		return TRUE;
+	}
+	if ( AutoWalk_Active() && !sinNotice_Open() && key==VK_ESCAPE ) {
+		AutoWalk_Cancel();
 		return TRUE;
 	}
 #endif
@@ -1001,6 +1110,10 @@ int sinNotice_KeyDown( int key )
 		else if ( key==VK_ESCAPE || key==VK_RETURN ) sinShopOpen = 0;
 		if ( key==VK_LEFT || key==VK_PRIOR ) sinShopTurn( -1 );
 		if ( key==VK_RIGHT || key==VK_NEXT ) sinShopTurn( 1 );
+		return TRUE;
+	}
+	if ( sinHuntOpen ) {
+		if ( key==VK_ESCAPE || key==VK_RETURN ) sinHuntOpen = 0;
 		return TRUE;
 	}
 	if ( sinOptionOpen ) {
@@ -1056,6 +1169,16 @@ int sinNotice_LButtonDown()
 		sinOptionClick();
 		return TRUE;
 	}
+#ifdef PT_WEB
+	if ( sinHuntOpen ) {
+		sinHuntClick();
+		return TRUE;
+	}
+	if ( !sinNoticeOpen && sinNoticeInside( &sinHuntCorner ) ) {
+		sinHuntOpen = 1;
+		return TRUE;
+	}
+#endif
 	if ( !sinNoticeOpen && sinNoticeInside( &sinShopCorner ) ) {
 		sinShopShow();
 		return TRUE;
@@ -1297,6 +1420,9 @@ void sinDraw()
 #endif
 	sinCornerDraw();
 	sinNoticeDraw();
+#ifdef PT_WEB
+	sinHuntDraw();
+#endif
 	sinOptionDraw();
 	sinShopDraw();
 	sinQuestMiniDraw();

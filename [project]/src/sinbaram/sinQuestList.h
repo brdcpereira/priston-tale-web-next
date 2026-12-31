@@ -352,7 +352,7 @@ static int sinQuestMiniShown()
 {
 	extern int DispInterface;
 
-	if ( !DispInterface || sinQuestOpen || sinNoticeOpen || sinOptionOpen || sinShopOpen || !InterfaceParty.QuestPanelOpen() )
+	if ( !DispInterface || sinQuestOpen || sinHuntOpen || sinNoticeOpen || sinOptionOpen || sinShopOpen || !InterfaceParty.QuestPanelOpen() )
 		return FALSE;
 	SetRect( &sinQuestMore , WinSizeX-165 , WinSizeY-219 , WinSizeX-35 , WinSizeY-219+NOTICE_BUTTON_H );
 	return TRUE;
