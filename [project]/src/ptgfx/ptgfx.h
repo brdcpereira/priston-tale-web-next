@@ -158,6 +158,8 @@ BOOL PtGfx_ResizeBackBuffer( int gw, int gh, int pw, int ph );
 // A whole picture (e.g. a loading screen) onto the back buffer, as big as fits with its
 // shape kept, centred, smoothly scaled at the GPU size (ptgfx_surface.cpp).
 void PtGfx_DrawImageFit( LPDIRECTDRAWSURFACE4 lpSrc );
+// The whole picture into a rectangle of the back buffer (game pixels), as smoothly scaled.
+void PtGfx_DrawImageRect( LPDIRECTDRAWSURFACE4 lpSrc, const RECT *lpDst );
 
 // TRUE: the Blts onto the back buffer that follow are scaled with a smooth filter instead of
 // nearest (large art stretched to the window, e.g. the full map). Call with FALSE afterwards.

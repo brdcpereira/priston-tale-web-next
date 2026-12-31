@@ -491,18 +491,20 @@ void sinOptionDraw()
 #define	HUNT_NAME		"Auto Ca\347a (Beta)"
 #define	HUNT_TABS		3
 #define	HUNT_ROWS		16				// as many as the learned skills, at the most
-#define	HUNT_ROW_H		25
+#define	HUNT_ROW_H		25				// a skill's row is as high as fits, up to HUNT_ICON_H: it has the skill's picture
+#define	HUNT_ICON_H		36
 static int	sinHuntOpen = 0;
 #ifdef PT_WEB
 enum { HUNT_TAB_SKILL , HUNT_TAB_SAFE , HUNT_TAB_DROP };
 static int	sinHuntTab = HUNT_TAB_SKILL , sinHuntCount = 0;
 static int	sinHuntRow[HUNT_ROWS];		// the skill, potion or kind of item of each row
+static RECT	sinHuntIcon[HUNT_ROWS];		// the skill's picture
 static RECT	sinHuntCorner , sinHuntWindow , sinHuntCross , sinHuntGo , sinHuntOk;
 static RECT	sinHuntPage[HUNT_TABS] , sinHuntBack[HUNT_ROWS] , sinHuntNext[HUNT_ROWS];
 
 static void sinHuntLayout()
 {
-	int cnt , x , y , w = 480 , h , rows;
+	int cnt , x , y , w = 480 , h , row = HUNT_ROW_H , top;
 
 	sinHuntCount = 0;
 	if ( sinHuntTab==HUNT_TAB_SKILL ) {			// the attacks, then the buffs
@@ -516,8 +518,14 @@ static void sinHuntLayout()
 		sinHuntCount = sinHuntTab==HUNT_TAB_SAFE ? HUNT_POTS : HUNT_DROPS;
 		for( cnt=0;cnt<sinHuntCount;cnt++ ) sinHuntRow[cnt] = cnt;
 	}
-	rows = sinHuntCount>HUNT_DROPS ? sinHuntCount : HUNT_DROPS;
-	h = 116+rows*HUNT_ROW_H+68;
+	if ( sinHuntTab==HUNT_TAB_SKILL && sinHuntCount ) {
+		row = (WinSizeY-8-116-68)/sinHuntCount;
+		if ( row>HUNT_ICON_H ) row = HUNT_ICON_H;
+		if ( row<HUNT_ROW_H ) row = HUNT_ROW_H;
+	}
+	h = sinHuntCount*row;
+	if ( h<HUNT_DROPS*HUNT_ROW_H ) h = HUNT_DROPS*HUNT_ROW_H;
+	h += 116+68;
 	x = (WinSizeX-w)/2;
 	y = (WinSizeY-h)/2;
 	SetRect( &sinHuntWindow , x , y , x+w , y+h );
@@ -525,8 +533,10 @@ static void sinHuntLayout()
 	for( cnt=0;cnt<HUNT_TABS;cnt++ )
 		SetRect( &sinHuntPage[cnt] , x+24+cnt*146 , y+56 , x+24+cnt*146+140 , y+56+NOTICE_BUTTON_H );
 	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
-		SetRect( &sinHuntBack[cnt] , x+w-232 , y+112+cnt*HUNT_ROW_H , x+w-204 , y+112+cnt*HUNT_ROW_H+NOTICE_BUTTON_H );
-		SetRect( &sinHuntNext[cnt] , x+w-52 , y+112+cnt*HUNT_ROW_H , x+w-24 , y+112+cnt*HUNT_ROW_H+NOTICE_BUTTON_H );
+		top = y+112+cnt*row+(row-HUNT_ROW_H)/2;
+		SetRect( &sinHuntBack[cnt] , x+w-232 , top , x+w-204 , top+NOTICE_BUTTON_H );
+		SetRect( &sinHuntNext[cnt] , x+w-52 , top , x+w-24 , top+NOTICE_BUTTON_H );
+		SetRect( &sinHuntIcon[cnt] , x+24 , y+111+cnt*row , x+24+(row-2)*49/46 , y+111+cnt*row+row-2 );	// the picture is 49x46
 	}
 	SetRect( &sinHuntGo , WinSizeX/2-170 , y+h-35 , WinSizeX/2-10 , y+h-35+NOTICE_BUTTON_H );
 	SetRect( &sinHuntOk , WinSizeX/2+10 , y+h-35 , WinSizeX/2+170 , y+h-35+NOTICE_BUTTON_H );
@@ -560,11 +570,8 @@ static COLORREF sinHuntText( int row , char *name , char *value )
 
 	if ( sinHuntTab==HUNT_TAB_SKILL ) {
 		use = AutoHunt_SkillUse( index );
-		lstrcpy( name , sinSkill.UseSkill[index].sSkillName );
-		if ( AutoHunt_SkillKind( index )==HUNT_SKILL_BUFF ) {
-			lstrcat( name , " (buff)" );
-			lstrcpy( value , use ? "manter ativo" : "desligado" );
-		}
+		lstrcpy( name , sinSkill.UseSkill[index].Skill_Info.SkillName );	// as the skill window; sSkillName is the table's, in Korean
+		if ( AutoHunt_SkillKind( index )==HUNT_SKILL_BUFF ) lstrcpy( value , use ? "manter buff ativo" : "buff desligado" );
 		else if ( use>1 ) wsprintf( value , "%d monstros ou mais" , use );
 		else lstrcpy( value , use ? "sempre" : "desligada" );
 	}
@@ -610,6 +617,7 @@ static void sinHuntDraw()
 	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
 		sinNoticeSkin( &sinHuntBack[cnt] );
 		sinNoticeSkin( &sinHuntNext[cnt] );
+		if ( sinHuntTab==HUNT_TAB_SKILL ) PtGfx_DrawImageRect( cSkill.lpSkillButton[sinHuntRow[cnt]] , &sinHuntIcon[cnt] );
 	}
 	sinNoticeSkin( &sinHuntGo );
 	sinNoticeSkin( &sinHuntOk );
@@ -630,7 +638,7 @@ static void sinHuntDraw()
 	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
 		Color = sinHuntText( cnt , szName , szValue );
 		SetTextColor( hdc , RGB(228,228,232) );
-		dsTextLineOut( hdc , left+28 , sinHuntBack[cnt].top+4 , szName , lstrlen(szName) );
+		dsTextLineOut( hdc , sinHuntTab==HUNT_TAB_SKILL ? sinHuntIcon[cnt].right+8 : left+28 , sinHuntBack[cnt].top+4 , szName , lstrlen(szName) );
 		SetRect( &rc , sinHuntBack[cnt].right , sinHuntBack[cnt].top , sinHuntNext[cnt].left , sinHuntBack[cnt].bottom );
 		sinNoticeLabel( hdc , &rc , szValue , Color );
 		sinNoticeButtonLabel( hdc , &sinHuntBack[cnt] , "<" );

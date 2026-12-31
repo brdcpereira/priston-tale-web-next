@@ -325,6 +325,15 @@ GLuint PtSurface::GetGLTexture()
 	return m_GLTex;
 }
 
+void PtSurface::MakeMips()
+{
+	if ( m_bAutoMips ) return;
+	PTPERF_TIME( PTP_UPLOAD );
+	glTexParameteri( GL_TEXTURE_2D, 0x813D /*GL_TEXTURE_MAX_LEVEL*/, 1000 );
+	glGenerateMipmap( GL_TEXTURE_2D );
+	m_bAutoMips = TRUE;
+}
+
 // Mip levels for the scenery. The game only loads its own (_mm1.bmp...) for textures under
 // 512, and few have them: the GPU makes the rest, once per upload. Only opaque textures:
 // averaging a cut-out one (leaves, fences) would thin it out with distance.
@@ -332,12 +341,7 @@ BOOL PtSurface::SceneMips()
 {
 	if ( m_pAttached ) return TRUE;
 	if ( !g_PtSceneFilter || m_Format.mask[3] || m_bHasSrcKey || m_FBO || !IsTextureCap() || !m_GLTex ) return FALSE;
-	if ( !m_bAutoMips ) {
-		PTPERF_TIME( PTP_UPLOAD );
-		glTexParameteri( GL_TEXTURE_2D, 0x813D /*GL_TEXTURE_MAX_LEVEL*/, 1000 );
-		glGenerateMipmap( GL_TEXTURE_2D );
-		m_bAutoMips = TRUE;
-	}
+	MakeMips();
 	return TRUE;
 }
 
@@ -1046,6 +1050,23 @@ void PtGfx_Draw2DQuad( GLuint tex, int texW, int texH, const RECT &src, const RE
 
 void PtGfx_Smooth2D( BOOL bOn ) { s_2DSmooth = bOn; }
 
+// a whole picture into dst of the back buffer (bPhys: its GPU pixels, else game pixels)
+static void DrawSmooth( PtSurface *s, PtSurface *b, const RECT &dst, BOOL bPhys )
+{
+	RECT src = { 0, 0, s->Width(), s->Height() };
+	GLuint tex = s->GetGLTexture();
+	glBindTexture( GL_TEXTURE_2D, tex );
+	s->MakeMips();
+	PtSurface *pOld = g_PtGL.pRenderTarget;
+	PtGfx_BindRenderTarget( b );
+	s_2DSmooth = TRUE;
+	PtGfx_Draw2DQuad( tex, s->Width(), s->Height(), src, dst, FALSE, TRUE, FALSE, bPhys );
+	s_2DSmooth = FALSE;
+	g_PtStats.Blits++;
+	PtGfx_BindRenderTarget( pOld );
+	b->m_bGPUNewer = TRUE;
+}
+
 // ptgfx.h: a whole picture onto the back buffer, as big as fits (aspect kept, centred), in
 // the GPU's own pixels and smoothly scaled - the loading screens are 1920x1280 and the old
 // code showed only their top-left 800x600.
@@ -1057,20 +1078,14 @@ void PtGfx_DrawImageFit( LPDIRECTDRAWSURFACE4 lpSrc )
 	if ( iw<=0 || ih<=0 || pw<=0 || ph<=0 ) return;
 	int w = pw, h = (int)( (long long)ih*pw/iw );
 	if ( h>ph ) { h = ph; w = (int)( (long long)iw*ph/ih ); }
-	RECT src = { 0, 0, iw, ih };
 	RECT dst = { (pw-w)/2, (ph-h)/2, (pw-w)/2 + w, (ph-h)/2 + h };
-	GLuint tex = s->GetGLTexture();
-	glBindTexture( GL_TEXTURE_2D, tex );
-	glTexParameteri( GL_TEXTURE_2D, 0x813D /*GL_TEXTURE_MAX_LEVEL*/, 1000 );
-	glGenerateMipmap( GL_TEXTURE_2D );
-	PtSurface *pOld = g_PtGL.pRenderTarget;
-	PtGfx_BindRenderTarget( b );
-	s_2DSmooth = TRUE;
-	PtGfx_Draw2DQuad( tex, iw, ih, src, dst, FALSE, TRUE, FALSE, TRUE );
-	s_2DSmooth = FALSE;
-	g_PtStats.Blits++;
-	PtGfx_BindRenderTarget( pOld );
-	b->m_bGPUNewer = TRUE;
+	DrawSmooth( s, b, dst, TRUE );
+}
+
+void PtGfx_DrawImageRect( LPDIRECTDRAWSURFACE4 lpSrc, const RECT *lpDst )
+{
+	PtSurface *b = g_PtGL.pBack;
+	if ( lpSrc && b && b->m_FBO && g_PtGL.bContext ) DrawSmooth( (PtSurface *)lpSrc, b, *lpDst, FALSE );
 }
 
 //////////////////////////////////////////////////////////////////////////////

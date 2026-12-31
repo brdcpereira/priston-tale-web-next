@@ -109,6 +109,7 @@ public:
 
 	BOOL	Create( DDSURFACEDESC2 *lpDesc, PtSurfaceKind kind );
 	GLuint	GetGLTexture();						// uploads if dirty
+	void	MakeMips();							// mip levels made by the GPU, once per upload (texture bound)
 	BOOL	SceneMips();						// after GetGLTexture, texture bound: TRUE = it has mip levels to use
 	BOOL	MakeRenderTarget();					// FBO for SetRenderTarget
 	void	ReadBackFromGPU();					// GPU -> CPU copy
