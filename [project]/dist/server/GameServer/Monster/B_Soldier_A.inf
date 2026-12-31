@@ -6,6 +6,7 @@
 
 *ÀÌ¸§			"º¸½º ¸®Ä«¸£ÅÙ ¹Îº´´ë"
 *Name			"Boss ricarten militia"
+*E_NAME			"Chefe da Milícia de Ricarten"
 
 *·¹º§			79
 
@@ -102,3 +103,4 @@
 
 *¿¬°áÆÄÀÏ	"name\B_Soldier_A.zhoon"
 
+*E_NAME		"Chefe da Milícia de Ricarten"

@@ -6,6 +6,7 @@
 
 *ÀÌ¸§			"ÀúÁÖ ¹ŞÀº ¹Îº´"
 *Name			"Course ricarten militia"
+*E_NAME			"Milícia Maldita"
 
 *·¹º§			65
 
@@ -101,3 +102,4 @@
 
 *¿¬°áÆÄÀÏ	"name\B_Soldier_A.zhoon"
 
+*E_NAME		"Milícia Maldita"

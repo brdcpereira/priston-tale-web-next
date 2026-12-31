@@ -76,6 +76,8 @@ def monsters(server):
         name = ''
         if linked in names:
             name = value(open(names[linked], encoding='cp1252', errors='replace').read(), 'E_NAME')
+        # no linked file: the server takes the name from the monster file itself
+        name = name or value(open(path, encoding='cp1252', errors='replace').read(), 'E_NAME')
         level = re.match(r'\d+', value(data, '레벨'))
         out[value(data, '이름')] = (name or value(data, 'Name'), int(level.group()) if level else 0)
     return out

@@ -6,6 +6,7 @@
 
 *이름			"저주 받은 경비병"
 *Name			"Course ricarten guard"
+*E_NAME			"Guarda Maldito de Ricarten"
 
 *레벨			65
 
@@ -103,3 +104,4 @@
 
 *연결파일	"name\B_Soldier_B.zhoon"
 
+*E_NAME		"Guarda Maldito de Ricarten"

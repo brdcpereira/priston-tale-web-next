@@ -4,6 +4,7 @@
 
 *이름			"스프린1"
 *Name			"Sprin"
+*E_NAME			"Sprin"
 
 
 *레벨			112
@@ -108,3 +109,4 @@
 
 *연결파일	"name\112_Sprin1.zhoon"
 
+*E_NAME		"Sprin"

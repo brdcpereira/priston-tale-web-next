@@ -5,6 +5,7 @@
 
 *이름			"구르콥"
 *Name			"Gurkob2"
+*E_NAME			"Gurkob"
 //*구별코드		109
 
 *레벨			119
@@ -115,3 +116,4 @@
 *아이템 	1		ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 
 
 *연결파일	"name\119_Gurkob2.zhoon"
+*E_NAME		"Gurkob"

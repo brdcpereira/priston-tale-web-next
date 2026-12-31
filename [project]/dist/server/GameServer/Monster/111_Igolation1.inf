@@ -4,6 +4,7 @@
 
 *이름			"이골라티온1"
 *Name			"Igolation"
+*E_NAME			"Igolation"
 
 
 *레벨			111
@@ -107,3 +108,4 @@
 
 *연결파일	"name\111_Igolation1.zhoon"
 
+*E_NAME		"Igolation"

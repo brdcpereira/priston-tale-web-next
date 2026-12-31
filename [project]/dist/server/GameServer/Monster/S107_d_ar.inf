@@ -4,6 +4,7 @@
 
 *이름			" 아처의 원혼 "
 *Name			" Revived Archer "
+*E_NAME			"Arqueira Revivida"
 //*구별코드		49
 
 *레벨			107
@@ -109,3 +110,4 @@
 *연결파일	"name\S107_d_ar.zhoon"
 
 
+*E_NAME		"Arqueira Revivida"

@@ -6,6 +6,7 @@
 
 *이름			"보스 블레스왕국 경비대"
 *Name			"Boss bless royal guard"
+*E_NAME			"Chefe da Guarda Real de Bless"
 
 *레벨			79
 
@@ -106,3 +107,4 @@
 
 *연결파일	"name\B_Soldier_C.zhoon"
 
+*E_NAME		"Chefe da Guarda Real de Bless"

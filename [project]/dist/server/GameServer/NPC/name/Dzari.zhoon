@@ -1,4 +1,6 @@
 //Dzari.npc
 
-*E_NAME		"Princess Dzari"
+*E_NAME		"Princesa Dzari"
 
+*E_CHAT		"Sou Dzari, princesa do povo lagarto. Vim a Pillai em paz."
+*E_CHAT		"Os meus irmãos esqueceram a honra. Se os encontrar, tenha cuidado."

@@ -6,6 +6,7 @@
 
 *이름			"   퓨리   "
 *Name			"Fury"
+*E_NAME			"Fury"
 
 *레벨			120
 
@@ -108,3 +109,4 @@
 
 *연결파일	"name\Fury4.zhoon"
 
+*E_NAME		"Fury"

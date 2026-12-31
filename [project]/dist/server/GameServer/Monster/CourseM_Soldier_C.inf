@@ -6,6 +6,7 @@
 
 *이름			"저주 받은 수호병"
 *Name			"Course bless royal guard"
+*E_NAME			"Guarda Maldito de Bless"
 
 *레벨			65
 
@@ -105,3 +106,4 @@
 
 *연결파일	"name\B_Soldier_C.zhoon"
 
+*E_NAME		"Guarda Maldito de Bless"

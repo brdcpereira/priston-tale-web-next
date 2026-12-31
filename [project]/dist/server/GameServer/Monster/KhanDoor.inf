@@ -5,6 +5,7 @@
 
 *이름			"도어"
 *Name			"Khan Door"
+*E_NAME			"Porta de Khan"
 
 *레벨			100
 
@@ -113,3 +114,4 @@
 
 *연결파일	"name\KhanDoor.zhoon"
 
+*E_NAME		"Porta de Khan"

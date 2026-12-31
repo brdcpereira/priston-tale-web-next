@@ -5,6 +5,7 @@
 
 *이름			"쇼거스"
 *Name			"Shogoth2"
+*E_NAME			"Shogoth"
 //*구별코드		111
 
 *레벨			122
@@ -116,3 +117,4 @@
 *아이템 	1		ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 
 
 *연결파일	"name\122_Shogoth2.zhoon"
+*E_NAME		"Shogoth"

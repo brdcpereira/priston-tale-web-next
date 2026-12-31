@@ -4,6 +4,7 @@
 
 *이름			"언데드 메이플1"
 *Name			"Undead Maple"
+*E_NAME			"Bordo Morto-Vivo"
 
 
 *레벨			115
@@ -112,3 +113,4 @@
 
 *연결파일	"name\115_Undead Maple1.zhoon"
 
+*E_NAME		"Bordo Morto-Vivo"

@@ -5,6 +5,7 @@
 
 *이름			"샤틀라"
 *Name			"Sathla2"
+*E_NAME			"Sathla"
 //*구별코드		110
 
 *레벨			124
@@ -115,3 +116,4 @@
 
 
 *연결파일	"name\124_Sathla2.zhoon"
+*E_NAME		"Sathla"

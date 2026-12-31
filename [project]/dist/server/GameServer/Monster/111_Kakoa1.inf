@@ -4,6 +4,7 @@
 
 *이름			"카코아1"
 *Name			"Kakoa"
+*E_NAME			"Kakoa"
 
 
 *레벨			111
@@ -107,3 +108,4 @@
 
 *연결파일	"name\111_Kakoa1.zhoon"
 
+*E_NAME		"Kakoa"

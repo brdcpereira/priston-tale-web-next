@@ -5,6 +5,7 @@
 
 *이름			"쿤"
 *Name			"Koon2"
+*E_NAME			"Koon"
 //*구별코드		108
 
 *레벨			120
@@ -116,3 +117,4 @@
 *아이템 	1		ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 
 
 *연결파일	"name\120_Koon2.zhoon"
+*E_NAME		"Koon"

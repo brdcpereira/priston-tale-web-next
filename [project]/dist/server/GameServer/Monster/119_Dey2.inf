@@ -4,6 +4,7 @@
 
 *이름			"데이"
 *Name			"Dey2"
+*E_NAME			"Dey"
 
 *레벨			119
 
@@ -112,3 +113,4 @@
 *아이템 	1		ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 ec105 ec106 ec107 
 
 *연결파일	"name\119_Dey2.zhoon"
+*E_NAME		"Dey"

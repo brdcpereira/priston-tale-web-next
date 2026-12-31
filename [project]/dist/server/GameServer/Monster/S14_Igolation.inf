@@ -4,6 +4,7 @@
 
 *이름			"이골라티온"
 *Name			"Igolation"
+*E_NAME			"Igolation"
 
 
 *레벨			111
@@ -107,3 +108,4 @@
 *추가아이템	20	pr108
 
 *연결파일	"name\S14_Igolation.zhoon"
+*E_NAME		"Igolation"
