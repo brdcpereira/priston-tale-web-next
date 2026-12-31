@@ -1,3 +1,9 @@
+Update 1.0.38
+Premium Shop
+- Janela maior: roupas e trajes aparecem inteiros
+- Passe o mouse em cima de um item para ver o que ele faz
+- Filtro por duracao: 1 hora, 3 horas, 1 dia, 7 dias e 30 dias
+
 Update 1.0.37
 Personagens
 - Gravacao mais segura de personagens, contas e armazem, com copia de reserva
@@ -13,6 +19,251 @@ Jogo
 - Opcao Limite de FPS, e jogo mais leve no Mac
 - Aba escondida nao derruba mais a conexao
 - Configuracoes e avisos em portugues
+
+Update 1.0.36
+Mapas
+- Ir ate la: escolha outro mapa no Mapa do Mundo e o personagem vai andando, passando pelas saidas e portais
+- Ponte entre o Jardim da Liberdade e o Refugio dos Antigos: agora da para atravessar
+Premium Shop
+- Botao DISTRIBUIDOR: receba seus itens de qualquer lugar
+Monstros
+- Dano dos monstros ate o nivel 40 revisto para todas as classes
+NPCs
+- Molly, Cuepy e Hopy nao vendem mais trajes: agora somente na Premium Shop
+
+Update 1.0.35
+Auto Caca
+- Habilidades com o nome certo, em portugues
+- Icone de cada magia na lista
+
+Update 1.0.34
+NPCs
+- Dos e Bellia sairam de Pillai e Ricarten: as funcoes que prometiam nao existem
+
+Update 1.0.33
+Graficos
+- Chao e paredes ao longe mais nitidos e sem cintilar
+- Texturas novas carregam com menos engasgo
+- Opcao Cenario ao longe nas configuracoes
+
+Update 1.0.32
+Monstros
+- Nomes em portugues
+NPCs
+- Guarda de Eura, Stella e Princesa Dzari corrigidos
+Mensagens
+- Cla, arena SOD e bencao das ajudantes em portugues
+
+Update 1.0.31
+Core azul
+- Mapas em portugues, com o nivel exigido de cada um
+NPCs
+- Janelas de conversa, missoes, teleporte e ajuda do cla em portugues
+
+Update 1.0.30
+Auto Caca (Beta)
+- Habilidades: escolha as magias usadas na caca, com quantos monstros por perto cada uma sai, e os buffs que ficam ativos
+- Seguranca: pocoes automaticas de HP, RES e MANA
+- Drops: escolha o que coletar: gold, pocoes, armas, acessorios, sheltoms, cristais e outros. Com a bolsa cheia, coleta so gold
+
+Update 1.0.29
+Mapa Guia
+- Setas de saida no lugar exato da passagem e apontando para a area vizinha
+- Saida falsa de Pillai removida
+- Nome do NPC colado no icone, para nao parecer que ele esta em outro lugar
+- Saidas aparecem tambem ao ver outras regioes pelo Mapa do Mundo
+
+Update 1.0.28
+Mapa
+- Ir ate aqui: clique no Mapa Guia (M) e o personagem anda ate la desviando dos obstaculos. ESC cancela
+Auto Caca (Beta)
+- Botao novo abaixo do Premium Shop: Iniciar e Pausar a caca com o ataque normal
+- Pocoes automaticas de HP, RES e MANA, com a porcentagem que voce escolher
+
+Update 1.0.27
+Mapas
+- Todos os mapas e cidades redesenhados no Mapa Guia, no mesmo estilo de Navisko
+
+Update 1.0.26
+Mouse
+- A seta do jogo aparece tambem no menu X, no Mapa Guia e no Mapa do Mundo
+
+Update 1.0.25
+Menu X
+- Placas refeitas com a arte original do jogo
+
+Update 1.0.24
+Mapa do Mundo
+- Mapa novo com zoom, busca, niveis, monstros e chefes
+- Horario da proxima aparicao dos chefes
+Menu X
+- Placas de madeira: Atualizar Jogo, Personagens, Configuracoes, Ajuda e Sair
+
+Update 1.0.23
+Mapa
+- Navisko com traco a tinta, serras e papel antigo
+- Janela do Mapa Guia com moldura, botoes e legenda novos
+- Lojas e servicos com nome por funcao
+
+Update 1.0.22
+Mapa
+- Navisko redesenhada, com traco nitido
+- Icones e nomes novos no Mapa Guia
+Skills
+- Tier 5 desligado por enquanto
+
+Update 1.0.21
+Mapa
+- Tecla M abre o Mapa Guia: desenho em pergaminho, NPCs, saidas e grupo
+Itens premium
+- Tempo restante agora em horas e minutos
+Lojas dos NPCs
+- Sem runas, fogos e Unknown Key
+
+Update 1.0.20
+Premium Shop
+- Icones dos itens voltaram a ficar nitidos
+Lojas dos NPCs
+- Sheltoms: so no Mascate de Sheltoms, em Pillai
+- Teleport Core e tinturas de cabelo: so na Premium Shop
+- Pocoes de mana a venda em Ricarten, Pillai e Navisko
+
+Update 1.0.19
+Interface
+- Updates e Suporte e Premium Shop no alto, a direita
+Premium Shop
+- Saldo em destaque e quantidade por categoria
+- Cartao com nome, duracao e preco separados
+
+Update 1.0.18
+Mapa
+- Mar dos mapas ficou liso e sem bordas em degrau
+Quests
+- Mini menu subiu e nao cobre mais o minimapa
+
+Update 1.0.17
+Mapa
+- Tecla M abre o mapa da area atual em tamanho grande
+- Mostra o personagem e o grupo; botao Mapa-mundi
+Quests
+- Mini menu: nomes e textos nao saem mais do painel
+
+Update 1.0.16
+Quests
+- Mini menu de quests no canto voltou
+- Botao Expandir abre a janela com todas as quests
+Premium Shop
+- Contas novas voltam a receber as compras
+
+Update 1.0.15
+Trajes
+- Vestir um traje abre a pagina de trajes e o personagem ja aparece com ele
+- Soltar o traje na area da armadura veste
+- Seta para cima ou T alterna entre traje e armadura
+
+Update 1.0.14
+Quests
+- Nova janela de quests (tecla Q) com todas as quests em portugues
+- Detalhes, progresso e o que falta para liberar
+- Filtros Todas, Pendentes e Concluidas
+
+Update 1.0.13
+Premium Shop
+- Cristais, roupas de 1, 7 e 30 dias e Speed Boots
+- Cores para Ricarten, Navisko e Pillai
+Experiencia
+- Abaixo do nivel 40 a experiencia e 6 vezes maior (monstro ate 10 niveis acima)
+Monstros
+- Monstros ate o nivel 55 com 30% menos vida e ataque
+Personagem novo
+- Comeca com 200k de ouro e Speed Boots de 1 hora (nivel 10)
+
+Update 1.0.12
+Drops
+- Aneis e amuletos +2, aneis de chefes, Verus Staff e pocoes especiais agora caem
+- 4 chefes que nao deixavam nada voltaram a dar ouro
+- Grupos raros de itens agora podem cair
+- Ouro em grupo dividido so entre quem esta perto
+- Chefes da meia-noite agora aparecem
+Monstros e dano
+- Ataque em area de chefes funciona mesmo quando provocados
+- Monstro provocado nao fica mais travado
+- Acerto dos monstros, defesas e absorcoes corrigidos
+- Dano das passivas nao e mais cortado
+- PK geral respeita as areas proibidas
+Skills
+- Alas, Advent Migal, Advent Midranda e Hard Training valem para o grupo
+- Distortion, Avenging Crash, Vengeance, Perforation e Valhalla corrigidos
+Itens
+- Correcoes para nao perder item ou ouro na loja pessoal, mix, aging e itens premium
+- Cla com ouro no cofre nao pode ser desfeito
+Geral
+- Mensagens do servidor em portugues
+- Premium Shop mostra precos em k e kk
+
+Update 1.0.11
+Tela de personagens
+- Corrigida a trava ao passar o mouse ou selecionar o personagem
+
+Update 1.0.10
+Traducoes
+- Monstros que apareciam em coreano agora tem nome em ingles
+- Nomes dos mapas sem coreano
+- Itens premium com nome em portugues no inventario
+- Caixa dos bonus ativos nao corta mais o texto
+Itens premium
+- Fogos de artificio agora soltam os fogos
+- Textos dos bonus de pet, super presa e stamina corrigidos
+Distribuidor de Itens
+- Responder Nao passa para o proximo item
+
+Update 1.0.9
+Experiencia
+- Muita EXP na mesma sessao nao desconecta mais nem perde progresso
+- Monstros muito fortes nao tiram mais EXP
+- Grupo: quem esta muito longe nao conta mais como perto
+- EXP recebida pelo Distribuidor nao atrapalha o salvamento
+- Da para subir varios niveis de uma vez
+- Bonus da Phoenix Pet termina junto com o pet; pacotes dao o bonus mostrado
+- Item premium nao e gasto quando o bonus ja esta ativo
+Grafico
+- Icones e janelas em cores completas
+- Aviso para recarregar se o navegador perder o video do jogo
+Loja
+- Fogos retirados (nao tinham efeito)
+
+Update 1.0.8
+Mapa (tecla M)
+- Mapa da area atual em alta resolucao, com a posicao do personagem e do grupo
+- Mapa do mundo mais nitido, em cores completas
+- Tamanho e cliques corretos apos redimensionar a janela ou usar tela cheia
+
+Update 1.0.7
+Premium Shop
+- Todos os itens premium (107), em categorias a esquerda
+- Barra de pesquisa e paginas
+Distribuidor de Itens
+- Envios nao ficam mais presos na fila
+- Itens novos aparecem sem precisar relogar
+
+Update 1.0.6
+Personagens
+- Assassin, Shaman e Martial Artist: selecionar na criacao nao trava mais
+- Quest da 3a classe corrigida para as tres classes (contagem, arma e item perdido)
+- Bonus da arma propria (nivel/6) e chocolate agora valem para as classes novas
+Jogo
+- Idioma respeitado desde o login e nova opcao Idioma em Settings
+- Textos que estavam em ingles agora em portugues
+- Pocoes 1/2/3 funcionam com loja, configuracoes ou avisos abertos
+- Porcentagem corrigida nas dicas de itens
+- Loja Premium avisa quando a entrega falha
+Servidor
+- Distribuidor: itens ficam guardados ate a retirada, mesmo se o servidor cair
+- Grupo: so entra quem for convidado; so o lider expulsa ou passa a lideranca
+- Correcoes de seguranca e estabilidade (login, trocas, precos e itens)
+Navegador
+- Download e cache mais seguros
+- Dados salvos ao sair da aba, com aviso se falhar
 
 Update 1.0.5
 Servidor

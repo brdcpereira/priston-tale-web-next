@@ -184,16 +184,22 @@ Module['preRun'].push(function () {
 	});
 
 	// the history shown by the game's "Updates e Suporte" window (sinbaram\sinMain.cpp)
-	var updates = isServer ? null : fetch('updates.txt', { cache: 'no-cache' })
-		.then(function (r) { return r.ok ? r.arrayBuffer() : null; })
-		.catch(function () { return null; });
+	function siteFile(name) {
+		return isServer ? null : fetch(name, { cache: 'no-cache' })
+			.then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+			.catch(function () { return null; });
+	}
+	var updates = siteFile('updates.txt');
+	// what each Premium Shop item does, shown under the pointer
+	var shopInfo = siteFile('shop-info.txt');
 
 	// In this order: start-up pack, then the saves over it, then the manifest
 	// without the files the game deleted.
 	addRunDependency('game-data');
-	Promise.all([manifest, startupPack, saves, updates]).then(function (r) {
+	Promise.all([manifest, startupPack, saves, updates, shopInfo]).then(function (r) {
 		var man = r[0], buf = r[1], saved = r[2];
 		if (r[3]) FS.writeFile('/game/updates.txt', new Uint8Array(r[3]));
+		if (r[4]) FS.writeFile('/game/shop-info.txt', new Uint8Array(r[4]));
 
 		if (buf) {
 			try {

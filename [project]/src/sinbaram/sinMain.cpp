@@ -662,13 +662,19 @@ static void sinHuntDraw()
 // ---- the Premium Shop: items sold for the character's gold. The server owns the list, the
 // prices (premium.txt beside server.ini) and the sale (SrcServer\OnSever.cpp rsRecvPtShop).
 #define	SHOP_NAME		"Premium Shop"
-#define	SHOP_COLS		4
-#define	SHOP_CARDS		12				// on one page: 3 rows fit the smallest screen (800x600)
-#define	SHOP_CARD_W		140
-#define	SHOP_CARD_H		134
+#define	SHOP_COLS		6				// at most; as many as the screen has room for
+#define	SHOP_ROWS		3
+#define	SHOP_CARDS		(SHOP_COLS*SHOP_ROWS)
+#define	SHOP_CARD_W		148
+#define	SHOP_CARD_H		176
+#define	SHOP_ICON_H		96				// a costume's picture is 66x88
 #define	SHOP_GAP		8
 #define	SHOP_SIDE		148				// the category column
 #define	SHOP_ROW_H		30
+#define	SHOP_TIMES		6
+#define	SHOP_INFO_FILE	"shop-info.txt"	// "CODE text", '|' breaks a line; web\pre.js fetches it as updates.txt
+#define	SHOP_INFO_W		270
+#define	SHOP_INFO_ROWS	16
 
 static TRANS_PT_SHOP	sinShopList;		// categories and the server's answer
 static PT_SHOP_ITEM	sinShopItem[PT_SHOP_MAX];
@@ -683,6 +689,12 @@ static int	sinShopCount = 0 , sinShopShown[SHOP_CARDS];	// the items on this pag
 static char	sinShopMsg[96];
 static DWORD	sinShopPostTime = 0;		// asked the Item Distributor at this time, 0: not waiting
 static RECT	sinShopWindow , sinShopCross , sinShopOk , sinShopPost , sinShopCorner , sinShopBox , sinShopPrev , sinShopNext;
+static const struct { int hours; const char *name; } sinShopTime[SHOP_TIMES] = {
+	{ 0 , "Todos" } , { 1 , "1 hora" } , { 3 , "3 horas" } , { 24 , "1 dia" } , { 7*24 , "7 dias" } , { 30*24 , "30 dias" } };
+static int	sinShopTimeSel = 0;				// the duration filter
+static RECT	sinShopTimeRect[SHOP_TIMES];
+static struct { DWORD Code; char szText[200]; } sinShopInfo[PT_SHOP_MAX];	// what each item does
+static int	sinShopInfoCount = -1;			// -1: the file was not read yet
 static RECT	sinShopCatRect[PT_SHOP_GROUPS+1] , sinShopCard[SHOP_CARDS] , sinShopBuy[SHOP_CARDS];
 
 // the item's inventory picture, as a material so it can be drawn twice its 22x22 size
@@ -724,12 +736,34 @@ static void sinShopSend( int What , int Item )
 	if ( smWsockServer ) smWsockServer->Send( (char *)&req , req.size , TRUE );
 }
 
+static void sinShopInfoLoad()
+{
+	char	szLine[240] , szCode[16];
+	int		cnt , n;
+	FILE	*fp;
+
+	sinShopInfoCount = 0;
+	if ( (fp = fopen( SHOP_INFO_FILE , "rb" ))==0 ) return;
+	while( sinShopInfoCount<PT_SHOP_MAX && fgets( szLine , sizeof(szLine) , fp ) ) {
+		szLine[ strcspn( szLine , "\r\n" ) ] = 0;
+		n = 0;
+		if ( sscanf( szLine , "%15s %n" , szCode , &n )<1 || !n || !szLine[n] ) continue;
+		for( cnt=0;cnt<MAX_ITEM;cnt++ )
+			if ( sItem[cnt].CODE && !lstrcmpi( szCode , sItem[cnt].LastCategory ) ) break;
+		if ( cnt>=MAX_ITEM ) continue;
+		sinShopInfo[sinShopInfoCount].Code = sItem[cnt].CODE;
+		lstrcpyn( sinShopInfo[sinShopInfoCount++].szText , szLine+n , sizeof(sinShopInfo[0].szText) );
+	}
+	fclose( fp );
+}
+
 static void sinShopShow()
 {
+	if ( sinShopInfoCount<0 ) sinShopInfoLoad();
 	sinShopOpen = 1;
 	sinShopHave = sinShopBusy = sinShopTyping = 0;
 	sinShopTotal = 0;
-	sinShopCat = sinShopPage = 0;
+	sinShopCat = sinShopPage = sinShopTimeSel = 0;
 	sinShopFind[0] = 0;
 	sinShopConfirm = -1;
 	sinShopMsg[0] = 0;
@@ -817,10 +851,33 @@ static int sinShopHas( const char *text , const char *find )	// ignores case
 	return FALSE;
 }
 
+// how long the item lasts, from the "(... 7 dias)" at the end of its name; 0: no time in it
+static int sinShopHours( int item )
+{
+	const char *text = strrchr( sinShopItem[item].szName , '(' );
+	int n;
+
+	for( ;text && *text;text++ ) {
+		if ( *text<'0' || *text>'9' ) continue;
+		n = atoi( text );
+		while( *text>='0' && *text<='9' ) text++;
+		if ( !_strnicmp( text , " hora" , 5 ) ) return n;
+		if ( !_strnicmp( text , " dia" , 4 ) ) return n*24;
+		if ( !*text ) break;
+	}
+	return 0;
+}
+
+static int sinShopInTime( int item )
+{
+	return !sinShopTimeSel || sinShopHours( item )==sinShopTime[sinShopTimeSel].hours;
+}
+
 static int sinShopMatches( int item )
 {
 	int group = sinShopItem[item].Group;
 
+	if ( !sinShopInTime( item ) ) return FALSE;
 	if ( !sinShopFind[0] ) return !sinShopCat || group==sinShopCat-1;
 	return sinShopHas( sinShopItem[item].szName , sinShopFind ) ||
 		( group>=0 && group<sinShopList.Groups && sinShopHas( sinShopList.szGroup[group] , sinShopFind ) );
@@ -828,36 +885,49 @@ static int sinShopMatches( int item )
 
 static void sinShopLayout()
 {
-	int cnt , found = 0 , w , h , x , y , left , mid;
+	int cnt , found = 0 , w , h , x , y , left , mid , cols , rows , cards , chip;
 
-	sinShopCount = 0;
+	cols = ( WinSizeX-20-(18+SHOP_SIDE+10+18)+SHOP_GAP )/( SHOP_CARD_W+SHOP_GAP );
+	if ( cols>SHOP_COLS ) cols = SHOP_COLS;
+	if ( cols<1 ) cols = 1;
+	rows = ( WinSizeY-10-158 )/( SHOP_CARD_H+SHOP_GAP );
+	if ( rows>SHOP_ROWS ) rows = SHOP_ROWS;
+	if ( rows<2 ) rows = 2;				// the category column needs them
+	cards = cols*rows;
+
+	for( cnt=0;sinShopHave && cnt<sinShopTotal;cnt++ ) if ( sinShopMatches( cnt ) ) found++;
+	sinShopPages = found ? (found+cards-1)/cards : 1;
+	if ( sinShopPage>=sinShopPages ) sinShopPage = sinShopPages-1;		// the screen grew
+	sinShopCount = found = 0;
 	for( cnt=0;sinShopHave && cnt<sinShopTotal;cnt++ ) {
 		if ( !sinShopMatches( cnt ) ) continue;
-		if ( found/SHOP_CARDS==sinShopPage ) sinShopShown[sinShopCount++] = cnt;
+		if ( found/cards==sinShopPage ) sinShopShown[sinShopCount++] = cnt;
 		found++;
 	}
-	sinShopPages = found ? (found+SHOP_CARDS-1)/SHOP_CARDS : 1;
 
-	w = 18 + SHOP_SIDE + 10 + SHOP_COLS*SHOP_CARD_W + (SHOP_COLS-1)*SHOP_GAP + 18;
-	h = 584;
+	w = 18 + SHOP_SIDE + 10 + cols*SHOP_CARD_W + (cols-1)*SHOP_GAP + 18;
+	h = 158 + rows*( SHOP_CARD_H+SHOP_GAP );
 	x = (WinSizeX-w)/2;
 	y = (WinSizeY-h)/2;
 	left = x+18+SHOP_SIDE+10;				// of the cards
 	mid = (left+x+w-18)/2;
 	SetRect( &sinShopWindow , x , y , x+w , y+h );
 	SetRect( &sinShopCross , x+w-34 , y+11 , x+w-12 , y+33 );
-	SetRect( &sinShopBox , left , y+48 , x+w-18 , y+70 );
+	chip = x+w-18-left<600 ? 52 : 68;		// the duration filter: the corner right of the search
+	for( cnt=0;cnt<SHOP_TIMES;cnt++ )
+		SetRect( &sinShopTimeRect[cnt] , x+w-18-(SHOP_TIMES-cnt)*chip+2 , y+48 , x+w-18-(SHOP_TIMES-1-cnt)*chip , y+70 );
+	SetRect( &sinShopBox , left , y+48 , sinShopTimeRect[0].left-8 , y+70 );
 	for( cnt=0;cnt<=PT_SHOP_GROUPS;cnt++ )
 		SetRect( &sinShopCatRect[cnt] , x+18 , y+78+cnt*SHOP_ROW_H , x+18+SHOP_SIDE , y+78+cnt*SHOP_ROW_H+NOTICE_BUTTON_H );
-	for( cnt=0;cnt<SHOP_CARDS;cnt++ ) {
-		int cx = left+(cnt%SHOP_COLS)*(SHOP_CARD_W+SHOP_GAP);
-		int cy = y+78+(cnt/SHOP_COLS)*(SHOP_CARD_H+SHOP_GAP);
+	for( cnt=0;cnt<cards;cnt++ ) {
+		int cx = left+(cnt%cols)*(SHOP_CARD_W+SHOP_GAP);
+		int cy = y+78+(cnt/cols)*(SHOP_CARD_H+SHOP_GAP);
 		SetRect( &sinShopCard[cnt] , cx , cy , cx+SHOP_CARD_W , cy+SHOP_CARD_H );
-		SetRect( &sinShopBuy[cnt] , cx+18 , cy+SHOP_CARD_H-NOTICE_BUTTON_H-4 , cx+SHOP_CARD_W-18 , cy+SHOP_CARD_H-4 );
+		SetRect( &sinShopBuy[cnt] , cx+18 , cy+SHOP_CARD_H-NOTICE_BUTTON_H-3 , cx+SHOP_CARD_W-18 , cy+SHOP_CARD_H-3 );
 	}
-	SetRect( &sinShopPrev , mid-100 , y+500 , mid-66 , y+500+NOTICE_BUTTON_H );
-	SetRect( &sinShopNext , mid+66 , y+500 , mid+100 , y+500+NOTICE_BUTTON_H );
-	SetRect( &sinShopPost , x+18 , y+500 , x+18+SHOP_SIDE , y+500+NOTICE_BUTTON_H );
+	SetRect( &sinShopPrev , mid-100 , y+h-84 , mid-66 , y+h-84+NOTICE_BUTTON_H );
+	SetRect( &sinShopNext , mid+66 , y+h-84 , mid+100 , y+h-84+NOTICE_BUTTON_H );
+	SetRect( &sinShopPost , x+18 , y+h-84 , x+18+SHOP_SIDE , y+h-84+NOTICE_BUTTON_H );
 	SetRect( &sinShopOk , WinSizeX/2-80 , y+h-35 , WinSizeX/2+80 , y+h-35+NOTICE_BUTTON_H );
 }
 
@@ -898,6 +968,12 @@ static void sinShopClick()
 		sinShopSearch();
 		return;
 	}
+	for( cnt=0;cnt<SHOP_TIMES;cnt++ ) {
+		if ( !sinNoticeInside( &sinShopTimeRect[cnt] ) ) continue;
+		sinShopTimeSel = cnt;
+		sinShopSearch();
+		return;
+	}
 	if ( sinNoticeInside( &sinShopPrev ) ) { sinShopTurn( -1 ); return; }
 	if ( sinNoticeInside( &sinShopNext ) ) { sinShopTurn( 1 ); return; }
 	for( cnt=0;cnt<sinShopCount;cnt++ ) {
@@ -926,6 +1002,66 @@ static void sinShopCardText( HDC hdc , const RECT *lpCard , int y , const char *
 {
 	SetTextColor( hdc , Color );
 	dsTextLineOut( hdc , ( lpCard->left+lpCard->right-sinNoticeWidth( hdc , text , len ) )/2 , lpCard->top+y , text , len );
+}
+
+// what the item under the pointer does, beside its card and over everything else
+static void sinShopDrawInfo()
+{
+	struct { const char *text; int len; } row[SHOP_INFO_ROWS];
+	HDC		hdc;
+	RECT	box;
+	const char *text;
+	char	*szName , szLine[64] , szGold[24];
+	int		cnt , card , item , rows = 0 , len , end , h;
+
+	for( card=0;card<sinShopCount;card++ ) if ( sinNoticeInside( &sinShopCard[card] ) ) break;
+	if ( card>=sinShopCount ) return;
+	item = sinShopShown[card];
+	for( cnt=0;cnt<sinShopInfoCount;cnt++ ) if ( sinShopInfo[cnt].Code==sinShopItem[item].dwCode ) break;
+	if ( cnt>=sinShopInfoCount ) return;
+	szName = sinShopItem[item].szName;
+	text = sinShopInfo[cnt].szText;
+
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	while( *text && rows<SHOP_INFO_ROWS ) {
+		len = sinNoticeFit( hdc , text , SHOP_INFO_W-24 );
+		end = (int)strcspn( text , "|" );
+		if ( end<len ) len = end;
+		row[rows].text = text;
+		row[rows++].len = len;
+		text += len;
+		if ( *text=='|' ) text++;
+		while( *text==' ' ) text++;
+	}
+	lpDDSBack->ReleaseDC( hdc );
+
+	h = 10+18+6+rows*16+6+16+10;
+	box.left = sinShopCard[card].right+4;
+	if ( box.left+SHOP_INFO_W>WinSizeX-4 ) box.left = sinShopCard[card].left-4-SHOP_INFO_W;
+	if ( box.left<4 ) box.left = 4;
+	box.top = sinShopCard[card].top;
+	if ( box.top+h>WinSizeY-4 ) box.top = WinSizeY-4-h;
+	box.right = box.left+SHOP_INFO_W;
+	box.bottom = box.top+h;
+
+	lpD3DDevice->BeginScene();
+	sinNoticeFill( RGBA_MAKE( 170,130,60,255 ) , box.left , box.top , SHOP_INFO_W , h );
+	sinNoticeFill( RGBA_MAKE( 14,12,10,255 ) , box.left+1 , box.top+1 , SHOP_INFO_W-2 , h-2 );
+	lpD3DDevice->EndScene();
+
+	lpDDSBack->GetDC( &hdc );
+	SelectObject( hdc , sinBoldFont );
+	SetBkMode( hdc , TRANSPARENT );
+	SetTextColor( hdc , RGB(255,220,140) );
+	dsTextLineOut( hdc , box.left+12 , box.top+10 , szName , lstrlen(szName) );
+	SetTextColor( hdc , RGB(228,228,232) );
+	for( cnt=0;cnt<rows;cnt++ ) dsTextLineOut( hdc , box.left+12 , box.top+34+cnt*16 , row[cnt].text , row[cnt].len );
+	sinShopNumber( szGold , sinShopItem[item].Price );
+	wsprintf( szLine , "%s ouro" , szGold );
+	SetTextColor( hdc , RGB(255,205,60) );
+	dsTextLineOut( hdc , box.left+12 , box.top+34+rows*16+6 , szLine , lstrlen(szLine) );
+	lpDDSBack->ReleaseDC( hdc );
 }
 
 static void sinShopDraw()
@@ -965,6 +1101,11 @@ static void sinShopDraw()
 		sinNoticeFill( RGBA_MAKE( 170,130,60,255 ) , row->left , row->top , SHOP_SIDE , NOTICE_BUTTON_H );
 		sinNoticeFill( RGBA_MAKE( 52,40,22,255 ) , row->left+1 , row->top+1 , SHOP_SIDE-2 , NOTICE_BUTTON_H-2 );
 	}
+	for( cnt=0;cnt<SHOP_TIMES;cnt++ ) {
+		RECT *chip = &sinShopTimeRect[cnt];
+		sinNoticeFill( cnt==sinShopTimeSel ? RGBA_MAKE( 170,130,60,255 ) : RGBA_MAKE( 92,70,42,255 ) , chip->left , chip->top , chip->right-chip->left , 22 );
+		sinNoticeFill( cnt==sinShopTimeSel ? RGBA_MAKE( 52,40,22,255 ) : RGBA_MAKE( 24,20,16,255 ) , chip->left+1 , chip->top+1 , chip->right-chip->left-2 , 20 );
+	}
 	lpD3DDevice->EndScene();
 	for( cnt=0;cnt<sinShopCount;cnt++ ) sinNoticeSkin( &sinShopBuy[cnt] );
 	if ( sinShopPages>1 ) { sinNoticeSkin( &sinShopPrev ); sinNoticeSkin( &sinShopNext ); }
@@ -972,7 +1113,7 @@ static void sinShopDraw()
 	sinNoticeSkin( &sinShopOk );
 	for( cnt=0;cnt<sinShopCount;cnt++ ) {
 		if ( !icon[cnt] || !icon[cnt]->lpDDS ) continue;
-		DrawSprite( sinShopCard[cnt].left+(SHOP_CARD_W-icon[cnt]->w)/2 , sinShopCard[cnt].top+25-icon[cnt]->h/2 ,
+		DrawSprite( sinShopCard[cnt].left+(SHOP_CARD_W-icon[cnt]->w)/2 , sinShopCard[cnt].top+3+(SHOP_ICON_H-icon[cnt]->h)/2 ,
 			icon[cnt]->lpDDS , 0 , 0 , icon[cnt]->w , icon[cnt]->h );
 	}
 
@@ -998,7 +1139,7 @@ static void sinShopDraw()
 		RECT *row = &sinShopCatRect[cnt];
 		int total = 0;
 		for( item=0;item<sinShopTotal;item++ )
-			if ( !cnt || sinShopItem[item].Group==cnt-1 ) total++;
+			if ( sinShopInTime( item ) && ( !cnt || sinShopItem[item].Group==cnt-1 ) ) total++;
 		szName = cnt ? sinShopList.szGroup[cnt-1] : (char *)"Todos";
 		SetTextColor( hdc , cnt==( sinShopFind[0] ? 0 : sinShopCat ) ? RGB(255,220,140) : sinNoticeInside( row ) ? NOTICE_TEXT_HOVER : NOTICE_TEXT_IDLE );
 		dsTextLineOut( hdc , row->left+8 , row->top+4 , szName , lstrlen(szName) );
@@ -1006,9 +1147,12 @@ static void sinShopDraw()
 		SetTextColor( hdc , RGB(150,145,135) );
 		dsTextLineOut( hdc , row->right-8-sinNoticeWidth( hdc , szLine , lstrlen(szLine) ) , row->top+4 , szLine , lstrlen(szLine) );
 	}
+	for( cnt=0;cnt<SHOP_TIMES;cnt++ )
+		sinNoticeLabel( hdc , &sinShopTimeRect[cnt] , sinShopTime[cnt].name ,
+			cnt==sinShopTimeSel ? RGB(255,220,140) : sinNoticeInside( &sinShopTimeRect[cnt] ) ? NOTICE_TEXT_HOVER : NOTICE_TEXT_IDLE );
 	if ( !sinShopCount ) {
 		SetRect( &rc , sinShopBox.left , sinShopCard[0].top , sinShopWindow.right-18 , sinShopCard[0].bottom );
-		sinNoticeLabel( hdc , &rc , !sinShopHave ? "Carregando..." : sinShopFind[0] ? "Nenhum item encontrado." : "Nada a venda no momento." , RGB(228,228,232) );
+		sinNoticeLabel( hdc , &rc , !sinShopHave ? "Carregando..." : sinShopFind[0] || sinShopTimeSel ? "Nenhum item encontrado." : "Nada a venda no momento." , RGB(228,228,232) );
 	}
 	for( cnt=0;cnt<sinShopCount;cnt++ ) {
 		RECT *card = &sinShopCard[cnt];
@@ -1021,13 +1165,13 @@ static void sinShopDraw()
 			int fit = sinNoticeFit( hdc , szLine , SHOP_CARD_W-8 );
 			const char *rest = szLine+fit;
 			while( *rest==' ' ) rest++;
-			sinShopCardText( hdc , card , 49 , szLine , fit , RGB(235,235,240) );
-			if ( *rest ) sinShopCardText( hdc , card , 63 , rest , sinNoticeFit( hdc , rest , SHOP_CARD_W-8 ) , RGB(235,235,240) );
+			sinShopCardText( hdc , card , SHOP_ICON_H+1 , szLine , fit , RGB(235,235,240) );
+			if ( *rest ) sinShopCardText( hdc , card , SHOP_ICON_H+13 , rest , sinNoticeFit( hdc , rest , SHOP_CARD_W-8 ) , RGB(235,235,240) );
 		}
-		if ( cut>0 && len-cut>2 ) sinShopCardText( hdc , card , 77 , szName+cut+1 , len-cut-2 , RGB(150,200,235) );
+		if ( cut>0 && len-cut>2 ) sinShopCardText( hdc , card , SHOP_ICON_H+25 , szName+cut+1 , len-cut-2 , RGB(150,200,235) );
 		sinShopNumber( szGold , sinShopItem[item].Price );
 		wsprintf( szLine , "%s ouro" , szGold );
-		sinShopCardText( hdc , card , 90 , szLine , lstrlen(szLine) ,
+		sinShopCardText( hdc , card , SHOP_ICON_H+38 , szLine , lstrlen(szLine) ,
 			sinShopItem[item].Price<=sinChar->Money ? RGB(255,205,60) : RGB(190,100,90) );
 		sinNoticeButtonLabel( hdc , &sinShopBuy[cnt] , sinShopConfirm==item ? "CONFIRMAR" : "COMPRAR" );
 	}
@@ -1044,6 +1188,7 @@ static void sinShopDraw()
 	sinNoticeButtonLabel( hdc , &sinShopOk , "FECHAR" );
 	sinNoticeButtonLabel( hdc , &sinShopCross , "X" );
 	lpDDSBack->ReleaseDC( hdc );
+	sinShopDrawInfo();
 	dsDrawOffsetArray = OldArray;
 }
 

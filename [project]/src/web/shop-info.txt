@@ -1,0 +1,227 @@
+BI180 Monstros dão 100% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI143 Monstros dão 100% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI144 Monstros dão 100% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI150 Monstros dão 100% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI179 Monstros dão 50% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI113 Monstros dão 30% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI115 Monstros dão 30% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI124 Monstros dão 50% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI125 Monstros dão 50% a mais de EXP. Soma com Phoenix e bênçãos, mas não com outra poção de EXP nem com pacote.
+BI178 Cada monstro tem 50% de chance de deixar 1 item a mais. Soma com Phoenix e bênçãos, mas não com pacote.
+BI112 Cada monstro tem 50% de chance de deixar 1 item a mais. Soma com Phoenix e bênçãos, mas não com pacote.
+BI114 Cada monstro tem 50% de chance de deixar 1 item a mais. Soma com Phoenix e bênçãos, mas não com pacote.
+BI201 10% a mais de EXP e 20% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI202 10% a mais de EXP e 20% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI203 10% a mais de EXP e 20% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI204 10% a mais de EXP e 20% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI205 20% a mais de EXP e 30% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI206 20% a mais de EXP e 30% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI207 20% a mais de EXP e 30% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI208 20% a mais de EXP e 30% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI209 30% a mais de EXP e 40% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI210 30% a mais de EXP e 40% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI211 30% a mais de EXP e 40% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI212 30% a mais de EXP e 40% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI223 40% a mais de EXP e 50% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI224 40% a mais de EXP e 50% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI225 40% a mais de EXP e 50% de chance de cair 1 item a mais por monstro. Não pode ser usado com poção de EXP ou Third Eyes ativos.
+BI181 Cada golpe seu recupera HP, mais com Força e dano altos. Não funciona no Bless Castle nem junto com o Super Vampiric.
+BI119 Cada golpe seu recupera HP, mais com Força e dano altos. Não funciona no Bless Castle nem junto com o Super Vampiric.
+BI120 Cada golpe seu recupera HP, mais com Força e dano altos. Não funciona no Bless Castle nem junto com o Super Vampiric.
+BI186 Cada golpe seu recupera HP, cerca de 40% a mais que o Vampiric. Não funciona no Bless Castle nem junto com o Vampiric.
+BI187 Cada golpe seu recupera HP, cerca de 40% a mais que o Vampiric. Não funciona no Bless Castle nem junto com o Vampiric.
+BI188 Cada golpe seu recupera HP, cerca de 40% a mais que o Vampiric. Não funciona no Bless Castle nem junto com o Vampiric.
+BI182 Cada golpe seu recupera MP, mais com Espírito e dano altos. Não funciona no Bless Castle.
+BI121 Cada golpe seu recupera MP, mais com Espírito e dano altos. Não funciona no Bless Castle.
+BI122 Cada golpe seu recupera MP, mais com Espírito e dano altos. Não funciona no Bless Castle.
+BI183 Suas skills gastam 30% menos MP. Soma com os 20% do pet Terry.
+BI128 Suas skills gastam 30% menos MP. Soma com os 20% do pet Terry.
+BI129 Suas skills gastam 30% menos MP. Soma com os 20% do pet Terry.
+BI191 Suas skills gastam 30% menos stamina.
+BI192 Suas skills gastam 30% menos stamina.
+BI126 Aumenta em 300 o peso máximo que você pode carregar, enquanto durar.
+BI127 Aumenta em 300 o peso máximo que você pode carregar, enquanto durar.
+BI130 Aumenta em 500 o peso máximo que você pode carregar, enquanto durar.
+BI131 Aumenta em 500 o peso máximo que você pode carregar, enquanto durar.
+BC124 Aumenta o MP máximo em 15% por 1 hora. Só pode ser usado fora da cidade.
+BC127 Aumenta a stamina máxima em 15% por 1 hora. Só pode ser usado fora da cidade.
+SP170 Por 24 horas: 50% mais EXP, 30% de chance de 1 item extra por monstro e bônus de HP, MP e absorção conforme seu nível.
+CH101 30% mais HP máximo por 270 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassin e Martial Artist. Não funciona na cidade.
+CH102 30% mais HP máximo por 270 s. Só para Mechanician, Fighter, Pikeman, Knight, Magician e Shaman. Não funciona na cidade.
+CH103 18% mais HP máximo por 150 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassin e Martial Artist. Não funciona na cidade.
+CH104 26% mais HP máximo por 230 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassin e Martial Artist. Não funciona na cidade.
+BI177 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
+BI134 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
+BI132 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
+BI133 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
+BI151 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
+BI169 Ataca com fogo e reduz em 20% o MP gasto pelas skills. Exige nível 10. Só um pet ajudante por vez.
+BI165 Ataca com fogo e reduz em 20% o MP gasto pelas skills. Exige nível 10. Só um pet ajudante por vez.
+BI152 Ataca com fogo e reduz em 20% o MP gasto pelas skills. Exige nível 10. Só um pet ajudante por vez.
+BI170 Ataca os monstros com gelo, com dano que cresce com seu nível. Exige nível 10. Só um pet ajudante por vez.
+BI166 Ataca os monstros com gelo, com dano que cresce com seu nível. Exige nível 10. Só um pet ajudante por vez.
+BI153 Ataca os monstros com gelo, com dano que cresce com seu nível. Exige nível 10. Só um pet ajudante por vez.
+BI171 Ataca os monstros com dano maior que Terry e Nepsys, conforme seu nível. Exige nível 10. Só um pet ajudante por vez.
+BI167 Ataca os monstros com dano maior que Terry e Nepsys, conforme seu nível. Exige nível 10. Só um pet ajudante por vez.
+BI154 Ataca os monstros com dano maior que Terry e Nepsys, conforme seu nível. Exige nível 10. Só um pet ajudante por vez.
+BI172 Ataca os monstros e aumenta seu poder de ataque em 10%. Exige nível 10. Só um pet ajudante por vez.
+BI168 Ataca os monstros e aumenta seu poder de ataque em 10%. Exige nível 10. Só um pet ajudante por vez.
+BI155 Ataca os monstros e aumenta seu poder de ataque em 10%. Exige nível 10. Só um pet ajudante por vez.
+BI104 Deixe na bolsa. Ao morrer, é gasta sozinha: você não perde EXP e pode reviver no local com metade do HP.
+BI105 Por 30 s você não sofre dano, mas seu ataque cai pela metade. Cancela Fatal Edge e Avert ativos. Não funciona na cidade.
+BI106 Aumenta a chance de crítico em 15% por 1 hora. Não pode ser usado com Avert Scroll ativo nem na cidade.
+BI107 15% de chance de evitar cada ataque recebido, por 1 hora. Não pode ser usado com Fatal Edge ativo nem na cidade.
+BI108 Abre uma lista de áreas e leva você à escolhida. As áreas avançadas exigem nível, de 40 a 102.
+EC101 Leva você na hora para a cidade de Ricarten. Não use dentro do SoD, pois lá ele não funciona.
+EC102 Leva você na hora para a cidade de Navisko. Não use dentro do SoD, pois lá ele não funciona.
+EC104 Leva você na hora para a cidade de Pillai. Não use dentro do SoD, pois lá ele não funciona.
+BI109 Muda o tamanho da sua cabeça por 10 minutos. O tamanho é sorteado.
+BI123 Solta fogos de artifício em volta do personagem e ele comemora. Só efeito visual.
+BI110 No aging, reduz a chance de falha e dobra a chance de subir +2 (itens até +9). Não impede a quebra do item.
+BI161 No aging, reduz a chance de falha e o item nunca quebra. Se falhar, perde 1 ou 2 níveis. Não há chance de subir +2.
+BI184 Aumenta para sempre em 50 o peso máximo. Cada personagem pode usar até 5.
+BI111 No aging, o item nunca quebra. Se falhar, perde 1 ou 2 níveis. Não muda a chance de sucesso.
+BI160 No aging, o item nunca quebra. Se falhar, perde 1 ou 2 níveis. Não muda a chance de sucesso.
+BI185 No aging, reduz a chance de falha, menos que a Super Aging Stone, e o item nunca quebra. Não há chance de subir +2.
+BI189 Remove o mix de um item. Ele volta sem mix, com atributos sorteados de novo e a mesma especialização.
+BI136 Completa na hora o amadurecimento do aging da arma que você está usando. Sem item para completar, não é gasto.
+BI137 Completa na hora o amadurecimento do aging do escudo ou orbe que você está usando. Sem item para completar, não é gasto.
+BI138 Completa na hora o amadurecimento do aging da armadura ou robe que você está usando. Sem item para completar, não é gasto.
+BI162 Completa na hora o amadurecimento do aging do bracelete que você está usando. Sem item para completar, não é gasto.
+BI163 Completa na hora o amadurecimento do aging das luvas que você está usando. Sem item para completar, não é gasto.
+BI164 Completa na hora o amadurecimento do aging das botas que você está usando. Sem item para completar, não é gasto.
+BI101 Devolve todos os pontos de status para você distribuir de novo.
+BI102 Devolve todos os pontos de skill para distribuir de novo. O treino das skills volta a zero.
+BI103 Devolve todos os pontos de status e de skill para distribuir de novo. O treino das skills volta a zero.
+BI190 Use ao reconstruir um item: 50% de chance de ele sair com a especialização da sua classe. É gasta na tentativa.
+BI139 Completa o treino das skills da 1ª classe que já têm pontos. É gasto mesmo se não houver nada para treinar.
+BI140 Completa o treino das skills da 2ª classe que já têm pontos. É gasto mesmo se não houver nada para treinar.
+BI141 Completa o treino das skills da 3ª classe que já têm pontos. É gasto mesmo se não houver nada para treinar.
+BI145 Devolve só os pontos de Força para você distribuir de novo. Os outros status não mudam.
+BI146 Devolve só os pontos de Espírito para você distribuir de novo. Os outros status não mudam.
+BI147 Devolve só os pontos de Talento para você distribuir de novo. Os outros status não mudam.
+BI148 Devolve só os pontos de Agilidade para você distribuir de novo. Os outros status não mudam.
+BI149 Devolve só os pontos de Vitalidade para você distribuir de novo. Os outros status não mudam.
+BI116 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI117 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI118 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI213 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI214 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI215 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI216 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI217 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI218 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI219 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI220 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI221 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+BI222 Troca o cabelo do personagem pelo modelo desta letra, sem prazo. Não é gasta se você já usa esse cabelo.
+GP101 Invoca um Hopy como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP102 Invoca um Hobgoblin como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP103 Invoca um Decoy como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP104 Invoca um Bargon como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP105 Invoca um HeadCutter como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP106 Invoca um Figon como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP107 Invoca um KingHopy como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP108 Invoca um Hulk como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP109 Invoca um aliado sorteado, de Hopy (20%) a KingHopy (5%). Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP111 Invoca um Web como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP112 Invoca um Dark Specter como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP113 Invoca um Iron Guard como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP121 Invoca um aliado sorteado, de Bargon (20%) a Iron Guard (3%). Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP117 Invoca 1 de 4 Skeletons aliados: Archer, Ranger, Warrior ou Knight. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP118 Invoca 1 aliado: Naz, Heavy Goblin, Strider ou D-Machine. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP119 Invoca 1 aliado: Ratoo, Grotesque, Iron Fist ou Frost Ancient. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP120 Invoca Omicron, Spider Trooper, Mountain ou Omega como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+DB134 Defesa +115, absorção +7,5, velocidade +12.|Nível 10.
+DB131 Defesa +115, absorção +7,5, velocidade +12.|Nível 10.
+DB132 Defesa +115, absorção +7,5, velocidade +12.|Nível 10.
+CA131 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA133 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA135 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA137 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA143 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA145 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA166 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA167 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA168 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA169 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA185 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA186 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA187 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA188 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA189 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA190 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA191 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA192 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA193 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA194 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA195 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA196 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA232 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA234 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA235 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA237 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA243 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA245 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA266 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA267 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA268 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA269 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA285 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA286 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA287 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA288 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA289 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA290 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA291 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA292 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA293 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA294 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA295 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA296 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA507 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA508 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA509 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA510 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA511 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA512 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA517 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA518 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA519 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA520 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA607 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA608 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA609 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA610 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA611 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA612 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA617 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA618 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA619 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA620 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+OA231 Defesa +100, precisão +100, espaço para poções +100.|Nível 10.
+OA232 Defesa +100, precisão +100, espaço para poções +100.|Nível 10.
+CA515 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA516 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA521 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA522 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA523 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA524 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA531 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA532 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA533 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA534 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA547 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +300, absorção +10, vida +500.|Regenera +5 de vida, mana e stamina.|Usa o espaço de traje.
+CA548 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +300, absorção +10, vida +500.|Regenera +5 de vida, mana e stamina.|Usa o espaço de traje.
+CA615 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA616 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA621 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA622 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA623 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA624 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA631 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA632 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA633 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA634 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA647 Para Magician e Shaman.|Defesa +300, absorção +10, vida +500.|Regenera +5 de vida, mana e stamina.|Usa o espaço de traje.
+CA648 Para Priestess.|Defesa +300, absorção +10, vida +500.|Regenera +5 de vida, mana e stamina.|Usa o espaço de traje.
