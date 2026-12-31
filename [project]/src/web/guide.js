@@ -602,22 +602,18 @@
 		close: function () { result = 0; hide(); }
 	};
 
-	// ---- the X menu: planks on chains over the button. sinInterFace.cpp calls frame() while
-	// it is open, with the point (0-1 of the game's picture) they hang above
+	// ---- the X menu: planks on chains over the button, in the game's own art and pixel size
+	// (data/guide/menu.png, made by tools/guide/draw_menu.py: at rest on the left, lit on the
+	// right). sinInterFace.cpp calls frame() while it is open, with the point (0-1 of the
+	// game's picture) they hang above
 	var ITEMS = [['Atualizar Jogo', 1, 'Salva o personagem e recarrega a página na versão mais nova'], ['Personagens', 1, 'Salva e volta à entrada, para trocar de personagem'],
 		['Configurações', 2, ''], ['Ajuda', 3, ''], ['Sair', 1, 'Salva e sai do jogo']];
+	var PLANK = 118, PITCH = 31, MENU_H = 150, BAR = 38;		// menu.png; BAR: from that point to the bottom of the picture
 	var MENU_CSS =
-		'.pm{position:absolute;z-index:19;display:none;transform:translate(-50%,-100%);width:172px;user-select:none}' +
-		'.pm button{display:block;position:relative;width:100%;height:36px;margin:0;padding:0;cursor:pointer;font:bold 17px/30px Georgia,serif;color:#ffd84f;' +
-		'text-shadow:-1px 0 0 #1a0d04,1px 0 0 #1a0d04,0 -1px 0 #1a0d04,0 2px 1px #1a0d04;border:2px solid #1c0f07;border-radius:3px;' +
-		'box-shadow:inset 0 2px 0 #b98a66,inset 0 -3px 0 #3f2415,0 3px 6px #0009;background:' +
-		'radial-gradient(circle at 9px 8px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),radial-gradient(circle at 9px 24px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),' +
-		'radial-gradient(circle at calc(100% - 9px) 8px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),radial-gradient(circle at calc(100% - 9px) 24px,#d5d5d0 0 1px,#55554f 2px 3px,#0f0d0b 4px,#0000 5px),' +
-		'repeating-linear-gradient(1deg,#0000 0 4px,#2a12062e 4px 5px,#0000 5px 9px,#ffdcb014 9px 10px),repeating-linear-gradient(90deg,#0000 0 31px,#1e0c0326 31px 33px,#0000 33px 57px),linear-gradient(#936347,#6b4129)}' +
-		'.pm button:hover,.pm button:focus-visible{color:#fff;filter:brightness(1.2);outline:none}.pm button:active{filter:brightness(.85)}' +
-		'.pm i{display:block;height:13px;margin:-1px 12px;background:' +
-		'radial-gradient(ellipse 4px 7px at 5px 50%,#0000 45%,#b9b9c4 50% 78%,#23232b 84% 98%,#0000 100%),radial-gradient(ellipse 4px 7px at calc(100% - 5px) 50%,#0000 45%,#b9b9c4 50% 78%,#23232b 84% 98%,#0000 100%),' +
-		'repeating-linear-gradient(90deg,#17171c 0 2px,#0000 2px 27px) 16px 3px/calc(100% - 32px) 8px no-repeat,linear-gradient(#8d8d98,#4a4a54 60%,#2c2c33) 16px 3px/calc(100% - 32px) 8px no-repeat}';
+		'.pm{position:absolute;z-index:19;display:none;user-select:none;width:calc(var(--s)*118px);height:calc(var(--s)*150px)}' +
+		'.pm,.pm button{background:var(--art) 0 0/calc(var(--s)*236px) auto no-repeat}' +
+		'.pm button{position:absolute;left:0;width:100%;height:calc(var(--s)*21px);margin:0;padding:0;border:0;outline:none;cursor:pointer;opacity:0}' +
+		'.pm button:hover,.pm button:focus-visible{opacity:1}.pm button:active{filter:brightness(.85)}';
 	var menu = null, choice = 0, menuAt = 0;
 	window.ptMenu = {
 		frame: function (x, y) {
@@ -626,14 +622,16 @@
 			if (!menu) {
 				document.head.appendChild(document.createElement('style')).textContent = MENU_CSS;
 				menu = add(stage, 'pm');
+				menu.style.setProperty('--art', 'url("' + new URL('data/guide/menu.png?v=' + encodeURIComponent(window.PT_BUILD || ''), location.href) + '")');
 				menu.setAttribute('role', 'menu');
 				menu.setAttribute('aria-label', 'Sistema');
 				menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
 				menu.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 				ITEMS.forEach(function (it, i) {
-					if (i) menu.appendChild(document.createElement('i'));
 					var b = document.createElement('button');
-					b.textContent = it[0]; b.title = it[2]; b.setAttribute('role', 'menuitem');
+					b.title = it[2]; b.setAttribute('role', 'menuitem'); b.setAttribute('aria-label', it[0]);
+					b.style.top = 'calc(var(--s)*' + i * PITCH + 'px)';
+					b.style.backgroundPosition = 'calc(var(--s)*' + -PLANK + 'px) calc(var(--s)*' + -i * PITCH + 'px)';
 					b.onclick = function () { choice = it[1]; menu.style.display = 'none'; };
 					menu.appendChild(b);
 				});
@@ -643,9 +641,12 @@
 			choice = 0;
 			if (c && performance.now() - menuAt < 1000) return c;
 			menuAt = performance.now();
-			var half = 94, w = stage.clientWidth;
-			menu.style.left = Math.max(half, Math.min(w - half, x * w)) + 'px';
-			menu.style.top = y * stage.clientHeight + 'px';
+			// the picture inside the stage, and how many page pixels one game pixel takes
+			var a = stage.getBoundingClientRect(), c2 = document.getElementById('canvas'), r = c2 ? c2.getBoundingClientRect() : a;
+			var s = r.height * (1 - y) / BAR, half = (PLANK / 2 + 2) * s;
+			menu.style.setProperty('--s', s);
+			menu.style.left = r.left - a.left + Math.max(half, Math.min(r.width - half, x * r.width)) - PLANK / 2 * s + 'px';
+			menu.style.top = r.top - a.top + y * r.height - MENU_H * s + 'px';
 			menu.style.display = 'block';
 			return 0;
 		}
