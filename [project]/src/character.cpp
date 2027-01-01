@@ -8399,9 +8399,15 @@ int smCHAR::DrawShadow()
 	POINT3D CameraPosi , CameraAngle;
 
 	if ( PatSizeLevel<0 || !MotionInfo ) return FALSE;
+	BOOL bBlob = TRUE;
 #ifdef PT_GFX_GL
-	if ( PtGfx_ShadowActive() ) return FALSE;			// real-time shadows drawn instead (ptgfx_shadow.cpp)
+	// real-time shadows are drawn instead (ptgfx_shadow.cpp) - only of the blob: the weapon's glow,
+	// the shield effects and the castle crown below are drawn either way
+	if ( PtGfx_ShadowActive() ) bBlob = FALSE;
 #endif
+	angle.x = Angle.x;
+	angle.y = (-Angle.y+ANGLE_180)&ANGCLIP;
+	angle.z = Angle.z;
 
 	CameraPosi.x = smCHAR_CameraX;
 	CameraPosi.y = smCHAR_CameraY;
@@ -8411,7 +8417,7 @@ int smCHAR::DrawShadow()
 	CameraAngle.y = smCHAR_CameraAngY;
 	CameraAngle.z = smCHAR_CameraAngZ;
 
-	if ( Pattern && PatShadow[PatSizeLevel] && MotionInfo->State!=CHRMOTION_STATE_RESTART &&
+	if ( bBlob && Pattern && PatShadow[PatSizeLevel] && MotionInfo->State!=CHRMOTION_STATE_RESTART &&
 		RendSucess && RendPoint.z<12*64*fONE && PlayVanish<=0 ) {
 
 		pos.x = pX;
