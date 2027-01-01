@@ -492,10 +492,10 @@
 		window.addEventListener('pointerup', function () { if (at0) { var moved = at0[4]; at0 = null; view.classList.remove('drag'); if (moved) dragged = performance.now(); } }, true);
 		var dragged = 0;
 		view.addEventListener('click', function (e) { if (performance.now() - dragged < 60) { e.stopPropagation(); e.preventDefault(); } }, true);
-		// on the picture itself: the area there, the one the point is deepest in
+		// on the picture itself: the area there
 		view.addEventListener('click', function (e) {
 			if (!data || (e.target !== view && e.target !== inner)) return;
-			var r = inner.getBoundingClientRect(), v = data.view, x = v[0] + (e.clientX - r.left) / r.width * (v[2] - v[0]), z = v[3] - (e.clientY - r.top) / r.height * (v[3] - v[1]), best = null, deep = 0;
+			var r = inner.getBoundingClientRect(), v = data.view, x = v[0] + (e.clientX - r.left) / r.width * (v[2] - v[0]), z = v[3] - (e.clientY - r.top) / r.height * (v[3] - v[1]), best = null, deep = -.5;		// between areas: the nearest, not far out at sea
 			Object.keys(data.areas).forEach(function (k) {
 				var a = data.areas[k], o = a.o || [0, 0], b = a.r; if (!b) return;
 				var d = Math.min((x - o[0] - b[0]) / (b[2] - b[0]), (b[2] + o[0] - x) / (b[2] - b[0]), (z - o[1] - b[1]) / (b[3] - b[1]), (b[3] + o[1] - z) / (b[3] - b[1]));
