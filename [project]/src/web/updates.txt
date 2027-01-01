@@ -1,4 +1,4 @@
-Update 1.0.63
+Update 1.0.65
 Cristal do Ajudante
 - Um mestre luta ao seu lado por 30 minutos e segue voce entre os mapas
 - Abaixo do nivel 40: Verkan (Tempskron) ou Raimon (Morion)
@@ -12,6 +12,12 @@ Jogo
 - O aviso do Distribuidor aparece ao fechar a loja
 - A Moca dos Eventos saiu de Ricarten
 - Monstros e ajudante reagem mais rapido; servidor mais leve
+Gold e portugues
+- Limite de gold: 1 bilhao na bolsa e 1 bilhao no armazem, em todo nivel
+- Item largado volta para a mochila se o chao nao tiver espaco
+- O dragaozinho do inicio agora fala portugues
+- Abas do chat, Guia e avisos dos botoes em portugues
+- Configuracoes: modo Automatico escolhe os graficos e protege o FPS
 
 Update 1.0.57
 Grupo
