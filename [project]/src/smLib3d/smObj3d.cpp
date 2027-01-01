@@ -1142,6 +1142,18 @@ int smOBJ3D::BeginRender()
 //######################################################################################
 //작 성 자 : 오 영 석
 //회전 쿼터니언을 보간 , 중간 프레임의 행열을 구함 
+// First key with key.frame<=frame<next.frame, by halves (the keys are in order); n: keys from here on.
+// Without one it is 0, and the callers search one by one as they always did.
+template<class T> static int KeyBefore( const T *key, int n, int frame )
+{
+	int lo = 0, hi = n;
+	while ( lo<hi ) {
+		int m = (lo+hi)>>1;
+		if ( key[m].frame>frame ) hi = m; else lo = m+1;
+	}
+	return ( lo>0 && lo<n ) ? lo-1 : 0;
+}
+
 int smOBJ3D::GetRotFrame( smFMATRIX &gmat, smFMATRIX *PrevRot, smTM_ROT *tmRot, int frame, SMotionStEndInfo *lpFrameInfo )
 //######################################################################################
 {
@@ -1157,6 +1169,7 @@ int smOBJ3D::GetRotFrame( smFMATRIX &gmat, smFMATRIX *PrevRot, smTM_ROT *tmRot, 
 
 	if ( tmRot[cnt].frame>frame ) return frame;
 
+	cnt = KeyBefore( tmRot , TmRotCnt-(int)(tmRot-TmRot) , frame );
 	while(1) {
 		s = tmRot[cnt].frame;
 		e = tmRot[cnt+1].frame;
@@ -1218,6 +1231,7 @@ int smOBJ3D::GetPosFrame( float &x, float &y, float &z, smTM_POS *tmPos, int fra
 
 	if ( tmPos[cnt].frame>frame ) return frame;
 
+	cnt = KeyBefore( tmPos , TmPosCnt-(int)(tmPos-TmPos) , frame );
 	while(1) {
 		s = tmPos[cnt].frame;
 		e = tmPos[cnt+1].frame;
@@ -1250,6 +1264,7 @@ int smOBJ3D::GetScaleFrame( int &x, int &y, int &z , smTM_SCALE *tmSclae , int f
 
 	if ( tmSclae[cnt].frame>frame ) return frame;
 
+	cnt = KeyBefore( tmSclae , TmScaleCnt-(int)(tmSclae-TmScale) , frame );
 	while(1) {
 		s = tmSclae[cnt].frame;
 		e = tmSclae[cnt+1].frame;

@@ -3787,9 +3787,9 @@ int HoEffectMgr::Draw(int x, int y, int z, int ax, int ay, int az)
 			if(EffectZSortBuffer[index]->GetState())
 			{
 				//Z축 정렬...
-				EffectObjDepth[index].ObjIndex = index;
+				EffectObjDepth[objCount].ObjIndex = index;
 				POINT3D pos = EffectZSortBuffer[index]->GetPos();
-				EffectObjDepth[index].ZDepth = smRender.GetDepthZ(pos.x, pos.y, pos.z);
+				EffectObjDepth[objCount].ZDepth = smRender.GetDepthZ(pos.x, pos.y, pos.z);
 				objCount++;
 			}
 		}
@@ -3797,7 +3797,7 @@ int HoEffectMgr::Draw(int x, int y, int z, int ax, int ay, int az)
 	
 	if(objCount > 0)
 	{
-		BubbleSort(EffectObjDepth, objCount);
+		BubbleSort(EffectObjDepth, objCount-1);
 		for(index = 0; index < objCount; index++)
 		{
 			if(EffectZSortBuffer[EffectObjDepth[index].ObjIndex] != NULL)

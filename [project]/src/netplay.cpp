@@ -1407,8 +1407,8 @@ DWORD	ConvSysTimeToGameTime(	DWORD dwTime )
 
 //DispLoading
 
-#define RECV_DATA_QUE_COUNT		64
-#define RECV_DATA_QUE_MASK		63
+#define RECV_DATA_QUE_COUNT		512
+#define RECV_DATA_QUE_MASK		511
 
 
 class	rsTRANS_SERVER {
@@ -1439,6 +1439,7 @@ public:
 	int RecvMessage( smTHREADSOCK *SockInfo );
 
 	//메세지 큐의 메세지를 처리
+	int QueMessage( smTHREADSOCK *pData );
 	int RecvMessageQue();
 
 };
@@ -1459,9 +1460,28 @@ public:
 
 
 //메세지 큐의 메세지를 처리
+extern int g_PatLoads;			// character.cpp
+static int s_QueTurn = 0;		// RecvMessageQue is handing out what waited
+
+int rsTRANS_SERVER::QueMessage( smTHREADSOCK *pData )
+{
+	int cnt;
+	if ( RecvDataQuePush-RecvDataQuePop>=RECV_DATA_QUE_COUNT ) return FALSE;
+	cnt = RecvDataQuePush & RECV_DATA_QUE_MASK;
+	if ( RecvDataQue[cnt] ) return FALSE;
+	RecvDataQue[cnt] = new smTHREADSOCK;
+	if ( !RecvDataQue[cnt] ) return FALSE;
+	memcpy( RecvDataQue[cnt] , pData , sizeof(smTHREADSOCK) );
+	RecvDataQuePush++;
+	return TRUE;
+}
+
+// Once per frame. A character whose model had to be read ends the turn: the others that appeared
+// with him wait here for the next frames, one model each (PLAYERINFO below), instead of all in one.
 int rsTRANS_SERVER::RecvMessageQue()
 {
 	int cnt;
+	g_PatLoads = 0;
 
 	if ( RecvDataQuePop>=RecvDataQuePush ) return TRUE;
 	if ( MessageLoading ) return FALSE;
@@ -1475,13 +1495,16 @@ int rsTRANS_SERVER::RecvMessageQue()
 		cnt = RecvDataQuePop & RECV_DATA_QUE_MASK;
 
 		if ( RecvDataQue[cnt] ) {
+			s_QueTurn++;
 			RecvMessage( RecvDataQue[cnt] );
+			s_QueTurn--;
 
 			delete RecvDataQue[cnt];
 			RecvDataQue[cnt] = 0;
 		}
 
 		RecvDataQuePop++;
+		if ( g_PatLoads ) break;
 	}
 
 	//크리티칼 섹션 해제
@@ -1562,22 +1585,7 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 		}
 
 		//데이타 로딩 상태 / 큐에 저장 했다가 나중에 처리
-		cnt = RecvDataQuePush-RecvDataQuePop;
-
-		//큐 공간 부족
-		if ( cnt>=RECV_DATA_QUE_COUNT ) return FALSE;
-
-		cnt = RecvDataQuePush & RECV_DATA_QUE_MASK;
-
-		if ( !RecvDataQue[cnt] ) {
-			RecvDataQue[cnt] = new smTHREADSOCK;
-			if ( RecvDataQue[cnt] ) {
-				memcpy( RecvDataQue[cnt] , pData , sizeof(smTHREADSOCK) );
-				RecvDataQuePush++;
-				return TRUE;
-			}
-		}
-		return FALSE;
+		return QueMessage( pData );
 	}
 
 	// The decoded packet. It was declared inside the block below, but pData is pointed at it
@@ -1696,6 +1704,7 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 			break;
 
 		case smTRANSCODE_PLAYERINFO:
+			if ( !s_QueTurn && ( g_PatLoads || RecvDataQuePop<RecvDataQuePush ) && QueMessage( pData ) ) break;
 			//상대 플레이어의 데이타 수신 받음
 			lpTransPlayerInfo = (smTRNAS_PLAYERINFO *)pData->Buff;
 
@@ -1771,7 +1780,8 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 					}
 				}
 				else {
-					if ( RcvCnt<8 || (RcvCnt<16 && ((int *)lpTransBuff)[1]==smTRANSCODE_TRANSPLAYDATA) ) {
+					if ( g_PatLoads ) ;			// a model was read in this frame: he is created at the next report
+					else if ( RcvCnt<8 || (RcvCnt<16 && ((int *)lpTransBuff)[1]==smTRANSCODE_TRANSPLAYDATA) ) {
 						RcvCnt++;
 						lpChar = FindEmptyChar();
 						if ( lpChar ) {

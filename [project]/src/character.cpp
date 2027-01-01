@@ -627,12 +627,12 @@ int smPATTERN::FindFromName( char *szName )
 }
 
 //이릉으로 패턴번호를 찾음
-int smPATTERN::FindFromCode( DWORD dwCode )
+int smPATTERN::FindFromCode( DWORD dwCode , char *szName )
 {
 	int cnt;
 
 	for( cnt=0;cnt<DPAT_MAX;cnt++) {
-		if ( DinaPat[cnt].Pat && dwCode==DinaPat[cnt].dwSpeedFindSum ) 
+		if ( DinaPat[cnt].Pat && dwCode==DinaPat[cnt].dwSpeedFindSum && lstrcmpi( szName , DinaPat[cnt].szPatName )==0 ) 
 			return cnt;
 	}
 
@@ -661,7 +661,7 @@ smDPAT *smPATTERN::LoadBipPattern( char *szFileName )
 
 	//Num = FindFromName( szFileName );
 	dwCode = GetSpeedSum(szFileName);
-	Num = FindFromCode(dwCode);
+	Num = FindFromCode( dwCode , szFileName );
 
 	if ( Num<0 ) {
 		//AddChatBuff( szFileName );
@@ -687,6 +687,8 @@ smDPAT *smPATTERN::LoadBipPattern( char *szFileName )
 }
 
 //껍데기 데이타를 불러와 등록
+int g_PatLoads = 0;			// character models read since the last turn of the message queue (netplay.cpp)
+
 smDPAT *smPATTERN::LoadCharactor( char *szFileName ) 
 {
 	int Num,sframe;
@@ -700,9 +702,10 @@ smDPAT *smPATTERN::LoadCharactor( char *szFileName )
 
 	//Num = FindFromName( szFileName );
 	dwCode = GetSpeedSum(szFileName);
-	Num = FindFromCode( dwCode );//GetSpeedSum(szFileName) );
+	Num = FindFromCode( dwCode , szFileName );//GetSpeedSum(szFileName) );
 
 	if ( Num<0 ) {
+		g_PatLoads++;
 
 		if ( smModelDecode( szFileName , &modelInfo )==NULL ) {
 #ifndef PT_SERVER_EXE
@@ -910,6 +913,9 @@ int	AddLoaderItem( scITEM *lpItem , char *szName )
 }
 
 
+#define PAT_RETRY_TIME		30000
+static DWORD dwPatRetryTime = 0;		// last time a model did not load (smCHAR::Main tries again)
+
 DWORD WINAPI smLoaderThreadProc( void *pInfo )
 {
 //	HANDLE	hThread;
@@ -1037,7 +1043,7 @@ DWORD WINAPI smLoaderThreadProc( void *pInfo )
 					//보조 모델 로딩이 설정되 있는 경우 
 					if ( smLoader[cnt].szLoadName2[0] ) {
 						smDPat2 = smPattern.LoadCharactor( smLoader[cnt].szLoadName2 );
-						lstrcpy( smLoader[cnt].lpChar->smCharInfo.szModelName2 , smDPat2->szPatName );
+						lstrcpy( smLoader[cnt].lpChar->smCharInfo.szModelName2 , smDPat2 ? smDPat2->szPatName : smLoader[cnt].szLoadName2 );
 					}
 				}
 
@@ -1092,7 +1098,11 @@ DWORD WINAPI smLoaderThreadProc( void *pInfo )
 				lstrcpy( smLoader[cnt].lpChar->smCharInfo.szModelName , smDPat->szPatName );
 				smLoader[cnt].lpChar->DisplayFlag = TRUE;		
 				*/
-				DisconnectFlag = dwPlayTime;
+				// Only the player's own model ends the game. Anybody else keeps the model he had, or stays
+				// undrawn until smCHAR::Main asks for it again.
+				if ( smLoader[cnt].lpChar==lpCurPlayer ) DisconnectFlag = dwPlayTime;
+				lpPatOld = lpPatOld2 = 0;
+				dwPatRetryTime = dwPlayTime;
 			}
 			smLoader[cnt].Result = TRUE;
 
@@ -1177,6 +1187,7 @@ int ClosePatterns()
 }
 
 //제거
+static void XmasHatForget( smPAT3D *pat );
 int smDPAT_Delete( smDPAT *dPat )
 {
 	if ( dPat->UseCount>0 ) {
@@ -1192,6 +1203,7 @@ int smDPAT_Delete( smDPAT *dPat )
 			smDPAT_Delete( dPat->smDinaLink );
 
 		if ( dPat->UseCount<=0 ) {
+			XmasHatForget( dPat->Pat );
 			delete dPat->Pat;
 			dPat->Pat = 0;
 			if ( dPat->lpModelInfo ) {
@@ -1235,7 +1247,7 @@ int SetLoadPattern( smCHAR *smChar , char *szName , char *szName2 , POINT3D *Pos
 			//보조 모델 로딩이 설정되 있는 경우 
 			if ( szName2 && szName2[0] ) { 
 				smDPat2 = smPattern.LoadCharactor( szName2 );
-				lstrcpy( smChar->smCharInfo.szModelName2 , smDPat2->szPatName );
+				if ( smDPat2 ) lstrcpy( smChar->smCharInfo.szModelName2 , smDPat2->szPatName );
 			}
 		}
 
@@ -4301,6 +4313,12 @@ int smCHAR::Main()
 
 
 
+	if ( !Pattern && !PatLoading && AutoPlayer && dwPatRetryTime && smCharInfo.szName[0] && smCharInfo.szModelName[0] &&
+		dwPlayTime-dwPatRetryTime>PAT_RETRY_TIME ) {
+		dwPatRetryTime = dwPlayTime;
+		AddLoaderPattern( this , smCharInfo.szModelName , smCharInfo.szModelName2 );
+		if ( Pattern ) FormSetPlayerInfo();
+	}
 	if ( !Pattern || PatLoading || !MotionInfo ) {
 		//PlayBuffCnt++;
 		return FALSE;
@@ -7424,6 +7442,12 @@ static smPAT3D *XmasHatPat()
 struct XmasHatFit { smPAT3D *pat, *head; int nObj; smMATRIX off; };
 static XmasHatFit s_HatFit[512];
 static int s_nHatFit;
+// a model is being deleted: the next one may get its address
+static void XmasHatForget( smPAT3D *pat )
+{
+	for ( int i=s_nHatFit-1; i>=0; i-- )
+		if ( s_HatFit[i].pat==pat || s_HatFit[i].head==pat ) s_HatFit[i] = s_HatFit[--s_nHatFit];
+}
 
 static void XmasHatOffset( smPAT3D *body, smPAT3D *head, smMATRIX &off )
 {
@@ -7941,7 +7965,9 @@ int smCHAR::Draw()
 			Pattern2->Frame = frame;
 
 		//프레임 캐시 초기화 ( 안그러면 캐릭터 죽을때 찌그러짐 )
-		if ( Pattern2->TmParent ) Pattern2->TmParent->TmLastFrame = -1;
+		// (not when the body was just posed on the same skeleton: that pose is the head's as well)
+		if ( (PatDispMode&DISP_MODE_PATMAIN) && Pattern2->TmParent && Pattern2->TmParent==Pattern->TmParent ) ;
+		else if ( Pattern2->TmParent ) Pattern2->TmParent->TmLastFrame = -1;
 		else Pattern2->TmLastFrame = -1;
 
 		if ( lpModelGroup->ModelNameCnt ) {

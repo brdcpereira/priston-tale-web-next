@@ -4,6 +4,7 @@
 *	작성일 :  최종업데이트 2002년 6월
 *	적성자 :  박상열 
 *-----------------------------------------------------------------------------*/	
+#include <algorithm>
 #include "sinLinkHeader.h"
 
 /*----------------------------------------------------------------------------*
@@ -359,23 +360,11 @@ int sinActiveEffect()
 /*----------------------------------------------------------------------------*
 *						      소 팅 
 *-----------------------------------------------------------------------------*/	
+static bool sinFarFirst( const sinEFFECT_ZDEPTH &a, const sinEFFECT_ZDEPTH &b ) { return a.ZDepth>b.ZDepth; }
+// far to near, equal depths as they came; num: the last index
 int sinBubbleSort(sinEFFECT_ZDEPTH *list, int num)
 {
-	sinEFFECT_ZDEPTH temp;
-	int i,j;
-
-	for(i = num; i > 0; i--)
-	{
- 		for(j = 0; j < i; j++)
-		{
-			if(list[j].ZDepth < list[j+1].ZDepth)
-			{
-				temp = list[j+1];
-				list[j+1] = list[j];
-				list[j] = temp;
-			}
-		}
-	}
+	if ( num>0 ) std::stable_sort( list, list+num+1, sinFarFirst );
 	return TRUE;
 }
 

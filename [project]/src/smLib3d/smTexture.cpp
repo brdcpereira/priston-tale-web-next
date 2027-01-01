@@ -603,6 +603,16 @@ int smTEXTURE::ReadTexture()
 	int	Result;
 	int ReadCount = 0;
 
+#ifdef PT_WEB
+	{	// all of them to the service worker first (downloads in parallel), as in smMATERIAL_GROUP
+		std::string list;
+		int n = 0;
+		for( cnt=0;cnt<MAX_TEXTURE;cnt++ )
+			if ( Texture[cnt].UseCounter && !Texture[cnt].lpD3DTexture && Texture[cnt].Name[0] ) { list += Texture[cnt].Name; list += '\n'; n++; }
+		PrefetchHint( list, n );
+	}
+#endif
+
 	for( cnt=0;cnt<MAX_TEXTURE;cnt++ ) {
 		if ( Texture[cnt].UseCounter && !Texture[cnt].lpD3DTexture ) {
 

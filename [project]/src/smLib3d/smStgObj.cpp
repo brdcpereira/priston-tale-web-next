@@ -23,6 +23,7 @@ smSTAGE_OBJECT::~smSTAGE_OBJECT()
 
 	for( cnt=nObj-1;cnt>=0;cnt--) {
 		if ( mObj[cnt].Pattern ) delete mObj[cnt].Pattern;
+		if ( mObj[cnt].BipPattern ) delete mObj[cnt].BipPattern;
 	}
 
 }
@@ -35,6 +36,7 @@ int smSTAGE_OBJECT::AddObject( smPAT3D *Pat, int x, int y, int z , int angX, int
 	if ( nObj>=MAX_STAGEOBJ ) return FALSE;
 
 	mObj[ nObj ].Pattern = Pat;
+	mObj[ nObj ].BipPattern = 0;
 
 	mObj[ nObj ].Posi.x = x;
 	mObj[ nObj ].Posi.y = y;
@@ -78,6 +80,7 @@ int smSTAGE_OBJECT::AddObject( smPAT3D *Pat )
 	if ( nObj>=MAX_STAGEOBJ ) return FALSE;
 
 	mObj[ nObj ].Pattern = Pat;
+	mObj[ nObj ].BipPattern = 0;
 
 	x = Pat->obj3d[0]->Tm._41;
 	y = Pat->obj3d[0]->Tm._43;

@@ -226,6 +226,10 @@ int	Mix_CodeVram()
 //코드보호
 DWORD Check_CodeSafe( DWORD dwStartFunc )
 {
+#ifdef PT_WEB
+	Check_CodeSafe2();			// what follows reads addresses of the Windows program
+	return 0;
+#endif
 #ifdef PT_ASAN_BUILD
 	return 0;
 #endif
@@ -329,6 +333,13 @@ DWORD Check_CodeSafe( DWORD dwStartFunc )
 //코드보호2
 DWORD Check_CodeSafe2()
 {
+#ifdef PT_WEB
+	// no program code to add up; the time is still needed (dm_SendTransDamage refuses an old one)
+	dwFuncChkTime = GetCurrentTime();
+	dwFuncSafeCode = (dwFuncChkTime<<16)|(dwFuncChkTime&0xFFFF);
+	Code_VramSave( dwFuncSafeCode, dwFuncChkTime , 0 );
+	return TRUE;
+#endif
 #ifdef PT_ASAN_BUILD
 	return TRUE;
 #endif
@@ -2756,21 +2767,11 @@ DWORD WINAPI RemoveDynaPatternThreadProc( void *pInfo )
 
 int RemoveDynPatSub()
 {
-	int RemoveCnt;
-
-	while(1) {
-		if ( (DynRemovePush-DynRemoveCnt)>32 ) {
-			while(1) {
-				RemoveCnt = DynRemoveCnt&DYN_REMOVER_MASK;
-				smDPAT_Delete( DynRemoveList[RemoveCnt] );
-				DynRemoveCnt++;
-				if ( DynRemovePush<=DynRemoveCnt ) break;
-			}
-		}
-		else
-			break;
+	// the oldest over 32: one each time, instead of 33 in one frame
+	while ( (DynRemovePush-DynRemoveCnt)>32 ) {
+		smDPAT_Delete( DynRemoveList[ DynRemoveCnt&DYN_REMOVER_MASK ] );
+		DynRemoveCnt++;
 	}
-
 	return TRUE;
 }
 

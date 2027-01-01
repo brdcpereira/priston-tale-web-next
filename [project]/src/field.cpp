@@ -3071,11 +3071,15 @@ sFIELD	*PlayNearGateField( sFIELD *lpsField , sFIELD *lpsField2 , int x, int y, 
 		return NULL;
 
 	//해당 게이트의 필드를 읽어 온다
-	if ( NearFields[0] ) {
-		LoadStageFromField( NearFields[0] , lpsField );
-	}
-	else {
-		LoadStageFromField( NearFields[1] , lpsField2 );
+	// A map that did not load is asked for again after a while, not every 64 steps (each try stops the game)
+	static sFIELD *lpFailed = 0;
+	static DWORD dwFailTime = 0;
+	NearField = NearFields[0] ? NearFields[0] : NearFields[1];
+	if ( NearField==lpFailed && GetCurrentTime()-dwFailTime<15000 ) return NULL;
+	lpFailed = 0;
+	if ( !LoadStageFromField( NearField , NearFields[0] ? lpsField : lpsField2 ) ) {
+		lpFailed = NearField;
+		dwFailTime = GetCurrentTime();
 	}
 
 	return NearField;

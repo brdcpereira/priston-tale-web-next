@@ -74,14 +74,8 @@ void DrawAssaEffect(POINT3D *pPosi , POINT3D *pAngle)
 	for(i = 0 ; i < cASSAEFFECT_MAX ; i++){          
 		if(cAssaEffect[i] && !cAssaEffect[i]->Bone && cAssaEffect[i]->Time >0){
 			smRender.SetCameraPosi(pPosi->x,pPosi->y,pPosi->z,pAngle->x,pAngle->y,pAngle->z);
-			for(int j = 0 ; j < cASSAEFFECT_MAX ;j++){   
-				if(!sinEffect_Zdepth3[j].Index){
-					sinEffect_Zdepth3[j].ZDepth = smRender.GetDepthZ(cAssaEffect[i]->Posi.x   , cAssaEffect[i]->Posi.y , cAssaEffect[i]->Posi.z);
-					sinEffect_Zdepth3[j].Index = i+1;
-					IndexCount++;
-					break;
-				}
-			}
+			sinEffect_Zdepth3[IndexCount].ZDepth = smRender.GetDepthZ(cAssaEffect[i]->Posi.x , cAssaEffect[i]->Posi.y , cAssaEffect[i]->Posi.z);
+			sinEffect_Zdepth3[IndexCount++].Index = i+1;
 		}
 	}
 	//////////////////// 소팅   
@@ -99,7 +93,7 @@ void DrawAssaEffect(POINT3D *pPosi , POINT3D *pAngle)
 			lpD3DDevice->EndScene();
 		}
 	}	
-	memset(sinEffect_Zdepth3,0,sizeof(sinEFFECT_ZDEPTH)*cASSAEFFECT_MAX);
+	memset(sinEffect_Zdepth3,0,sizeof(sinEFFECT_ZDEPTH)*IndexCount);
 
 }
 /*----------------------------------------------------------------------------*

@@ -95,7 +95,7 @@ public:
 
 	int GetNew();
 	int FindFromName( char *szName );
-	int FindFromCode( DWORD dwCode );
+	int FindFromCode( DWORD dwCode , char *szName );
 	smDPAT *LoadCharactor( char *szFileName ) ;
 	smDPAT *LoadBipPattern( char *szFileName ) ;
 

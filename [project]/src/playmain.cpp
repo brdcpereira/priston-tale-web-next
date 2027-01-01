@@ -3019,7 +3019,7 @@ int PlayPat3D()
 		}
 	}
 
-	if ( (PlayCounter&0x3)==0 ) {
+	if ( (PlayCounter&0x3)==0 && lpCurPlayer->OnStageField>=0 && StageField[lpCurPlayer->OnStageField] ) {
 		//밤 낮의 변화
 		if ( StageField[lpCurPlayer->OnStageField]->State!=FIELD_STATE_ROOM &&
 		(dwGameHour<GAME_HOUR_DAY || dwGameHour>=GAME_HOUR_DARKNESS || 

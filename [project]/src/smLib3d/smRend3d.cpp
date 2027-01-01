@@ -944,6 +944,10 @@ int smRENDER3D::SetTexPosi( int x, int y, int z , int sx, int sy, int sz )
 
 
 // 임시 메시를 지우고 초기화 함
+// entries of RendMatrial in use (AddRendMaterialList): only they need clearing, not all 5000 (140 KB)
+// before every sprite of an effect
+static int s_UsedMat[ MATRIAL_MAX ], s_nUsedMat = 0;
+
 int smRENDER3D::InitStageMesh ( smSTAGE_VERTEX *StageVertex , DWORD sum )
 {
 	nTempTexLink	= 0;
@@ -966,7 +970,7 @@ int smRENDER3D::InitStageMesh ( smSTAGE_VERTEX *StageVertex , DWORD sum )
 	SumCount = sum;
 
 	//메트리얼 별 페이스 카운터를 0으로 초기화
-	ZeroMemory( RendMatrial , sizeof( smRENDMATRIAL ) * nMaterial );
+	while ( s_nUsedMat>0 ) ZeroMemory( &RendMatrial[ s_UsedMat[--s_nUsedMat] ] , sizeof( smRENDMATRIAL ) );
 
 	RendStatTime = GetCurrentTime();
 
@@ -2632,6 +2636,7 @@ int smRENDER3D::AddRendMaterialList( int MatNum )
 		}
 
 		RendMatrial[ MatNum ].RegistRendList = TRUE;
+		s_UsedMat[ s_nUsedMat++ ] = MatNum;
 	}
 
 	return TRUE;
