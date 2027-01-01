@@ -1,3 +1,9 @@
+Update 1.0.43
+Speed Boots equilibradas (a velocidade nao muda)
+- 1 hora: defesa 30, absorcao 1
+- 7 dias: defesa 60, absorcao 2
+- 30 dias: defesa 90, absorcao 3
+
 Update 1.0.42
 Graficos
 - Bordas suaves (anti-serrilhado) no mundo e nos personagens: desligado, 2x ou 4x

@@ -132,9 +132,9 @@ GP117 Invoca 1 de 4 Skeletons aliados: Arqueira, Ranger, Warrior ou Knight. Dura
 GP118 Invoca 1 aliado: Naz, Heavy Goblin, Strider ou D-Machine. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
 GP119 Invoca 1 aliado: Ratoo, Grotesque, Iron Fist ou Frost Ancient. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
 GP120 Invoca Omicron, Spider Trooper, Mountain ou Omega como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
-DB134 Defesa +125, absorção +4, velocidade +18.|Nível 1.
-DB131 Defesa +150, absorção +6, velocidade +20.|Nível 10.
-DB132 Defesa +200, absorção +8, velocidade +25.|Nível 10.
+DB134 Defesa +30, absorção +1, velocidade +18.|Nível 1.
+DB131 Defesa +60, absorção +2, velocidade +20.|Nível 10.
+DB132 Defesa +90, absorção +3, velocidade +25.|Nível 10.
 CA131 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA133 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA135 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
