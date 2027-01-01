@@ -19,7 +19,6 @@
 #include "netplay.h"
 #include "field.h"
 #include "sinbaram\\sinlinkheader.h"
-#include "HoBaram\\HoLinkHeader.h"
 #include "sinbaram\\NewClassSkill.h"
 #include "SkillSub.h"
 #include "AutoWalk.h"
@@ -39,12 +38,6 @@
 #define LOOT_TICKS		25			// after picking one up: the server answers
 #define DROP_TICKS		40			// after a monster dies: its items appear
 #define LOOT_SKIP		16			// items just tried, left alone for SKIP_MS
-#define FOLLOW_FAR		650			// this far from the party's leader, goes to them
-#define FOLLOW_NEAR		200			// until this near
-#define FOLLOW_STRAY	300			// the leader walked on this much: a new way
-#define FOLLOW_MS		1500		// but not sooner than this
-#define FOLLOW_WAIT		8000		// no way, or the player took over: tries again after this
-#define PREY_RANGE		450			// monsters this close to the leader are hunted
 #define BAG_MS			60000		// with a full bag, only gold for this long
 
 extern int		MouseButton[3] , sinUsePotionDelayFlag;
@@ -60,9 +53,6 @@ static DWORD	UseCode[SIN_MAX_USE_SKILL];	// the skill each Use[] was read for
 static DWORD	SkillWait[SIN_MAX_USE_SKILL];
 static int		Drops = -1;					// one bit for each kind; -1: not read yet
 static scITEM	*Loot = 0;
-static int		Group = -1;					// one bit for each of HUNT_GROUP; -1: not read yet
-static int		Following = 0 , FollowX , FollowZ , FollowTries = 0;
-static DWORD	FollowNext = 0;
 static int		LootWait = 0 , Refused = 0 , SkipAt = 0;
 static DWORD	BagUntil = 0 , GoldUntil = 0;	// GoldUntil: a pile over the character's gold limit was left on the ground
 static int		NoPotion = 0 , Alone = 0;	// told about the missing HP potions; no monster found
@@ -178,25 +168,6 @@ void AutoHunt_DropFlip( int kind )
 	EM_ASM({ try { localStorage.setItem( 'ptHuntDrop' , $0 ); } catch( e ) {} } , Drops );
 }
 
-// ---- with a party
-int AutoHunt_Group( int kind )
-{
-	if ( Group<0 ) Group = EM_ASM_INT({
-		try { var v = parseInt( localStorage.getItem('ptHuntGroup') ); } catch( e ) {}
-		return v>=0 ? v & $0 : 0;
-	} , (1<<HUNT_GROUP)-1 );
-	return ( Group>>kind )&1;
-}
-
-void AutoHunt_GroupFlip( int kind )
-{
-	AutoHunt_Group( kind );
-	Group ^= 1<<kind;
-	EM_ASM({ try { localStorage.setItem( 'ptHuntGroup' , $0 ); } catch( e ) {} } , Group );
-}
-
-int AutoHunt_Joins() { return On && AutoHunt_Group( 0 ) && !InterfaceParty.PartyMemberCount; }
-
 static int DropKind( DWORD code )
 {
 	switch( code&sinITEM_MASK2 ) {
@@ -234,9 +205,6 @@ void AutoHunt_Set( int on )
 {
 	if ( !lpCurPlayer || on==On ) return;
 	On = on;
-	if ( Following ) AutoWalk_Cancel();
-	Following = FollowTries = 0;
-	FollowNext = 0;
 	if ( On ) {
 		AutoWalk_Cancel();
 		Owner = lpCurPlayer->dwObjectSerial;
@@ -278,7 +246,6 @@ static sITEM *FindPotion( DWORD code )
 const char *AutoHunt_Status()
 {
 	if ( !On ) return "Pausada";
-	if ( Following ) return "Indo at\351 o l\355der do grupo";
 	if ( AutoWalk_Active() ) return "Em espera: indo at\351 o destino";
 	if ( cTrade.OpenFlag ) return "Em espera: troca aberta";
 	if ( lpCurPlayer && lpCurPlayer->OnStageField>=0 && StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE ) return "Ligada: come\347a ao sair da cidade";
@@ -467,107 +434,14 @@ static int SeekLoot()
 	return TRUE;
 }
 
-// the party's leader, when it is somebody else: where they are, and who when they are in sight
-static int Leader( int *x , int *z , smCHAR **who )
-{
-	*who = 0;
-	if ( !AutoHunt_Group( 1 ) || InterfaceParty.PartyMemberCount<2 ) return FALSE;
-	hoPartyMember *lead = &InterfaceParty.PartyMember[0];
-	if ( !lead->ChrCode || lead->ChrCode==lpCurPlayer->dwObjectSerial ) return FALSE;
-	for( int cnt=0;cnt<OTHER_PLAYER_MAX;cnt++ ) {
-		smCHAR *lpChar = &chrOtherPlayer[cnt];
-		if ( !lpChar->Flag || lpChar->dwObjectSerial!=lead->ChrCode || lpChar->dwLastTransTime+DISPLAY_TRANS_TIME_OVER<dwPlayTime ) continue;
-		*who = lpChar;
-		*x = lpChar->pX;
-		*z = lpChar->pZ;
-		return TRUE;
-	}
-	*x = lead->CharacterPos.x;			// the server tells it every few seconds, in any area
-	*z = lead->CharacterPos.z;
-	return *x || *z;
-}
-
-static int WithinReach( smCHAR *lpChar )
-{
-	return Alive( lpChar ) && SkipUntil[lpChar-chrOtherPlayer]<=dwPlayTime && abs( lpChar->pY-lpCurPlayer->pY )<=HEIGHT_MAX;
-}
-
-// the monster the leader attacks
-static smCHAR *LeaderPrey()
-{
-	int		x , z;
-	smCHAR	*who , *prey;
-
-	if ( !Leader( &x , &z , &who ) || !who ) return 0;
-	prey = who->chrAttackTarget;
-	if ( prey<chrOtherPlayer || prey>=chrOtherPlayer+OTHER_PLAYER_MAX || !WithinReach( prey ) ) return 0;
-	return Between( prey->pX , prey->pZ , x , z )<=PREY_RANGE ? prey : 0;
-}
-
-// goes to the leader when they are far, to any area. TRUE: on the way
-static int Follow()
-{
-	extern void sinMapWays();
-	int		x , z , dist , moved;
-	smCHAR	*who;
-
-	if ( !Leader( &x , &z , &who ) ) {
-		if ( Following ) AutoWalk_Cancel();
-		Following = FollowTries = 0;
-		return FALSE;
-	}
-	dist = Between( x , z , lpCurPlayer->pX , lpCurPlayer->pZ );
-	if ( Following ) {
-		if ( dist<FOLLOW_NEAR ) {
-			AutoWalk_Cancel();
-			Following = FollowTries = 0;
-			return FALSE;
-		}
-		if ( !AutoWalk_Active() ) {				// no way, the player took over, or where the leader was
-			Following = 0;
-			if ( Between( FollowX , FollowZ , lpCurPlayer->pX , lpCurPlayer->pZ )>FOLLOW_NEAR ) {
-				FollowTries++;
-				FollowNext = dwPlayTime+FOLLOW_WAIT;
-			}
-		}
-		else {
-			moved = Between( x , z , FollowX , FollowZ );
-			if ( moved<FOLLOW_STRAY || moved<dist/3 || dwPlayTime<FollowNext ) return TRUE;
-		}
-	}
-	else if ( dist<FOLLOW_FAR || AutoWalk_Active() ) return FALSE;
-	if ( dwPlayTime<FollowNext || cTrade.OpenFlag || MouseButton[0] || MouseButton[1] ) return Following;
-	sinMapWays();
-	if ( !EM_ASM_INT({ return window.ptGuide && window.ptGuide.follow ? window.ptGuide.follow( UTF8ToString($0) , $1 , $2 , $3 , $4 , UTF8ToString($5) , $6 ) : 0; } ,
-			StageField[ lpCurPlayer->OnStageField ]->szNameMap , lpCurPlayer->pX>>FLOATNS , lpCurPlayer->pZ>>FLOATNS ,
-			x>>FLOATNS , z>>FLOATNS , InterfaceParty.PartyMember[0].Name , FollowTries ) ) {
-		if ( Following ) return TRUE;			// the way it already goes
-		FollowTries++;
-		FollowNext = dwPlayTime+FOLLOW_WAIT;
-		return FALSE;
-	}
-	Leave();
-	LeaveLoot();
-	Following = TRUE;
-	FollowX = x;
-	FollowZ = z;
-	FollowNext = dwPlayTime+FOLLOW_MS;
-	AutoWalk_Start();
-	return TRUE;
-}
-
 static void Seek()
 {
-	int		cnt , dist , best = 0 , x , z;
-	smCHAR	*who;
-	int		led = Leader( &x , &z , &who );
+	int		cnt , dist , best = 0;
 
-	Prey = LeaderPrey();
-	if ( Prey ) best = Distance( Prey );
-	else
+	Prey = 0;
 	for( cnt=0;cnt<OTHER_PLAYER_MAX;cnt++ ) {
 		smCHAR *lpChar = &chrOtherPlayer[cnt];
-		if ( !WithinReach( lpChar ) || ( led && Between( lpChar->pX , lpChar->pZ , x , z )>PREY_RANGE ) ) continue;
+		if ( !Alive( lpChar ) || SkipUntil[cnt]>dwPlayTime || abs( lpChar->pY-lpCurPlayer->pY )>HEIGHT_MAX ) continue;
 		dist = Distance( lpChar );
 		if ( Prey && dist>=best ) continue;
 		Prey = lpChar;
@@ -595,7 +469,6 @@ void AutoHunt_Main()
 	if ( lpCurPlayer->dwObjectSerial!=Owner || state==CHRMOTION_STATE_DEAD || sinGetLife()<=0 ) { AutoHunt_Set( 0 ); return; }
 	if ( lpCurPlayer->PlayStunCount || lpCurPlayer->OnStageField<0 ) return;
 	Drink();
-	if ( Follow() ) return;
 	if ( AutoWalk_Active() ) { Prey = 0; Loot = 0; return; }			// "Ir até aqui" goes first
 	if ( cTrade.OpenFlag || StageField[ lpCurPlayer->OnStageField ]->State==FIELD_STATE_VILLAGE ) { Leave(); LeaveLoot(); return; }
 
@@ -617,8 +490,6 @@ void AutoHunt_Main()
 	if ( Prey && MsTraceMode && lpCharMsTrace==Prey ) {
 		if ( state==CHRMOTION_STATE_ATTACK || state==CHRMOTION_STATE_SKILL || state==CHRMOTION_STATE_EAT ) { Still = 0; Near = Distance( Prey ); return; }
 		if ( !busy && CastAround() ) return;
-		smCHAR *both = busy ? 0 : LeaderPrey();
-		if ( both && both!=Prey ) { Seek(); return; }		// the leader turned to another one
 		int dist = Distance( Prey );
 		if ( dist<Near-12 ) { Near = dist; Still = 0; }
 		else if ( ++Still==CHASE_TICKS/2 && Chosen ) SkillWait[Chosen] = dwPlayTime+SKIP_MS;		// it does not come out: attack without it

@@ -249,20 +249,6 @@
 		return ((ways && ways[from]) || []).filter(open).map(function (e) { return [hops(e[0]), Math.hypot(e[1] - x, e[2] - z), e]; })
 			.filter(function (v) { return v[0] < Infinity; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })[0];
 	}
-	// the areas a place of the world may be in, the likeliest first. The world map's bounds overlap a
-	// little at the borders; the caves are not on it: there, the area whose ways out are nearest
-	var lands = null;
-	function areasAt(x, z, from) {
-		var hits = Object.keys(ways).map(function (k) {
-			var r = (lands[k] || {}).r;
-			return [k, r ? Math.min((x - r[0]) / (r[2] - r[0]), (r[2] - x) / (r[2] - r[0]), (z - r[1]) / (r[3] - r[1]), (r[3] - z) / (r[3] - r[1])) : -1];
-		}).filter(function (v) { return v[1] >= 0; });
-		if (!hits.length) hits = Object.keys(ways).filter(function (k) { return !(lands[k] || {}).r; }).map(function (k) {
-			var p = ways[k].map(function (e) { return [e[1], e[2]]; }).concat(((npcs && npcs[k]) || []).map(function (n) { return [n[2], n[3]]; }));
-			return [k, -Math.min.apply(null, p.map(function (q) { return Math.hypot(q[0] - x, q[1] - z); }))];
-		}).filter(function (v) { return v[1] > -6000; });
-		return hits.sort(function (a, b) { return (b[0] === from) - (a[0] === from) || b[1] - a[1]; }).map(function (v) { return v[0]; });
-	}
 	function denied(to) {		// why one cannot walk to an area, '' when one can
 		var from = bare(own.key);
 		if (from === to || exitTo(from, to, 0, 0, [])) return '';
@@ -724,23 +710,6 @@
 			trip.exit = next[2];
 			this.goal = [trip.exit[1], trip.exit[2]];
 			return trip.exit.length < 4 ? 3 : 2;
-		},
-		// AutoHunt.cpp: the way to the party's leader, at lx, lz of any area. turn: how many tries failed
-		// (the next likeliest area then). Returns 1 when there is one
-		follow: function (path, x, z, lx, lz, name, turn) {
-			if (!box && !build()) return 0;
-			if (!ways) loadLists();
-			if (!lands && !this.asked) {
-				this.asked = true;
-				fetch('data/guide/world.json?v=' + encodeURIComponent(window.PT_BUILD || '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-					.then(function (j) { lands = j.areas; }).catch(function (e) { window.ptGuide.asked = false; console.warn('[web] follow: ' + e.message); });
-			}
-			if (!ways || !lands) return 0;
-			var from = bare(keyOf(path)), can = areasAt(lx, lz, from).filter(function (k) { return k === from || exitTo(from, k, x, z, []); });
-			if (!can.length) return 0;
-			var to = can[turn % can.length];
-			trip = { to: to, goal: [lx, lz], shut: [], away: to !== from, who: name };
-			return 1;
 		},
 		here: function (path) { return trip && trip.at === bare(keyOf(path)) ? 1 : 0; },
 		goal: [0, 0]
