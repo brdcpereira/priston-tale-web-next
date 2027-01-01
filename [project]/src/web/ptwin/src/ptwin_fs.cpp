@@ -648,6 +648,21 @@ DWORD WINAPI GetFileAttributesA( LPCSTR szPath )
 	return S_ISDIR( st.st_mode ) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
 }
 
+BOOL WINAPI GetFileAttributesExA( LPCSTR szPath, GET_FILEEX_INFO_LEVELS, LPVOID lpInfo )
+{
+	struct stat st;
+	if ( stat( PtFs_Resolve( szPath ).c_str(), &st ) ) { SetLastError( ERROR_FILE_NOT_FOUND ); return FALSE; }
+	WIN32_FILE_ATTRIBUTE_DATA *pData = (WIN32_FILE_ATTRIBUTE_DATA *)lpInfo;
+	ULONGLONG t = ( (ULONGLONG)st.st_mtime+11644473600ULL )*10000000ULL;
+	memset( pData, 0, sizeof(*pData) );
+	pData->dwFileAttributes = S_ISDIR( st.st_mode ) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+	pData->nFileSizeLow = (DWORD)st.st_size;
+	pData->ftLastWriteTime.dwLowDateTime = (DWORD)t;
+	pData->ftLastWriteTime.dwHighDateTime = (DWORD)( t>>32 );
+	pData->ftCreationTime = pData->ftLastAccessTime = pData->ftLastWriteTime;
+	return TRUE;
+}
+
 BOOL WINAPI PathFileExistsA( LPCSTR szPath ) { return GetFileAttributesA( szPath )!=INVALID_FILE_ATTRIBUTES; }
 
 //////////////////////////////////////////////////////////////////////////////
