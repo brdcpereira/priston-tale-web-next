@@ -59,7 +59,7 @@
 	{	"High Summoner"	,"Alto Invocador"	,0x00100000	,	10	,BROOD_CODE_MORAYION },
 	{	"Soul Catcher"	,"Ca\347ador de Almas"	,0x00100000	,	10	,BROOD_CODE_MORAYION },  // Caçador de Almas
 	{	"Soul Master"	,"Mestre das Almas"	,0x00100000	,	10	,BROOD_CODE_MORAYION },
-	{	"MartialArtist"	,"Artista Marcial"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
+	{	"MartialArtist"	,"Guerreira"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
 	{	"Striker"	,"Striker"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
 	{	"Trick Artist"	,"Acrobata"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },
 	{	"Master"	,"Mestra"	,0x00000020	,	11	,BROOD_CODE_TEMPSKRON },

@@ -499,7 +499,6 @@ HoLogin::HoLogin(int sw)
 	TempscronLogoImage = -1;
 	
 	GameMapImage = NULL;
-	// _CUSTOM_FONT: Load() makes hFont instead, but the screen still selects and deletes this one
 	Font = NULL;
 
 
@@ -744,6 +743,9 @@ int HoLogin::Load()
                         DEFAULT_QUALITY,
                         VARIABLE_PITCH,
                         "Comic Sans MS" );
+	// this screen's own font (Close() deletes it); without it the text came out in the 12-pixel default
+	Font = PT_CreateFont( 16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+						CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, VARIABLE_PITCH, "Comic Sans MS" );
 #else
 	Font = PT_CreateFont( 16,
                     7,
@@ -3090,7 +3092,9 @@ int HoLogin::KeyFilter()
 #endif
 			int newTexPosY  = int(((float)smScreenHeight*397.f)/600.f);
 
-			dsTextLineOut(hdc, newTexPosX+start*6, newTexPosY, "|", 1);
+			SIZE nameSize = { 0, 0 };		// the cursor goes after the typed letters, whatever their width
+			GetTextExtentPoint32( hdc, UserCharacterNewName, min( (int)start, lstrlen(UserCharacterNewName) ), &nameSize );
+			dsTextLineOut(hdc, newTexPosX+nameSize.cx, newTexPosY, "|", 1);
 		}
 
 		i++;

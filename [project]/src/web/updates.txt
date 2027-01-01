@@ -1,3 +1,17 @@
+Update 1.0.40
+Personagens
+- Classe Artista Marcial agora se chama Guerreira
+- Placa e descricao da Guerreira com a mesma letra das outras classes
+- Painel do personagem com letra maior e mais legivel
+- Classes em portugues nos detalhes do Premium Shop
+
+Update 1.0.39
+Personagens novos
+- EXP inicial ajustada: sem saltos de varios niveis em um unico monstro
+- Kit inicial sem Vampiric e Mana Recharge
+Itens
+- Speed Boots (1 hora): nivel 1, absorcao 3 e velocidade 15
+
 Update 1.0.38
 Premium Shop
 - Janela maior: roupas e trajes aparecem inteiros

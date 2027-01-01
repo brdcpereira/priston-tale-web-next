@@ -46,10 +46,10 @@ BI131 Aumenta em 500 o peso máximo que você pode carregar, enquanto durar.
 BC124 Aumenta o MP máximo em 15% por 1 hora. Só pode ser usado fora da cidade.
 BC127 Aumenta a stamina máxima em 15% por 1 hora. Só pode ser usado fora da cidade.
 SP170 Por 24 horas: 50% mais EXP, 30% de chance de 1 item extra por monstro e bônus de HP, MP e absorção conforme seu nível.
-CH101 30% mais HP máximo por 270 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassin e Martial Artist. Não funciona na cidade.
+CH101 30% mais HP máximo por 270 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassina e Guerreira. Não funciona na cidade.
 CH102 30% mais HP máximo por 270 s. Só para Mechanician, Fighter, Pikeman, Knight, Magician e Shaman. Não funciona na cidade.
-CH103 18% mais HP máximo por 150 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassin e Martial Artist. Não funciona na cidade.
-CH104 26% mais HP máximo por 230 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassin e Martial Artist. Não funciona na cidade.
+CH103 18% mais HP máximo por 150 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassina e Guerreira. Não funciona na cidade.
+CH104 26% mais HP máximo por 230 s. Só para Arqueira, Atalanta, Sacerdotisa, Assassina e Guerreira. Não funciona na cidade.
 BI177 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
 BI134 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
 BI132 Ataca com você, dá 20% mais EXP e 50% de chance de 1 item extra por monstro. Soma com poção de EXP e Third Eyes.
@@ -128,35 +128,35 @@ GP111 Invoca um Web como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por n
 GP112 Invoca um Dark Specter como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
 GP113 Invoca um Iron Guard como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
 GP121 Invoca um aliado sorteado, de Bargon (20%) a Iron Guard (3%). Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
-GP117 Invoca 1 de 4 Skeletons aliados: Archer, Ranger, Warrior ou Knight. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
+GP117 Invoca 1 de 4 Skeletons aliados: Arqueira, Ranger, Warrior ou Knight. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
 GP118 Invoca 1 aliado: Naz, Heavy Goblin, Strider ou D-Machine. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
 GP119 Invoca 1 aliado: Ratoo, Grotesque, Iron Fist ou Frost Ancient. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
 GP120 Invoca Omicron, Spider Trooper, Mountain ou Omega como aliado. Dura 4 min (abaixo do nível 100, mais 2 s por nível). Não funciona na cidade.
-DB134 Defesa +115, absorção +7,5, velocidade +12.|Nível 10.
+DB134 Defesa +115, absorção +3, velocidade +15.|Nível 1.
 DB131 Defesa +115, absorção +7,5, velocidade +12.|Nível 10.
 DB132 Defesa +115, absorção +7,5, velocidade +12.|Nível 10.
 CA131 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA133 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA133 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA135 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA137 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA137 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA143 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA145 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA145 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA166 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA167 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA168 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA169 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA168 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA169 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA185 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA186 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA187 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA188 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA187 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA188 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA189 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA190 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA191 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA192 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA191 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA192 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA193 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA194 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA195 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA196 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA195 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA196 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA232 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA234 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA235 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
@@ -180,15 +180,15 @@ CA294 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 
 CA295 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA296 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA507 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA508 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA508 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA509 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA510 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA511 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA512 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA511 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA512 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA517 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA518 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA519 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA520 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA519 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA520 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA607 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA608 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA609 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
@@ -202,17 +202,17 @@ CA620 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida,
 OA231 Defesa +100, precisão +100, espaço para poções +100.|Nível 10.
 OA232 Defesa +100, precisão +100, espaço para poções +100.|Nível 10.
 CA515 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA516 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA516 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA521 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA522 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA523 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA524 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA523 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA524 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA531 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA532 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA533 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
-CA534 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA533 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
+CA534 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA547 Para Fighter, Mechanician, Pikeman e Knight.|Defesa +300, absorção +10, vida +500.|Regenera +5 de vida, mana e stamina.|Usa o espaço de traje.
-CA548 Para Archer, Atalanta, Assassin e Martial Artist.|Defesa +300, absorção +10, vida +500.|Regenera +5 de vida, mana e stamina.|Usa o espaço de traje.
+CA548 Para Arqueira, Atalanta, Assassina e Guerreira.|Defesa +300, absorção +10, vida +500.|Regenera +5 de vida, mana e stamina.|Usa o espaço de traje.
 CA615 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA616 Para Priestess.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.
 CA621 Para Magician e Shaman.|Defesa +200, absorção +10, vida +400.|Regenera +4 de vida, mana e stamina.|Usa o espaço de traje.

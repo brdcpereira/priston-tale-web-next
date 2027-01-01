@@ -14,7 +14,7 @@
 	if (!window.Module) return;
 
 	var JOBS = ['', 'Lutador', 'Mecânico', 'Arqueira', 'Pike', 'Atalanta', 'Cavaleiro', 'Mago',
-		'Sacerdotisa', 'Assassina', 'Xamã', 'Artista Marcial'];		// as the game writes them (Brazil\b_JobCode.h)
+		'Sacerdotisa', 'Assassina', 'Xamã', 'Guerreira'];		// as the game writes them (Brazil\b_JobCode.h)
 	var RANKS = ['Membro', 'Vice-líder', 'Líder'];
 	var data = null;			// the last answer from the server
 	var sortKey = 'r', sortDir = -1;
