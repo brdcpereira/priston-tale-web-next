@@ -11709,7 +11709,7 @@ int InitAll()
 	}
 */
 	//타이머 인터럽트 가동 0.1초 간격
-	SetTimer( hwnd , 0 , 100 , NULL );
+	SetTimer( hwnd , 0 , rsServerTick , NULL );		// *SERVER_TICK
 	dwPlayServTime = GetCurrentTime();
 
 	InitODBC();				//ODBC 연결 (인증)
@@ -18977,6 +18977,7 @@ static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode , char *szDo
 
 // A gift for reaching a level (server.ini *LEVEL_GIFT), once for each character: LevelGift.log keeps who
 // has had it. The distributor's notice tells the player.
+int		rsServerTick = 100;
 int		rsLevelGift_Level[2] = { 0,0 } , rsLevelGift_Count = 0;
 char	rsLevelGift_Code[16];
 #define LEVEL_GIFT_FILE		"LevelGift.log"
@@ -28355,6 +28356,11 @@ static LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam
 			srPlayMain();
 
 			rsClanWeb_Tick();		// in-game clans: removes clans under *CLAN_MIN_COUNT too long (once a minute)
+
+			// dwTimeCounter below counts tenths of a second, however fast the timer is
+			static DWORD dwTenth = 0;
+			if ( dwPlayServTime-dwTenth<100 ) break;
+			dwTenth = dwPlayServTime;
 
 			if ( (dwTimeCounter&0x1FF)==0 ) {			//  16 초 마다
 				//이상 있는 쓰레드를 찾아 처리 한다

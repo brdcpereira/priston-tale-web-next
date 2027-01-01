@@ -46,8 +46,10 @@ static char szIP[16];
 
 #if defined(_W_SERVER) && !defined(PT_WEB)
 
-#define TRANS_THREAD_SEND_MAX		400
-#define TRANS_THREAD_RECV_MAX		200
+// Was 400 and 200. Under Wine each thread's stack takes a whole MB of memory, and one is only busy while a packet
+// goes out or comes in; sockets wait in smWaitSendSocketQue/smWaitRecvSocketQue if all are.
+#define TRANS_THREAD_SEND_MAX		128
+#define TRANS_THREAD_RECV_MAX		96
 #define TRANS_WAIT_QUE_MAX			1024
 #define TRANS_WAIT_QUE_MASK			1023
 //// 보내기 패킷 저장 큐 ////

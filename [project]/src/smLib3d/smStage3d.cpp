@@ -2935,11 +2935,19 @@ int	smSTAGE3D::LoadFile( char *szFile )
 		ReadFile( hFile , Face		, sizeof( smSTAGE_FACE ) * nFace		, &dwAcess , NULL );
 #endif
 
+#ifdef PT_SERVER_EXE
+	// texture coordinates: the server never draws
+	SetFilePointer( hFile , (LONG)( FILE32_SIZE_smTEXLINK*nTexLink ) , NULL , FILE_CURRENT );
+	TexLink = 0;
+	nTexLink = 0;
+	for( cnt=0;cnt<nFace;cnt++ ) Face[cnt].lpTexLink = 0;
+#else
 	TexLink = new smTEXLINK[ nTexLink ];
 #ifdef _WIN64
 	READ_FILE32( hFile , TexLink , nTexLink , smTEXLINK );
 #else
 	ReadFile( hFile , TexLink	, sizeof( smTEXLINK ) * nTexLink		, &dwAcess , NULL );
+#endif
 #endif
 
 	if ( nLight>0 ) {
@@ -2969,12 +2977,31 @@ int	smSTAGE3D::LoadFile( char *szFile )
 	lpwAreaBuff = new smAREA_INDEX[ wAreaSize ];
 	wbCnt = 0;
 
+#ifdef PT_SERVER_EXE
+	// all the rest at once: two reads for each cell were most of the 4 million of the server's start
+	DWORD AreaLeft = GetFileSize( hFile , NULL )-SetFilePointer( hFile , 0 , NULL , FILE_CURRENT );
+	char *AreaFile = new char[ AreaLeft+1 ] , *AreaPos = AreaFile;
+	ReadFile( hFile , AreaFile , AreaLeft , &AreaLeft , NULL );
+#endif
+
 	// 구역 영역의 데이타를 읽음
 	for( cnt2=0;cnt2<MAP_SIZE;cnt2++) {
 		for( cnt=0;cnt<MAP_SIZE;cnt++ ) {
 			if (StageArea[ cnt ][ cnt2 ]) {
+#ifdef PT_SERVER_EXE
+				slen = -1;
+				if ( AreaLeft>=sizeof(int) ) {
+					memcpy( &slen , AreaPos , sizeof(int) );
+					AreaPos += sizeof(int); AreaLeft -= sizeof(int);
+					if ( slen>0 && slen>(int)( AreaLeft/sizeof(smAREA_INDEX) ) ) slen = -1;
+				}
+#else
 				ReadFile( hFile , &slen	, sizeof(int) , &dwAcess , NULL );
+#endif
 				if ( slen<0 || wbCnt+slen>wAreaSize ) {
+#ifdef PT_SERVER_EXE
+					delete [] AreaFile;
+#endif
 					//파일 내용이 버퍼보다 크다: 힙을 망가뜨리지 않도록 중단 (로그 기록)
 					FILE *fp = fopen( "bad_stage_files.txt", "at" );
 					if ( fp ) {
@@ -2988,11 +3015,19 @@ int	smSTAGE3D::LoadFile( char *szFile )
 					return FALSE;
 				}
 				StageArea[cnt][cnt2] = &lpwAreaBuff[ wbCnt ];
+#ifdef PT_SERVER_EXE
+				memcpy( StageArea[cnt][cnt2] , AreaPos , slen*sizeof(smAREA_INDEX) );
+				AreaPos += slen*sizeof(smAREA_INDEX); AreaLeft -= slen*sizeof(smAREA_INDEX);
+#else
 				ReadFile( hFile , StageArea[cnt][cnt2]	, slen*sizeof(smAREA_INDEX) , &dwAcess , NULL );
+#endif
 				wbCnt += slen;
 			}
 		}
 	}
+#ifdef PT_SERVER_EXE
+	delete [] AreaFile;
+#endif
 
 	//핸들 닫구 종료
 	CloseHandle( hFile );

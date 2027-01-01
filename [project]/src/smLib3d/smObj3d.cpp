@@ -2231,6 +2231,15 @@ int smOBJ3D::LoadFile( HANDLE hFile , smPAT3D *PatPhysique )
 		return 0;
 	}
 
+#ifdef PT_SERVER_EXE
+	// The server never draws: of a model it uses the nodes' names and sizes (and smMODELINFO's motions). The meshes
+	// and animations of all monsters took it over 1 GB.
+	Vertex = 0; Face = 0; TexLink = 0; Physique = 0;
+	TmRot = 0; TmPos = 0; TmScale = 0; TmPrevRot = 0;
+	nVertex = nFace = nTexLink = TmRotCnt = TmPosCnt = TmScaleCnt = TmFrameCnt = 0;
+	return len;
+#endif
+
 	lpOldTexLink = TexLink;
 
 	//새로운 메모리 블럭 할당
@@ -3089,10 +3098,12 @@ int	smPAT3D::LoadFile( char *szFile , char *szNodeName )
 	memcpy( TmFrame , FileHeader.TmFrame , sizeof( smFRAME_POS ) * OBJ_FRAME_SEARCH_MAX );
 
 	//메트리얼 읽어옴
+#ifndef PT_SERVER_EXE	// each object below is read from its own place in the file
 	if ( FileHeader.MatCounter ) {
 		smMaterialGroup = new smMATERIAL_GROUP;
 		smMaterialGroup->LoadFile( hFile );
 	}
+#endif
 
 	if ( szNodeName ) {
 		//오브젝트 1개만 불러옴

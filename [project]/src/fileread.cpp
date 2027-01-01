@@ -24,6 +24,17 @@ extern	int	quit;
 static char decode[512];
 static char line[512];
 
+#ifdef PT_SERVER_EXE
+// Windows compares by the rules of the language, which took Wine half of the server's start (every line of 700
+// monster files against some hundred words). These are fixed words: as bytes, capitals aside where they were.
+static int PtCompareWord( const char *a , const char *b ) { return strcmp( a ? a : "" , b ? b : "" ); }
+static int PtCompareWordI( const char *a , const char *b ) { return _stricmp( a ? a : "" , b ? b : "" ); }
+#undef lstrcmp
+#undef lstrcmpi
+#define lstrcmp		PtCompareWord
+#define lstrcmpi	PtCompareWordI
+#endif
+
 //######################################################################################
 //작 성 자 : 오 영 석
 WORD GetMotionItemIndexOfSlot( int ItemSlot );		// character.cpp
@@ -2092,6 +2103,13 @@ int SetServerConfig( char *decode , char *lpPoint )
 	// *HELPER_TALK seconds : about how often the masters talk. *HELPER_SAY "..." : one of their lines (up to 20)
 	// *LEVEL_GIFT from to code count : whoever is of these levels gets so many of the item, once for each
 	// character, at the Item Distributor (rsLevelGift, OnSever.cpp)
+	// *SERVER_TICK ms : how often the monsters move on and the players are told (10-100)
+	if ( !flag && lstrcmpi( decode , "*SERVER_TICK" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsServerTick = atoi( strBuff );
+		if ( rsServerTick<10 || rsServerTick>100 ) rsServerTick = 100;
+		flag++;
+	}
 	if ( !flag && lstrcmpi( decode , "*LEVEL_GIFT" )==0 ) {
 		p=fileread_GetWord(strBuff,p);
 		rsLevelGift_Level[0] = atoi( strBuff );
