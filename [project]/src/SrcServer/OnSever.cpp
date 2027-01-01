@@ -3983,6 +3983,99 @@ smCHAR *OpenMonsterFromName( char *szName , int x, int y, int z , rsPLAYINFO *lp
 	return FALSE;
 }
 
+// The helper crystal (GP125): a militia soldier who fights beside a beginner. server.ini sets who may use it,
+// how long it stays and its strength, which grows in a straight line with the owner's level.
+#define rsHELPER_CHAR	101		// nCheckChar
+int rsHelper_Level = 0 , rsHelper_Minutes = 30 , rsHelper_Regen = 0;
+int rsHelper_Power[2][5] = { { 200,2,4,150,30 } , { 1800,45,60,750,300 } };	// life, damage, damage, accuracy, defence
+
+static int rsHelperRefuse( rsPLAYINFO *lpPlayInfo , char *szText )
+{
+	TRANS_CHATMESSAGE	TransChatMessage;
+
+	TransChatMessage.code = smTRANSCODE_MESSAGEBOX;
+	TransChatMessage.dwIP = 0;
+	TransChatMessage.dwObjectSerial = 0;
+	lstrcpy( TransChatMessage.szMessage , szText );
+	TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
+	lpPlayInfo->lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
+	return -1;
+}
+
+// TRUE: the helper is there. -1: the crystal goes back to its owner.
+int rsOpenHelper( rsPLAYINFO *lpPlayInfo )
+{
+	int		cnt,x,y,z,height;
+	int		Level = lpPlayInfo->smCharInfo.Level;
+	int		Power[5];
+	char	szText[128];
+	smCHAR	*lpChar;
+	STG_AREA	*lpStgArea = FindStageField( lpPlayInfo->Position.x , lpPlayInfo->Position.z );
+
+	if ( Level<1 || Level>rsHelper_Level ) {
+		wsprintf( szText , "O Cristal do Ajudante s\363 funciona at\351 o n\355vel %d." , rsHelper_Level );
+		return rsHelperRefuse( lpPlayInfo , szText );
+	}
+	if ( !lpStgArea || lpStgArea->lpField->State==FIELD_STATE_VILLAGE )
+		return rsHelperRefuse( lpPlayInfo , "Use o Cristal do Ajudante fora da cidade." );
+	for( cnt=0;cnt<AUTOPLAYER_MAX;cnt++ ) {
+		if ( chrAutoPlayer[cnt].Flag && chrAutoPlayer[cnt].nCheckChar==rsHELPER_CHAR && chrAutoPlayer[cnt].smCharInfo.Life[0]>0 &&
+			chrAutoPlayer[cnt].lpMasterPlayInfo==lpPlayInfo && chrAutoPlayer[cnt].smCharInfo.Next_Exp==lpPlayInfo->dwObjectSerial )
+			return rsHelperRefuse( lpPlayInfo , "Voc\352 j\341 tem um Ajudante." );
+	}
+
+	// beside the owner, where there is level ground
+	x = lpPlayInfo->Position.x; y = lpPlayInfo->Position.y; z = lpPlayInfo->Position.z;
+	for( cnt=0;cnt<8;cnt++ ) {
+		int dx = x+(ptItemSettingPosi[cnt].x<<(FLOATNS+1));
+		int dz = z+(ptItemSettingPosi[cnt].y<<(FLOATNS+1));
+		height = lpStgArea->lpStage->GetFloorHeight( dx , y , dz , 32*fONE );
+		if ( height!=CLIP_OUT && abs( height-y )<32*fONE ) {
+			x = dx; y = height; z = dz;
+			break;
+		}
+	}
+
+	lpChar = OpenMonsterFromName( "Ajudante" , x , y , z , lpPlayInfo );
+	if ( !lpChar ) return rsHelperRefuse( lpPlayInfo , "O Ajudante n\343o pode vir agora. Tente de novo." );
+
+	for( cnt=0;cnt<5;cnt++ )
+		Power[cnt] = rsHelper_Power[0][cnt] + ( rsHelper_Level>1 ? (rsHelper_Power[1][cnt]-rsHelper_Power[0][cnt])*(Level-1)/(rsHelper_Level-1) : 0 );
+	lpChar->nCheckChar = rsHELPER_CHAR;
+	lpChar->smCharInfo.dwCharSoundCode = snCHAR_SOUND_CASTLE_SOLDER_A;	// not in its .inf: the castle looks its soldiers up by it
+	lpChar->smCharInfo.Level = Level;
+	lpChar->smCharInfo.Life[0] = lpChar->smCharInfo.Life[1] = min( Power[0] , 30000 );
+	lpChar->smCharInfo.Attack_Damage[0] = Power[1];
+	lpChar->smCharInfo.Attack_Damage[1] = Power[2];
+	lpChar->smCharInfo.Attack_Rating = Power[3];
+	lpChar->smCharInfo.Defence = Power[4];
+	lpChar->Clan_CastleMasterFlag = TRUE;		// crystal monsters do not fight each other
+	lpChar->dwUpdateCharInfoTime = dwPlayServTime+rsHelper_Minutes*60*1000;
+
+	smTRANS_COMMAND_EX	TransCommandEx;
+	ZeroMemory( &TransCommandEx , sizeof(smTRANS_COMMAND_EX) );
+	TransCommandEx.WParam = smCOMMNAD_USER_WARP;
+	TransCommandEx.LParam = x;
+	TransCommandEx.SParam = y;
+	TransCommandEx.EParam = z;
+	rsSendCommandUser( lpPlayInfo , &TransCommandEx );
+	return TRUE;
+}
+
+// Its time is over or its owner has left the game: it goes. Otherwise it recovers.
+static void rsHelperMain( smCHAR *lpChar )
+{
+	rsPLAYINFO	*lpMaster = lpChar->lpMasterPlayInfo;
+
+	if ( lpChar->nCheckChar!=rsHELPER_CHAR || lpChar->smCharInfo.Life[0]<=0 ) return;
+	if ( !lpMaster || !lpMaster->lpsmSock || lpMaster->dwObjectSerial!=lpChar->smCharInfo.Next_Exp || lpChar->dwUpdateCharInfoTime<dwPlayServTime ) {
+		lpChar->smCharInfo.Life[0] = 0;
+		lpChar->SetMotionFromCode( CHRMOTION_STATE_DEAD );
+	}
+	else if ( (srAutoPlayCount&0x3F)==0 )
+		lpChar->smCharInfo.Life[0] = min( lpChar->smCharInfo.Life[0]+lpChar->smCharInfo.Life[1]*rsHelper_Regen/100 , (int)lpChar->smCharInfo.Life[1] );
+}
+
 // Moves a summoned monster onto the map its owner is on now. FALSE if it cannot go there.
 int rsMoveMonsterToMasterField( smCHAR *lpChar )
 {
@@ -9819,6 +9912,7 @@ int srAutoCharMain( smCHAR *lpChar )
 	if ( lpChar->smCharInfo.Life[0]<0 ) lpChar->smCharInfo.Life[0] = 0;
 	if ( lpChar->smCharInfo.Life[0]>lpChar->smCharInfo.Life[1] ) lpChar->smCharInfo.Life[0] = lpChar->smCharInfo.Life[1];
 
+	rsHelperMain( lpChar );
 	lpChar->ReopenCount	= REOPEN_COUNT_NUM;			//슬립모드시 재시작 시간 카운터
 
 	if ( (srAutoPlayCount&0x3F)==0 ) {
@@ -24425,7 +24519,8 @@ pRetry:
 			if ( CheckItemForm( &lpTransItemInfo->Item )==TRUE ) {
 				//몬스터 크리스탈로 몬스터 출현 시킴
 
-				cnt = OpenMonsterFromCristal( lpTransItemInfo->Item.CODE , lpPlayInfo->Position.x , lpPlayInfo->Position.y , lpPlayInfo->Position.z , lpPlayInfo );
+				cnt = lpTransItemInfo->Item.CODE==(sinGP1|sin25) ? rsOpenHelper( lpPlayInfo ) :
+						OpenMonsterFromCristal( lpTransItemInfo->Item.CODE , lpPlayInfo->Position.x , lpPlayInfo->Position.y , lpPlayInfo->Position.z , lpPlayInfo );
 				if ( cnt==TRUE ) break;
 				if ( cnt==-1 ) {
 					//돌려준다

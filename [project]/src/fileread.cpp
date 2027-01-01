@@ -2084,6 +2084,27 @@ int SetServerConfig( char *decode , char *lpPoint )
 		flag++;
 	}
 
+	// The helper crystal (GP125). *HELPER_CRYSTAL level minutes regen : who may use it, how long the helper
+	// stays and how much of its life (%) comes back about every second. *HELPER_LEVEL_1 and *HELPER_LEVEL_MAX
+	// life damage damage accuracy defence : its strength for an owner of level 1 and of the highest level
+	if ( !flag && lstrcmpi( decode , "*HELPER_CRYSTAL" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsHelper_Level = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		rsHelper_Minutes = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		rsHelper_Regen = atoi( strBuff );
+		flag++;
+	}
+	if ( !flag && ( lstrcmpi( decode , "*HELPER_LEVEL_1" )==0 || lstrcmpi( decode , "*HELPER_LEVEL_MAX" )==0 ) ) {
+		int *lpPower = rsHelper_Power[ lstrcmpi( decode , "*HELPER_LEVEL_1" )==0 ? 0 : 1 ];
+		for( int i=0;i<5;i++ ) {
+			p=fileread_GetWord(strBuff,p);
+			lpPower[i] = atoi( strBuff );
+		}
+		flag++;
+	}
+
 	// *KILL_EXP_MAX percent level : below "level", one monster gives at most "percent" of the
 	// experience between the character's level and the next, all bonuses included
 	if ( !flag && lstrcmpi( decode , "*KILL_EXP_MAX" )==0 ) {

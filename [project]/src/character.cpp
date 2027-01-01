@@ -1381,6 +1381,7 @@ void smCHAR::Init()
 	lpTargetChar     =0;		//목표 캐릭터 (클라이언트용)
 
 	lpMasterPlayInfo = 0;		//주인 캐릭터 ( 서버용 )
+	nCheckChar = 0;					// what kind of summon (server), or the next one in this slot would inherit it
 
 	//체력 임시 설정
 	smCharInfo.Life[0] = 100;
