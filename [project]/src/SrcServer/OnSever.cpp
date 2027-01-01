@@ -28219,6 +28219,7 @@ int RecordShutdownLog( int LogCode , int LParam , int SParam )
 
 
 DWORD dwTimeCounter = 0;
+static DWORD dwTenthTime = 0;		// when dwTimeCounter last went on
 
 static LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam)
 {
@@ -28358,9 +28359,8 @@ static LRESULT APIENTRY WndProc(HWND hWnd,UINT messg,WPARAM wParam,LPARAM lParam
 			rsClanWeb_Tick();		// in-game clans: removes clans under *CLAN_MIN_COUNT too long (once a minute)
 
 			// dwTimeCounter below counts tenths of a second, however fast the timer is
-			static DWORD dwTenth = 0;
-			if ( dwPlayServTime-dwTenth<100 ) break;
-			dwTenth = dwPlayServTime;
+			if ( dwPlayServTime-dwTenthTime<100 ) break;
+			dwTenthTime = dwPlayServTime;
 
 			if ( (dwTimeCounter&0x1FF)==0 ) {			//  16 초 마다
 				//이상 있는 쓰레드를 찾아 처리 한다
