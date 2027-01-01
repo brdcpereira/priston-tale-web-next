@@ -24841,7 +24841,7 @@ pRetry:
 				lpStgItem = lpStgArea->AddItem( lpsItem , 
 				lpTransItemInfo->x>>FLOATNS, lpTransItemInfo->y>>FLOATNS, lpTransItemInfo->z>>FLOATNS );
 
-				if ( lpTransItemInfo->Item.CODE==(sinGG1|sin01) ) {
+				if ( lpStgItem && lpTransItemInfo->Item.CODE==(sinGG1|sin01) ) {
 					lpPlayInfo->spMoney_In += lpTransItemInfo->Item.Money;				//입금 기록
 				}
 
@@ -24861,7 +24861,7 @@ pRetry:
 			lpStgItem = lpStgArea->AddItem( lpsItem , 
 			lpTransItemInfo->x>>FLOATNS, lpTransItemInfo->y>>FLOATNS, lpTransItemInfo->z>>FLOATNS );
 
-			if ( lpTransItemInfo->Item.CODE==(sinGG1|sin01) ) {
+			if ( lpStgItem && lpTransItemInfo->Item.CODE==(sinGG1|sin01) ) {
 				lpPlayInfo->spMoney_In += lpTransItemInfo->Item.Money;				//입금 기록
 			}
 			else {
@@ -24876,7 +24876,11 @@ pRetry:
 				lpStgArea->SendStgItemToNearUsers( lpStgItem );
 				//lpStgArea->SendStgItem( lpPlayInfo , lpStgItem );
 			}
+			else	// the ground holds no more items: back to the bag, not lost
+				rsPutItem2( lpPlayInfo , &lpTransItemInfo->Item );
 		}
+		else	// dropped outside every map: the same
+			rsPutItem2( lpPlayInfo , &lpTransItemInfo->Item );
 		break;
 
 
