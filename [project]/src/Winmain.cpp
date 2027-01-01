@@ -5955,6 +5955,9 @@ void _stdcall smPlayD3D( int x, int y, int z, int ax, int ay, int az )
 	//######################################################################################
 
 
+#ifdef PT_GFX_GL
+	if ( !GetFilterEffect() ) PtGfx_SceneAA( TRUE );		// smooth edges for the world, not for the HUD
+#endif
 	BeginRender();
 /*
 	//######################################################################################
@@ -6161,6 +6164,9 @@ void _stdcall smPlayD3D( int x, int y, int z, int ax, int ay, int az )
 
 	DrawEffect(x, y, z, ax,ay,az);					//호이펙트 그리기
 	cSin3D.Draw( x,y,z,ax,ay,az );
+#ifdef PT_GFX_GL
+	PtGfx_SceneAA( FALSE );
+#endif
 	DrawPat2D( x, y, z, ax, ay, az );
 
 

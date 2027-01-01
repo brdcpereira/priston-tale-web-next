@@ -159,6 +159,11 @@ void PtGfx_WeatherMap( BOOL bOn );
 // variables, window and projection (Winmain.cpp PtWeb_PollDisplay).
 BOOL PtGfx_ResizeBackBuffer( int gw, int gh, int pw, int ph );
 
+// Anti-aliasing (web: Module.ptMsaa = 0, 2 or 4 samples): TRUE just before the clear that
+// starts the 3D world, FALSE after the world's last draw and before anything flat. The HUD
+// stays out of it: its edges lie on pixel centres (D3D's rule), and samples would blur them.
+void PtGfx_SceneAA( BOOL bOn );
+
 // A whole picture (e.g. a loading screen) onto the back buffer, as big as fits with its
 // shape kept, centred, smoothly scaled at the GPU size (ptgfx_surface.cpp).
 void PtGfx_DrawImageFit( LPDIRECTDRAWSURFACE4 lpSrc );

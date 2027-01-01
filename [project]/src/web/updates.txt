@@ -1,3 +1,17 @@
+Update 1.0.42
+Graficos
+- Bordas suaves (anti-serrilhado) no mundo e nos personagens: desligado, 2x ou 4x
+- Resolucao automatica: se o FPS cai, reduz a imagem e depois volta ao normal
+Criacao de personagem
+- Descricao de todas as classes em portugues
+- Caixa do nome nao cobre mais os rostos em tela larga
+
+Update 1.0.41
+Speed Boots
+- 1 hora: defesa 125, absorcao 4, velocidade 18 (nivel 1)
+- 7 dias: defesa 150, absorcao 6, velocidade 20
+- 30 dias: defesa 200, absorcao 8, velocidade 25
+
 Update 1.0.40
 Personagens
 - Classe Artista Marcial agora se chama Guerreira

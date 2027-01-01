@@ -117,6 +117,7 @@ PtSurface::PtSurface()
 	m_bHasSrcKey = FALSE;
 	ZeroMemory( &m_SrcKey, sizeof(m_SrcKey) );
 	m_GLTex = 0; m_bDirty = TRUE; m_bGPUNewer = FALSE; m_ColorGen = 0; m_bAutoMips = FALSE; m_FBO = 0; m_DepthRB = 0;
+	m_AAFBO = 0; m_AAColorRB = 0; m_AADepthRB = 0; m_AASamples = 0; m_bAAActive = FALSE;
 	m_PhysW = m_PhysH = 0;
 	m_hDC = 0; m_hDIB = 0; m_hOldBmp = 0; m_pDIBBits = 0;
 }
@@ -133,6 +134,7 @@ PtSurface::~PtSurface()
 		if ( m_GLTex ) glDeleteTextures( 1, &m_GLTex );
 		if ( m_FBO ) glDeleteFramebuffers( 1, &m_FBO );
 		if ( m_DepthRB ) glDeleteRenderbuffers( 1, &m_DepthRB );
+		FreeAA();
 	}
 	free( m_pPixels );
 }
@@ -255,6 +257,7 @@ static void ConvertRow32( const DWORD *src, DWORD *dst, int w, BOOL bAlpha, BOOL
 // Converts the CPU copy (and mip chain) to RGBA and uploads it.
 GLuint PtSurface::GetGLTexture()
 {
+	if ( m_bAAActive ) { ResolveAA( FALSE ); PtGfx_BindRenderTarget( g_PtGL.pRenderTarget ); }
 	if ( m_GLTex && !NeedsUpload() ) return m_GLTex;
 	PTPERF_TIME( PTP_UPLOAD );
 	if ( !m_GLTex ) glGenTextures( 1, &m_GLTex );
@@ -376,10 +379,84 @@ BOOL PtSurface::MakeRenderTarget()
 	return TRUE;
 }
 
+void PtSurface::FreeAA()
+{
+	if ( m_AAFBO ) glDeleteFramebuffers( 1, &m_AAFBO );
+	if ( m_AAColorRB ) glDeleteRenderbuffers( 1, &m_AAColorRB );
+	if ( m_AADepthRB ) glDeleteRenderbuffers( 1, &m_AADepthRB );
+	m_AAFBO = 0; m_AAColorRB = 0; m_AADepthRB = 0;
+	m_AASamples = 0;
+	m_bAAActive = FALSE;
+}
+
+// The samples' average into the plain render target. The caller binds its target again.
+void PtSurface::ResolveAA( BOOL bDepth )
+{
+#ifdef PT_WEB
+	glDisable( GL_SCISSOR_TEST );
+	glBindFramebuffer( GL_READ_FRAMEBUFFER, m_AAFBO );
+	glBindFramebuffer( GL_DRAW_FRAMEBUFFER, m_FBO );
+	glBlitFramebuffer( 0, 0, PhysW(), PhysH(), 0, 0, PhysW(), PhysH(),
+		GL_COLOR_BUFFER_BIT | ( bDepth ? GL_DEPTH_BUFFER_BIT : 0 ), GL_NEAREST );
+#endif
+}
+
+// See ptgfx.h. A GPU that refuses the multisampled target just draws without it.
+void PtGfx_SceneAA( BOOL bOn )
+{
+#ifdef PT_WEB
+	static int s_Refused = 0;				// PhysW of the size that failed: not tried again each frame
+	PtSurface *b = g_PtGL.pBack;
+	if ( !b || !b->m_FBO || !g_PtGL.bContext ) return;
+	if ( !bOn ) {
+		if ( !b->m_bAAActive ) return;
+		b->ResolveAA( TRUE );
+		static const GLenum s_Done[2] = { GL_COLOR_ATTACHMENT0, GL_DEPTH_STENCIL_ATTACHMENT };
+		glInvalidateFramebuffer( GL_READ_FRAMEBUFFER, 2, s_Done );		// a tiled GPU need not store them
+		b->m_bAAActive = FALSE;
+		PtGfx_BindRenderTarget( g_PtGL.pRenderTarget );
+		PtGfx_InvalidateDeviceState();
+		return;
+	}
+	if ( g_PtGL.pRenderTarget!=b ) return;
+	int want = EM_ASM_INT( { return Module['ptMsaa'] | 0; } );
+	static GLint s_Max = 0;
+	if ( !s_Max ) glGetIntegerv( GL_MAX_SAMPLES, &s_Max );
+	if ( want>s_Max ) want = s_Max;
+	if ( want<2 ) { if ( b->m_AAFBO ) { b->FreeAA(); PtGfx_BindRenderTarget( b ); } return; }
+	if ( b->m_AASamples!=want ) {
+		if ( s_Refused==b->PhysW() ) return;
+		b->FreeAA();
+		glGenRenderbuffers( 1, &b->m_AAColorRB );
+		glBindRenderbuffer( GL_RENDERBUFFER, b->m_AAColorRB );
+		glRenderbufferStorageMultisample( GL_RENDERBUFFER, want, GL_RGBA8, b->PhysW(), b->PhysH() );
+		glGenRenderbuffers( 1, &b->m_AADepthRB );
+		glBindRenderbuffer( GL_RENDERBUFFER, b->m_AADepthRB );
+		glRenderbufferStorageMultisample( GL_RENDERBUFFER, want, GL_DEPTH24_STENCIL8, b->PhysW(), b->PhysH() );
+		glGenFramebuffers( 1, &b->m_AAFBO );
+		glBindFramebuffer( GL_FRAMEBUFFER, b->m_AAFBO );
+		glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, b->m_AAColorRB );
+		glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, b->m_AADepthRB );
+		if ( glCheckFramebufferStatus( GL_FRAMEBUFFER )!=GL_FRAMEBUFFER_COMPLETE ) {
+			PtGL_Log( "anti-aliasing %dx refused at %dx%d", want, b->PhysW(), b->PhysH() );
+			s_Refused = b->PhysW();
+			b->FreeAA();
+			PtGfx_BindRenderTarget( b );
+			return;
+		}
+		b->m_AASamples = want;
+		PtGL_Log( "anti-aliasing: %d samples at %dx%d", want, b->PhysW(), b->PhysH() );
+	}
+	b->m_bAAActive = TRUE;
+	PtGfx_BindRenderTarget( b );
+#endif
+}
+
 // Render targets are kept top-down (row 0 = top of the screen), like uploaded textures.
 void PtSurface::ReadBackFromGPU()
 {
 	if ( !m_FBO || !m_bGPUNewer ) return;
+	if ( m_bAAActive ) ResolveAA( FALSE );
 	int w = Width(), h = Height();
 	int pw = PhysW(), ph = PhysH();			// widescreen.md: the GPU copy may be bigger
 	DWORD *rgba = (DWORD *)malloc( (size_t)pw*ph*4 );
@@ -884,7 +961,7 @@ void PtGfx_BindRenderTarget( PtSurface *pSurface )
 		glActiveTexture( GL_TEXTURE0 );
 	}
 #endif
-	glBindFramebuffer( GL_FRAMEBUFFER, pSurface->m_FBO );
+	glBindFramebuffer( GL_FRAMEBUFFER, pSurface->m_bAAActive ? pSurface->m_AAFBO : pSurface->m_FBO );
 	glViewport( 0, 0, pSurface->PhysW(), pSurface->PhysH() );		// widescreen.md: GPU size
 	g_PtGL.pBound = pSurface;
 }
@@ -964,6 +1041,7 @@ BOOL PtGfx_ResizeBackBuffer( int gw, int gh, int pw, int ph )
 	b->m_PhysW = ( pw!=gw || ph!=gh ) ? pw : 0;
 	b->m_PhysH = ( pw!=gw || ph!=gh ) ? ph : 0;
 
+	b->FreeAA();
 	if ( b->m_FBO ) glDeleteFramebuffers( 1, &b->m_FBO );
 	if ( b->m_DepthRB ) glDeleteRenderbuffers( 1, &b->m_DepthRB );
 	if ( b->m_GLTex ) glDeleteTextures( 1, &b->m_GLTex );
@@ -1325,6 +1403,7 @@ void PtGfx_Present( const RECT *lpSrc )
 #endif
 	}
 	ZeroMemory( &g_PtStats, sizeof(g_PtStats) );
+	PtGfx_SceneAA( FALSE );				// a frame that ended inside the world
 	RECT client;
 	GetClientRect( g_PtGL.hWnd, &client );
 	RECT src = { 0, 0, pBack->Width(), pBack->Height() };

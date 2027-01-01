@@ -86,6 +86,12 @@ public:
 	BOOL			NeedsUpload() const;	// CPU copy changed, or the image quality since the last upload
 	GLuint			m_FBO;					// when used as a render target
 	GLuint			m_DepthRB;
+	// anti-aliasing of the 3D world (PtGfx_SceneAA; the screen's back buffer only)
+	GLuint			m_AAFBO, m_AAColorRB, m_AADepthRB;
+	int				m_AASamples;
+	BOOL			m_bAAActive;			// draws go to m_AAFBO now; m_FBO gets them in ResolveAA
+	void			FreeAA();
+	void			ResolveAA( BOOL bDepth );
 	// Render scale (widescreen.md): the size of the GPU-side colour/depth storage. Equal to
 	// Width()/Height() for every surface except the screen's back buffer, whose GPU copy can
 	// be larger than the size the game thinks it has (Module.ptRenderSize on the web). All

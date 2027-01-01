@@ -1,5 +1,8 @@
 #include "..\\sinbaram\\SinLinkHeader.h"
 #include "..\\HoBaram\\HoLinkHeader.h"
+#ifdef PT_GFX_GL
+#include "..\\ptgfx\\ptgfx.h"			// PtGfx_SceneAA
+#endif
 #include "..\\HoBaram\\HoTextFile.h"
 #include "..\\HoBaram\\HoMinMax.h"
 #include "..\\HoBaram\\HoNewParticle.h"
@@ -499,6 +502,7 @@ HoLogin::HoLogin(int sw)
 	TempscronLogoImage = -1;
 	
 	GameMapImage = NULL;
+	// _CUSTOM_FONT: Load() makes hFont instead, but the screen still selects and deletes this one
 	Font = NULL;
 
 
@@ -743,9 +747,6 @@ int HoLogin::Load()
                         DEFAULT_QUALITY,
                         VARIABLE_PITCH,
                         "Comic Sans MS" );
-	// this screen's own font (Close() deletes it); without it the text came out in the 12-pixel default
-	Font = PT_CreateFont( 16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-						CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, VARIABLE_PITCH, "Comic Sans MS" );
 #else
 	Font = PT_CreateFont( 16,
                     7,
@@ -3088,7 +3089,7 @@ int HoLogin::KeyFilter()
 #ifdef	_LANGUAGE_VEITNAM
 			int newTexPosX  = int(((float)smScreenWidth*356.f)/800.f+13);
 #else
-			int newTexPosX  = int(((float)smScreenWidth*356.f)/800.f);
+			int newTexPosX  = smScreenWidth/2 + int(-44.f*smScreenHeight/600.f);
 #endif
 			int newTexPosY  = int(((float)smScreenHeight*397.f)/600.f);
 
@@ -3179,6 +3180,9 @@ int HoLogin::Draw()
 	//######################################################################################
 	
 
+#ifdef PT_GFX_GL
+	if ( !GetFilterEffect() ) PtGfx_SceneAA( TRUE );		// smooth edges for the scene, not for the buttons
+#endif
 	BeginRender();
 	smRender.SetCameraPosi( x,y,z, anx , any , 0  );
 	
@@ -3197,6 +3201,9 @@ int HoLogin::Draw()
 	
 	
 	DrawEffect(x, y, z, anx, any, 0);
+#ifdef PT_GFX_GL
+	PtGfx_SceneAA( FALSE );
+#endif
 
 	
 	//######################################################################################
@@ -3500,20 +3507,13 @@ int HoLogin::Draw()
 			int addX = smScreenWidth/2-800/2;
 
    			
-			int newPosX   = int(((float)smScreenWidth*272.f)/800.f);
-			int newPosY   = int(((float)smScreenHeight*82.f)/600.f);
-			if(smScreenWidth == 1280 && smScreenHeight == 1024)
-				newPosY   = int( (float)smScreenHeight* (100.f /600.f)  );
-			int newWidth  = int(((float)smScreenWidth*256.f)/800.f);
-			int newHeight = int(((float)smScreenHeight*128.f)/600.f);
-			
-   			//int newPosX   = int( (float)smScreenWidth * (272.f/800.f) );
-			//int newPosY   = int( (float)smScreenHeight* (82.f /600.f)  );
-  			//if(smScreenWidth == 1280 && smScreenHeight == 1024)
-				//newPosY   = int( (float)smScreenHeight* (100.f /600.f)  );
-
-			//int newWidth  = int( (float)smScreenWidth * (256.f/800.f)  );
- 			//int newHeight = int( (float)smScreenHeight* (128.f/600.f) );
+			// one scale for the whole box, the screen's height: with the width's scale across and
+			// the height's down, a wide screen pushed the name row onto the faces below
+			float boxScale = (float)smScreenHeight/600.f;
+			int newWidth  = int(256.f*boxScale);
+			int newHeight = int(128.f*boxScale);
+			int newPosX   = smScreenWidth/2-newWidth/2;
+			int newPosY   = int(82.f*boxScale);
 
 			int addY = smScreenHeight/2-600/2;
 			//확대 화면 찍기..
@@ -3705,7 +3705,7 @@ int HoLogin::Draw()
 #ifdef	_LANGUAGE_VEITNAM
  			int newTexPosX  = int(((float)smScreenWidth*358.f)/800.f+13);
 #else
- 			int newTexPosX  = int(((float)smScreenWidth*358.f)/800.f);
+ 			int newTexPosX  = smScreenWidth/2 + int(-42.f*smScreenHeight/600.f);
 #endif
 			int newTexPosY  = int(((float)smScreenHeight*398.f)/600.f);
 

@@ -27,7 +27,8 @@
 	// player picks others, and a Mac's 120 Hz screen no more than 60 pictures a second
 	var isMac = /Mac/.test(navigator.platform), dense = (window.devicePixelRatio || 1) > 1.5;
 	var DEF = { quality: 'max', shadows: true, shadowDark: 0.6, shadowQuality: isMac || dense ? 2048 : 4096, fpsLimit: isMac ? 60 : 0, view: 38, music: 70, musicOn: true, effects: 80, effectsOn: true,
-		lang: 7, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true, sceneFilter: true };
+		lang: 7, resolution: 'auto', uiLines: 768, cameraInvert: false, hudCenter: true, sceneFilter: true,
+		msaa: isMac || dense ? 2 : 4, autoRes: true };
 	// lang\pt_lang.h PT_LANG_* order, each in its own language
 	var LANGS = ['English', '한국어 (Korean)', '日本語 (Japanese)', '简体中文 (Chinese, simplified)', '繁體中文 (Chinese, traditional)',
 		'ไทย (Thai)', 'Tiếng Việt (Vietnamese)', 'Português (Brazil)', 'Español (Argentina)'];
@@ -101,6 +102,66 @@
 	if (!UI_SIZES.some(function (u) { return u.v === s.uiLines; })) s.uiLines = DEF.uiLines;
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 
+	// ---- automatic resolution ----
+	// When the picture rate stays low, the GPU gets less to do one step at a time: first no
+	// anti-aliasing, then fewer pixels (never fewer than the game size, so the HUD and its text
+	// stay sharp). A step that does not help is taken back: the processor is the slow one then.
+	var LADDER = [{ k: 1, aa: true }, { k: 1, aa: false }, { k: 0.85, aa: false }, { k: 0.72, aa: false }, { k: 0.6, aa: false }];
+	var gov = { step: 0, frames: 0, t: 0, low: [], good: 0, trial: 0, before: 0, after: [], from: 0, rest: 0, need: 45, raised: 0 };
+	// the sizes for the settings as they are now, at a step of the ladder
+	function sizes(step) {
+		var res = resolveRes(s.resolution == 'auto' ? null : s.resolution), game = gameSize(res, s.uiLines|0);
+		var k = LADDER[step === undefined ? gov.step : step].k;
+		if (k < 1) {
+			k = Math.max(k, game.h / res.h);
+			res = { w: Math.round(res.w * k), h: Math.round(res.h * k) };
+			res.w = Math.max(game.w, res.w + (res.w & 1)); res.h = Math.max(game.h, res.h + (res.h & 1));
+		}
+		return { res: res, game: game };
+	}
+	function sameStep(a, b) {
+		var x = sizes(a).res, y = sizes(b).res;
+		return x.w == y.w && x.h == y.h && (!(s.msaa|0) || LADDER[a].aa == LADDER[b].aa);
+	}
+	function nextStep(dir) {			// the next step that changes something, or the same one
+		for (var i = gov.step + dir; i >= 0 && i < LADDER.length; i += dir) if (!sameStep(i, gov.step)) return i;
+		return dir < 0 ? 0 : gov.step;
+	}
+	function setStep(i) {
+		gov.step = i; gov.low = []; gov.good = 0;
+		pushLive(); pushDisplay();
+		if (!panel.hidden) render();
+	}
+	function avg(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+	function govern(fps) {				// once a second
+		var goal = Math.min(60, (s.fpsLimit|0) || 60);
+		if (gov.rest > 0) gov.rest--;
+		if (gov.trial > 0) {
+			if (--gov.trial < 4) gov.after.push(fps);
+			if (gov.trial) return;
+			if (avg(gov.after) < Math.min(gov.before * 1.07, goal * 0.95)) { setStep(gov.from); gov.rest = 180; }
+			return;
+		}
+		if (fps < goal * 0.8) gov.low.push(fps); else gov.low.shift();
+		gov.good = fps >= goal * 0.95 ? gov.good + 1 : 0;
+		if (gov.raised > 0) gov.raised--;
+		if (gov.low.length >= 5 && !gov.rest) {
+			var down = nextStep(1);
+			if (gov.raised) gov.need = Math.min(600, gov.need * 2);		// it was too soon to go back up
+			if (down == gov.step) { gov.low = []; gov.rest = 30; return; }
+			gov.before = avg(gov.low); gov.after = []; gov.from = gov.step; gov.trial = 6;
+			setStep(down);
+		}
+		else if (gov.step && gov.good >= gov.need) { gov.raised = 20; setStep(nextStep(-1)); }
+	}
+	setInterval(function () {
+		var n = Module.ptFrames|0, t = performance.now(), dt = t - gov.t, f = (n - gov.frames) * 1000 / dt;
+		gov.frames = n; gov.t = t;
+		// a hidden page, a loading pause or the start-up says nothing about the GPU
+		if (!s.autoRes || document.hidden || dt > 2000 || n < 600 || f < 8) { gov.low = []; gov.good = 0; return; }
+		govern(f);
+	}, 1000);
+
 	// ---- to the game ----
 	var version = 1;
 	function vol(v, on) { return on ? Math.pow(v/100, 2) : 0; }		// slider 0-100, felt as linear
@@ -116,6 +177,7 @@
 		if (typeof Module.ptAdmin == 'boolean') Module.ptOpts.admin = Module.ptAdmin;	// admin.js
 		Module.ptShadowDark = s.shadowDark;
 		Module.ptShadowQuality = s.shadowQuality;
+		Module.ptMsaa = LADDER[gov.step].aa ? s.msaa|0 : 0;		// ptgfx_surface.cpp PtGfx_SceneAA
 	}
 	Module.ptPushOptions = pushLive;		// admin.js sends admin mode the same way
 	Module.ptShadows = !!s.shadows;
@@ -125,8 +187,7 @@
 	// At start-up the same sizes come from the hotuk.ini patch below instead.
 	var displayV = 0;
 	function pushDisplay() {
-		var res = resolveRes(s.resolution == 'auto' ? null : s.resolution);
-		var game = gameSize(res, s.uiLines|0);
+		var z = sizes(), res = z.res, game = z.game;
 		Module.ptRenderSize = (game.w != res.w || game.h != res.h) ? { w: res.w, h: res.h } : null;
 		Module.ptGameSize = game;		// guide.js, as at start-up (below)
 		Module.ptDisplayReq = { v: ++displayV, gw: game.w, gh: game.h, pw: res.w, ph: res.h };
@@ -136,7 +197,7 @@
 	window.addEventListener('resize', function () {
 		clearTimeout(resizeTimer);
 		resizeTimer = setTimeout(function () {
-			var res = resolveRes(s.resolution == 'auto' ? null : s.resolution), req = Module.ptDisplayReq;
+			var res = sizes().res, req = Module.ptDisplayReq;
 			if (!req || req.pw != res.w || req.ph != res.h) pushDisplay();
 		}, 300);
 	});
@@ -261,6 +322,9 @@
 		'<div class="pt-row"><label for="setResolution">Resolução</label><div class="ctl"><select id="setResolution">' +
 			buildResOptions() + '</select></div></div>' +
 		'<p class="note" id="setResolutionN"></p>' +
+		'<div class="pt-row"><label>Resolução automática</label><div class="ctl"><span class="pt-seg" id="setAutoRes">' +
+			'<button type="button" data-v="0">Desligada</button><button type="button" data-v="1">Ligada</button></span></div></div>' +
+		'<p class="note" id="setAutoResN"></p>' +
 		'<div class="pt-row"><label>Tamanho da interface</label><div class="ctl"><span class="pt-seg" id="setUiLines">' +
 			UI_SIZES.map(function (u) { return '<button type="button" data-v="' + u.v + '">' + u.label + '</button>'; }).join('') + '</span></div></div>' +
 		'<p class="note" id="setUiLinesN"></p>' +
@@ -276,6 +340,9 @@
 		'<div class="pt-row"><label>Qualidade de imagem</label><div class="ctl"><span class="pt-seg" id="setQuality">' +
 			'<button type="button" data-v="standard">Padrão</button><button type="button" data-v="max">Máxima</button></span></div></div>' +
 		'<p class="note">Máxima: cores de 32 bits (sem faixas). Padrão: as cores originais de 16 bits. Muda na hora.</p>' +
+		'<div class="pt-row"><label>Bordas suaves</label><div class="ctl"><span class="pt-seg" id="setMsaa">' +
+			'<button type="button" data-v="0">Desligado</button><button type="button" data-v="2">2×</button><button type="button" data-v="4">4×</button></span></div></div>' +
+		'<p class="note">Anti-serrilhado: tira o efeito de escada das bordas de personagens, armas e construções. 4× fica mais liso e pesa mais. Muda na hora.</p>' +
 		'<div class="pt-row"><label>Cenário ao longe</label><div class="ctl"><span class="pt-seg" id="setScene">' +
 			'<button type="button" data-v="0">Original</button><button type="button" data-v="1">Nítido</button></span></div></div>' +
 		'<p class="note">Nítido: o chão e as paredes ao longe ficam definidos e não tremem. Muda na hora.</p>' +
@@ -344,6 +411,11 @@
 		var game = gameSize(res, s.uiLines|0);
 		$('setResolutionN').textContent = 'A nitidez da imagem: o tamanho em que a placa de vídeo desenha (' + res.w + '×' + res.h + ', ' +
 			aspectLabel(res.w, res.h) + '). Automática acompanha o seu monitor. Uma resolução maior usa mais memória de vídeo. Muda na hora.';
+		seg('setAutoRes', s.autoRes ? 1 : 0);
+		var z = sizes().res;
+		$('setAutoResN').textContent = 'Se os quadros por segundo caem, o jogo tira as bordas suaves e depois desenha menos pontos; volta ao normal quando dá. ' +
+			(!gov.step ? 'Agora: imagem completa.' : 'Agora: reduzida para ' + z.w + '×' + z.h + ', sem bordas suaves.');
+		seg('setMsaa', s.msaa|0);
 		seg('setUiLines', s.uiLines|0);
 		$('setUiLinesN').textContent = 'O tamanho da interface, dos menus e do texto. O jogo é montado em ' + game.w + '×' + game.h +
 			((game.w != res.w || game.h != res.h) ? ' e ampliado ×' + (res.h / game.h).toFixed(2).replace('.', ',') + ' até a resolução, então a interface tem o mesmo tamanho em qualquer monitor.' :
@@ -372,6 +444,11 @@
 	function change() { save(); pushLive(); render(); }
 
 	$('setQuality').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.quality = v; change(); } });
+	$('setMsaa').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.msaa = +v; change(); } });
+	$('setAutoRes').addEventListener('click', function (e) {
+		var v = e.target.dataset && e.target.dataset.v;
+		if (v) { s.autoRes = v == '1'; gov.trial = gov.rest = 0; save(); setStep(0); render(); }
+	});
 	$('setScene').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.sceneFilter = v == '1'; change(); } });
 	$('setShadows').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.shadows = v == '1'; change(); } });
 	$('setSmooth').addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) { s.smooth = v == '1'; change(); } });
@@ -419,6 +496,9 @@
 	// one row for the shadows and their quality: the game's window has room for 16 rows
 	var SHADOWS = [0, 1024, 2048, 4096, 8192], SHADOW_NAMES = ['Redonda', 'Real, baixa', 'Real, media', 'Real, alta', 'Real, ultra'];
 	function shadowRow() { return s.shadows ? Math.max(1, SHADOWS.indexOf(s.shadowQuality)) : 0; }
+	// one row for the colours and the smooth edges
+	var QUALITY_NAMES = ['Padrao', 'Maxima', 'Maxima, liso 2x', 'Maxima, liso 4x'];
+	function qualityRow() { return s.quality == 'standard' ? 0 : s.msaa == 4 ? 3 : s.msaa == 2 ? 2 : 1; }
 	var MENU = [
 		// texts copied at start-up change only after a reload
 		item('Idioma (recarregue)', 'lang', [7, 0], ['Portugues', 'English']),
@@ -432,7 +512,13 @@
 		item('Resolucao', 'resolution', ['auto'].concat(RES_LIST.map(function (r) { return r.w + 'x' + r.h; })), null, null, null, true),
 		item('Tamanho da interface', 'uiLines', [768, 720, 600], ['Normal', 'Grande', 'Muito grande'], null, null, true),
 		item('Barra do jogo', 'hudCenter', [true, false], ['Centro', 'Esquerda']),
-		item('Qualidade de imagem', 'quality', ['standard', 'max'], ['Padrao', 'Maxima']),
+		{ label: 'Qualidade de imagem', read: function () { return QUALITY_NAMES[qualityRow()]; },
+			act: function (dir) {
+				var i = (qualityRow() + dir + 4) % 4;
+				s.quality = i ? 'max' : 'standard';
+				s.msaa = [0, 0, 2, 4][i];
+				change();
+			} },
 		item('Cenario ao longe', 'sceneFilter', [true, false], ['Nitido', 'Original']),
 		{ label: 'Sombras', read: function () { return SHADOW_NAMES[shadowRow()]; },
 			act: function (dir) {
