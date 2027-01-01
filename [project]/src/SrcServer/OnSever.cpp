@@ -10856,6 +10856,7 @@ DWORD srAutoTransCounter = 0;
 
 //자동 캐릭터 플레이
 void rsPostBoxNotice( rsPLAYINFO *lpPlayInfo );
+void rsLevelGift( rsPLAYINFO *lpPlayInfo );
 int srAutoTransPlay()
 {
 	int cnt;
@@ -11005,6 +11006,7 @@ int rsGetExp_GameTime( rsPLAYINFO *lpPlayInfo )
 			if ( rsPlayInfo[cnt].dwStartUser_PresentItem_Time && rsPlayInfo[cnt].dwStartUser_PresentItem_Time<dwPlayServTime ) {
 				rsStartUser_PresentItem( &rsPlayInfo[cnt] );
 			}
+			rsLevelGift( &rsPlayInfo[cnt] );
 			rsPostBoxNotice( &rsPlayInfo[cnt] );
 
 			if ( UserPlayServer && (rsPlayInfo[cnt].dwMacroChkTime+60000)>dwPlayServTime ) {
@@ -18925,7 +18927,7 @@ void rsPostBoxNotice( rsPLAYINFO *lpPlayInfo )
 
 // A bought item goes to the Item Distributor, as the gifts do: into the post box if it is
 // loaded (saved to its file at logout), else onto the end of that file.
-static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
+static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode , char *szDoc )
 {
 	char	szFileName[64] , szLine[160];
 	char	*szCode = 0;
@@ -18948,7 +18950,7 @@ static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
 		lstrcpyn( lpPost->szCharName , lpPlayInfo->szName , sizeof(lpPost->szCharName) );
 		lstrcpyn( lpPost->szItemCode , szCode , sizeof(lpPost->szItemCode) );
 		lstrcpy( lpPost->szSpeJob , "0" );
-		lstrcpy( lpPost->szDoc , "Premium Shop" );
+		lstrcpy( lpPost->szDoc , szDoc );
 		lstrcpy( lpPost->szFormCode , "0" );
 		lpPost->dwItemCode = dwItemCode;
 		lpPost->Flag = 1;
@@ -18961,10 +18963,54 @@ static int rsPtShop_Post( rsPLAYINFO *lpPlayInfo , DWORD dwItemCode )
 	hFile = CreateFile( szFileName , GENERIC_WRITE , FILE_SHARE_READ|FILE_SHARE_WRITE, NULL, OPEN_ALWAYS , FILE_ATTRIBUTE_NORMAL , NULL );
 	if ( hFile==INVALID_HANDLE_VALUE ) return FALSE;
 	SetFilePointer( hFile , 0 , NULL , FILE_END );
-	wsprintf( szLine , "%s\t\t%s\t\t0\t\t\"Premium Shop\"\t0\t\r\n" , lpPlayInfo->szName , szCode );
+	wsprintf( szLine , "%s\t\t%s\t\t0\t\t\"%s\"\t0\t\r\n" , lpPlayInfo->szName , szCode , szDoc );
 	Done = WriteFile( hFile , szLine , lstrlen(szLine) , &dwAcess , NULL );
 	CloseHandle( hFile );
 	return Done;
+}
+
+// A gift for reaching a level (server.ini *LEVEL_GIFT), once for each character: LevelGift.log keeps who
+// has had it. The distributor's notice tells the player.
+int		rsLevelGift_Level[2] = { 0,0 } , rsLevelGift_Count = 0;
+char	rsLevelGift_Code[16];
+#define LEVEL_GIFT_FILE		"LevelGift.log"
+
+void rsLevelGift( rsPLAYINFO *lpPlayInfo )
+{
+	static struct { DWORD dwSerial; int Level; } Seen[CONNECTMAX];	// looked at once for each login and level
+	int		Slot = (int)(lpPlayInfo-rsPlayInfo) , Level = lpPlayInfo->smCharInfo.Level;
+	int		cnt , given = 0;
+	char	szLine[256] , szName[64] , szCode[64];
+	FILE	*fp;
+
+	if ( rsLevelGift_Count<=0 || Level<rsLevelGift_Level[0] || Level>rsLevelGift_Level[1] ) return;
+	if ( !lpPlayInfo->lpsmSock || !lpPlayInfo->dwObjectSerial || !lpPlayInfo->szID[0] || !lpPlayInfo->szName[0] || lpPlayInfo->Position.Area>=STAGE_AREA_MAX ) return;
+	if ( Seen[Slot].dwSerial==lpPlayInfo->dwObjectSerial && Seen[Slot].Level==Level ) return;
+	Seen[Slot].dwSerial = lpPlayInfo->dwObjectSerial;
+	Seen[Slot].Level = Level;
+
+	fp = fopen( LEVEL_GIFT_FILE , "rb" );
+	if ( fp ) {
+		while( fgets( szLine , sizeof(szLine) , fp ) )
+			if ( sscanf( szLine , "%63s %63s" , szName , szCode )==2 && lstrcmpi( szName , lpPlayInfo->szName )==0 && lstrcmpi( szCode , rsLevelGift_Code )==0 ) {
+				fclose( fp );
+				return;
+			}
+		fclose( fp );
+	}
+
+	for( cnt=0;cnt<MAX_ITEM && lstrcmpi( sItem[cnt].LastCategory , rsLevelGift_Code )!=0;cnt++ );
+	if ( cnt>=MAX_ITEM ) return;
+
+	// written down first: what cannot be written down is not given, or it would be given at every login
+	fp = fopen( LEVEL_GIFT_FILE , "ab" );
+	if ( !fp ) return;
+	wsprintf( szLine , "%s %s %d %s\r\n" , lpPlayInfo->szName , rsLevelGift_Code , Level , lpPlayInfo->szID );
+	given = fputs( szLine , fp )>=0;
+	if ( fclose( fp )!=0 || !given ) return;
+
+	for( given=0;given<rsLevelGift_Count;given++ )
+		if ( !rsPtShop_Post( lpPlayInfo , sItem[cnt].CODE , "Recompensa de nivel" ) ) break;
 }
 
 static void rsRecvPtShop( rsPLAYINFO *lpPlayInfo , TRANS_PT_SHOP *lpReq )
@@ -18982,7 +19028,7 @@ static void rsRecvPtShop( rsPLAYINFO *lpPlayInfo , TRANS_PT_SHOP *lpReq )
 				if ( shop.Item[cnt].dwCode!=lpReq->Item[0].dwCode || shop.Item[cnt].Price!=lpReq->Item[0].Price ) continue;
 				if ( lpPlayInfo->ServerMoney<shop.Item[cnt].Price )
 					Result = PT_SHOP_NOGOLD;
-				else if ( rsPtShop_Post( lpPlayInfo , shop.Item[cnt].dwCode ) ) {
+				else if ( rsPtShop_Post( lpPlayInfo , shop.Item[cnt].dwCode , "Premium Shop" ) ) {
 					lpPlayInfo->SubServerMoney( shop.Item[cnt].Price , WHERE_BUY_ITEM );
 					lpPlayInfo->UnsaveMoney = lpPlayInfo->ServerMoney;
 					Paid = shop.Item[cnt].Price;

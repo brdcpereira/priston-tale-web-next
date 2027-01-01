@@ -2090,6 +2090,19 @@ int SetServerConfig( char *decode , char *lpPoint )
 	// *HELPER_KNIGHT level : from this level the knight comes instead of the master of the owner's tribe.
 	// *HELPER_SPECIAL chance percent : how often (%) it strikes its special blow, and its damage (% of a normal one).
 	// *HELPER_TALK seconds : about how often the masters talk. *HELPER_SAY "..." : one of their lines (up to 20)
+	// *LEVEL_GIFT from to code count : whoever is of these levels gets so many of the item, once for each
+	// character, at the Item Distributor (rsLevelGift, OnSever.cpp)
+	if ( !flag && lstrcmpi( decode , "*LEVEL_GIFT" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsLevelGift_Level[0] = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		rsLevelGift_Level[1] = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		lstrcpyn( rsLevelGift_Code , strBuff , sizeof(rsLevelGift_Code) );
+		p=fileread_GetWord(strBuff,p);
+		rsLevelGift_Count = atoi( strBuff );
+		flag++;
+	}
 	if ( !flag && lstrcmpi( decode , "*HELPER_KNIGHT" )==0 ) {
 		p=fileread_GetWord(strBuff,p);
 		rsHelper_Knight = atoi( strBuff );
