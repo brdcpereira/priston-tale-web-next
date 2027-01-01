@@ -10701,6 +10701,7 @@ int srTransCharPlayData( rsPLAYINFO *lpPlayInfo )
 DWORD srAutoTransCounter = 0;
 
 //자동 캐릭터 플레이
+void rsPostBoxNotice( rsPLAYINFO *lpPlayInfo );
 int srAutoTransPlay()
 {
 	int cnt;
@@ -10783,7 +10784,6 @@ int srAutoTransPlay()
 		wsprintf( TransChatMessage.szMessage , "> ExpGameTime Exp( %d ) ExpTime( %d:%d:%d )" , 
 			rsGetExp_GameTime(lpPlayInfo) , cnt/(60*60) , len/60 , cnt%60 );
 
-void rsPostBoxNotice( rsPLAYINFO *lpPlayInfo );
 int rsGetExp_GameTime( rsPLAYINFO *lpPlayInfo )
 {
 

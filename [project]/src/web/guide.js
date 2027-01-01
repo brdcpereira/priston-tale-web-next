@@ -385,6 +385,7 @@
 		'.pg .pw-d{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:3px;border-radius:50%;border:2px solid #14100a;background:#86cfd0;box-shadow:0 0 0 1px #f7ebc8aa,0 2px 6px #000a;z-index:3}' +
 		'.pw-d svg{width:100%;height:100%}' +
 		'.pw-me{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:5;pointer-events:none;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 7px #7ff)}' +
+		'.pw-pt{z-index:5;pointer-events:none}' +
 		'.pw-zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:9px;z-index:6}.pg .pw-zoom button{width:38px;height:34px;padding:0;font-size:20px}' +
 		'.pw-rose{position:absolute;left:14px;bottom:12px;width:112px;height:112px;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 8px #000a)}' +
 		'.pw-side{position:absolute;right:62px;top:10px;width:270px;max-width:60%;max-height:calc(100% - 20px);box-sizing:border-box;overflow:auto;z-index:7;background:#0c1310f2;border:2px solid #a08048;padding:11px 14px;font:14px/1.45 system-ui,sans-serif;color-scheme:dark;cursor:default}' +
@@ -406,7 +407,7 @@
 
 	function makeWorld() {
 		document.head.appendChild(document.createElement('style')).textContent = WORLD_CSS;
-		var data = null, asked = false, scale = 0, cx = 0, cy = 0, at0 = null, pos = null, labels = {}, picked = null, IW = 2700, IH = 0;
+		var dots = [], data = null, asked = false, scale = 0, cx = 0, cy = 0, at0 = null, pos = null, labels = {}, picked = null, IW = 2700, IH = 0;
 		var win = add(box, 'pg-win pw');
 		add(win, 'pg-title', 'Mapa do Mundo');
 		var x = document.createElement('button');
@@ -484,13 +485,24 @@
 		window.addEventListener('pointermove', function (e) {
 			if (!at0) return;
 			var dx = e.clientX - at0[0], dy = e.clientY - at0[1];
-			if (!at0[4] && Math.hypot(dx, dy) < 5) return;
+			if (!at0[4] && Math.hypot(dx, dy) < 10) return;
 			at0[4] = true; view.classList.add('drag');
 			cx = at0[2] - dx / (IW * scale); cy = at0[3] - dy / (IH * scale); draw();
 		}, true);
 		window.addEventListener('pointerup', function () { if (at0) { var moved = at0[4]; at0 = null; view.classList.remove('drag'); if (moved) dragged = performance.now(); } }, true);
 		var dragged = 0;
 		view.addEventListener('click', function (e) { if (performance.now() - dragged < 60) { e.stopPropagation(); e.preventDefault(); } }, true);
+		// on the picture itself: the area there, the one the point is deepest in
+		view.addEventListener('click', function (e) {
+			if (!data || (e.target !== view && e.target !== inner)) return;
+			var r = inner.getBoundingClientRect(), v = data.view, x = v[0] + (e.clientX - r.left) / r.width * (v[2] - v[0]), z = v[3] - (e.clientY - r.top) / r.height * (v[3] - v[1]), best = null, deep = 0;
+			Object.keys(data.areas).forEach(function (k) {
+				var a = data.areas[k], o = a.o || [0, 0], b = a.r; if (!b) return;
+				var d = Math.min((x - o[0] - b[0]) / (b[2] - b[0]), (b[2] + o[0] - x) / (b[2] - b[0]), (z - o[1] - b[1]) / (b[3] - b[1]), (b[3] + o[1] - z) / (b[3] - b[1]));
+				if (d > deep) { deep = d; best = k; }
+			});
+			if (best) openArea(best);
+		});
 		window.addEventListener('resize', draw);
 
 		// ---- the panel on the right: an area, a dungeon, or the bosses
@@ -583,6 +595,7 @@
 		function fill() {
 			IH = IW * (data.view[3] - data.view[1]) / (data.view[2] - data.view[0]);
 			delete data.areas.quest_iv;		// the rank-up arena is no place to go
+			lands = lands || data.areas;
 			pic.src = 'data/guide/world.jpg?v=' + encodeURIComponent(window.PT_BUILD || '');
 			var caves = {};
 			Object.keys(data.areas).forEach(function (k) {
@@ -619,8 +632,14 @@
 					.catch(function (e) { asked = false; console.warn('[web] world map: ' + e.message); box.classList.remove('world'); result = 2; box.style.display = 'none'; });	// the game's own world map
 			},
 			// every frame while open: where the player is
-			me: function (x, z, angle) {
+			me: function (x, z, angle, members) {
 				if (!data) return;
+				while (dots.length < members.length) dots.push(add(inner, 'pg-pt pw-pt'));
+				dots.forEach(function (el, i) {		// the party, wherever they are
+					var m = members[i], k = m && ways && areasAt(m[0], m[1], bare(own.key))[0], a = k && data.areas[k], o = a && a.o || [0, 0], p = a && (a.r ? point(m[0] + o[0], m[1] + o[1]) : spot(k));
+					el.style.display = p ? '' : 'none';
+					if (p) place(el, [p[0] * 100, p[1] * 100]);
+				});
 				var key = own.key.replace(/^o_/, ''), a = data.areas[key], p = null;
 				if (a && a.r) p = point(own.key === key ? x + (a.o ? a.o[0] : 0) : a.c[0], own.key === key ? z + (a.o ? a.o[1] : 0) : a.c[1]);
 				else if (a) p = spot(key);
@@ -690,7 +709,7 @@
 			var members = party;
 			party = [];
 			if (result !== 1 || !map) return result;
-			if (world.open()) { world.me(x, z, angle); return result; }
+			if (world.open()) { world.me(x, z, angle, opt.party ? members : []); return result; }
 			if (map !== own || !meEl) return result;
 			// exits arrive after map(): draw them once they are all in
 			if (map.exits.length && !map.drawn) { map.drawn = true; markers(); }
