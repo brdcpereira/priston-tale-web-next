@@ -2824,6 +2824,7 @@ int Serv_DisconnectPlayer( smWINSOCK *lpsmSock );
 smCHAR *Serv_CheckOtherPlayPosi( int x, int y, int z );
 
 //경험치와 돈의 결과 한계치 ( 이한계를 넘어가면 저장이 안된다 )
+#define	MONEY_LIMIT		1000000000	// most gold in a bag, and in a warehouse. Bag+warehouse are added in an int: keep it under 1073741823
 #define	TOTAL_CHECK_MONEY_MAX		52000
 #define	TOTAL_CHECK_EXP_MAX			100000
 

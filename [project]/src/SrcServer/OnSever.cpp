@@ -35044,7 +35044,7 @@ int	rsTrade_PersonalShop( rsPLAYINFO *lpPlayInfo , rsPLAYINFO *lpPlayInfo2 , smT
 	switch( lpMyShopItem->SendFlag ) {
 
 		case 1:		//구매 요청
-			if ( lpMyShopItem->Price>100000000 ) return FALSE;
+			if ( lpMyShopItem->Price>MONEY_LIMIT ) return FALSE;
 			if ( lpPlayInfo->dwMyShopTradeTime>dwPlayServTime ) {
 #ifdef _TEST_SERVER
 				///////////////////////// 디버그용 출력 //////////////////////
@@ -35120,7 +35120,7 @@ int	rsTrade_PersonalShop( rsPLAYINFO *lpPlayInfo , rsPLAYINFO *lpPlayInfo2 , smT
 			return FALSE;
 
 		case 2:		//구매 실행
-			if ( lpMyShopItem->Price>100000000 ) return FALSE;
+			if ( lpMyShopItem->Price>MONEY_LIMIT ) return FALSE;
 
 			for( cnt=0;cnt<MYSHOP_LIST_MAX;cnt++ ) {
 				if ( lpPlayInfo2->sMyShopList[cnt].dwCode && 

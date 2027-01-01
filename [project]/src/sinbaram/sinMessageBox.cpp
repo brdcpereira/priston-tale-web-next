@@ -665,8 +665,8 @@ void cMESSAGEBOX::LButtonDown(int x , int y)
 						sMessageBox2[i].Count = sinChar->Money;
 					}
 
-					if( (sWareHouse.Money-2023) + sMessageBox2[i].Count > 100000000 ){
-						sMessageBox2[i].Count -= ((sWareHouse.Money-2023) + sMessageBox2[i].Count) - 100000000;
+					if( (sWareHouse.Money-2023) + sMessageBox2[i].Count > MONEY_LIMIT ){
+						sMessageBox2[i].Count -= ((sWareHouse.Money-2023) + sMessageBox2[i].Count) - MONEY_LIMIT;
 					}
 
 				}
@@ -674,49 +674,8 @@ void cMESSAGEBOX::LButtonDown(int x , int y)
 				if( i == MESSAGE_MOVE_MONEY_RECV){
 					if(sWareHouse.Money-2023 < sMessageBox2[i].Count)
 						sMessageBox2[i].Count = sWareHouse.Money-2023;
-					if(sinChar->Level <= 10){
-						if(sinChar->Money+sMessageBox2[i].Count > 200000){
-							sMessageBox2[i].Count = 200000 - sinChar->Money;
-							if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-
-						}
-					}
-					else{
-						switch(sinChar->ChangeJob){
-							case 0:
-								if((sinChar->Money + sMessageBox2[i].Count) > (sinChar->Level*200000)-1800000){
-									sMessageBox2[i].Count = (sinChar->Level*200000)-1800000 - sinChar->Money;
-									if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-
-								}
-							break;
-
-							case 1:
-								if( ( sinChar->Money + sMessageBox2[i].Count) > 10000000 ){
-									sMessageBox2[i].Count = 10000000 - sinChar->Money;
-									if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-								}
-							break;
-							case 2:
-								if( ( sinChar->Money + sMessageBox2[i].Count) > 50000000 ){
-									sMessageBox2[i].Count = 50000000 - sinChar->Money;
-									if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-								}
-							break;
-							//4차전업(임시)
-							case 3:
-							case 4:		// tier 5: the fifth rank
-								if( ( sinChar->Money + sMessageBox2[i].Count) > 100000000 ){
-									sMessageBox2[i].Count = 100000000 - sinChar->Money;
-									if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-								}
-
-
-							break;
-
-
-						}
-					}
+					if( sinChar->Money + sMessageBox2[i].Count > MONEY_LIMIT ) sMessageBox2[i].Count = MONEY_LIMIT - sinChar->Money;
+					if( sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
 
 				}
 				
@@ -927,8 +886,8 @@ void cMESSAGEBOX::KeyDown()
 							sMessageBox2[i].Count = sinChar->Money;
 						}
 
-						if( (sWareHouse.Money-2023) + sMessageBox2[i].Count > 100000000 ){
-							sMessageBox2[i].Count -= ((sWareHouse.Money-2023) + sMessageBox2[i].Count) - 100000000;
+						if( (sWareHouse.Money-2023) + sMessageBox2[i].Count > MONEY_LIMIT ){
+							sMessageBox2[i].Count -= ((sWareHouse.Money-2023) + sMessageBox2[i].Count) - MONEY_LIMIT;
 						}
 
 					}
@@ -938,10 +897,10 @@ void cMESSAGEBOX::KeyDown()
 						sMessageBox2[i].Count = atoi(sMessageBox2[i].szCount);
 
 						if(MyShopMouseItem.Class == ITEM_CLASS_POTION){
-							if(!cInvenTory.CheckMoneyLimit(cMyShop.GetTotalMyShopItemMoney()+(sMessageBox2[i].Count*MyShopMouseItem.sItemInfo.PotionCount))){
+							if(!cInvenTory.CheckMoneyLimit(cMyShop.GetTotalMyShopItemMoney()+((INT64)sMessageBox2[i].Count*MyShopMouseItem.sItemInfo.PotionCount))){
 								while(1){
 									sMessageBox2[i].Count /= 10;
-									if(cInvenTory.CheckMoneyLimit(cMyShop.GetTotalMyShopItemMoney()+(sMessageBox2[i].Count*MyShopMouseItem.sItemInfo.PotionCount))){
+									if(cInvenTory.CheckMoneyLimit(cMyShop.GetTotalMyShopItemMoney()+((INT64)sMessageBox2[i].Count*MyShopMouseItem.sItemInfo.PotionCount))){
 										ShowMessage(MESSAGE_OVER_MONEY);
 										break;
 									}
@@ -978,46 +937,8 @@ void cMESSAGEBOX::KeyDown()
 						sMessageBox2[i].Count = atoi(sMessageBox2[i].szCount);
 						if(sWareHouse.Money-2023 < sMessageBox2[i].Count)
 							sMessageBox2[i].Count = sWareHouse.Money-2023;
-						if(sinChar->Level <= 10){
-							if(sinChar->Money+sMessageBox2[i].Count > 200000){
-								sMessageBox2[i].Count = 200000 - sinChar->Money;
-								if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-
-							}
-						}
-						else{
-							switch(sinChar->ChangeJob){
-								case 0:
-									if((sinChar->Money + sMessageBox2[i].Count) > (sinChar->Level*200000)-1800000){
-										sMessageBox2[i].Count = (sinChar->Level*200000)-1800000 - sinChar->Money;
-										if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-
-									}
-								break;
-								case 1:
-									if( ( sinChar->Money + sMessageBox2[i].Count) > 10000000 ){
-										sMessageBox2[i].Count = 10000000 - sinChar->Money;
-										if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-									}
-								break;
-								case 2:
-									if( ( sinChar->Money + sMessageBox2[i].Count) > 50000000 ){
-										sMessageBox2[i].Count = 50000000 - sinChar->Money;
-										if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-									}
-								break;
-								//4차전업(임시)
-								case 3:
-								case 4:		// tier 5: the fifth rank
-									if( ( sinChar->Money + sMessageBox2[i].Count) > 100000000 ){
-										sMessageBox2[i].Count = 100000000 - sinChar->Money;
-										if(sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
-									}
-								break;
-
-							}
-
-						}
+					if( sinChar->Money + sMessageBox2[i].Count > MONEY_LIMIT ) sMessageBox2[i].Count = MONEY_LIMIT - sinChar->Money;
+					if( sMessageBox2[i].Count < 0 ) sMessageBox2[i].Count = 0;
 
 					}
 					

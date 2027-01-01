@@ -616,7 +616,7 @@ void CGuideHelp::Draw()
 #ifdef _LANGUAGE_JAPANESE
 		Draw_Title_Text("\203\113   \203\103   \203\150", menuPos[10].left, menuPos[10].top);
 #else
-		Draw_Title_Text("G  U  I  D  E", menuPos[10].left, menuPos[10].top);
+		Draw_Title_Text("G  U  I  A", menuPos[10].left, menuPos[10].top);
 #endif
 		//Draw_Title_Text("가이드 도 움 말", menuPos[10].left + 51-5, menuPos[10].top + 11);
 		//Draw_C_Text("가이드 도 움 말", menuPos[10].left + 50, menuPos[10].top + 11);
@@ -706,7 +706,7 @@ void CGuideHelp::Draw()
 #ifdef _LANGUAGE_JAPANESE
 		Draw_Title_Text("\203\113   \203\103   \203\150", menuPos[12].left, menuPos[12].top);
 #else
-		Draw_Title_Text("G  U  I  D  E", menuPos[12].left, menuPos[12].top);
+		Draw_Title_Text("G  U  I  A", menuPos[12].left, menuPos[12].top);
 #endif
 		//Draw_C_Text("가이드 도 움 말", menuPos[12].left + 51-5, menuPos[12].top + 11);
 

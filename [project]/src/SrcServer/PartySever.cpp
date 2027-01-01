@@ -971,8 +971,8 @@ char *GetWhereParamString( int WareParam )
 }
 
 
-#define	CHK_SERVER_MONEY_MAX	100000000
-#define	CHK_SERVER_MONEY_MAX2	150000000
+#define	CHK_SERVER_MONEY_MAX	MONEY_LIMIT
+#define	CHK_SERVER_MONEY_MAX2	(MONEY_LIMIT/2*3)
 #define	CHK_SERVER_MONEY_MIN	-150000000
 
 int	rsPLAYINFO::AddServerMoney( int Money , int WhereParam )	//서버 머니 추가

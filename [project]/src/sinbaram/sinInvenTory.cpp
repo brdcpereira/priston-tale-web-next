@@ -7659,39 +7659,9 @@ int cINVENTORY::ReFormInvenItem()
 }
 
 //돈을 셋팅할수있는지를 체크한다 
-int cINVENTORY::CheckMoneyLimit(int Money , int Quiet)
+int cINVENTORY::CheckMoneyLimit(INT64 Money , int Quiet)
 {
-
-	int CheckMoney = 0;  
-	if(sinChar->Level <= 10){
-		if((sinChar->Money + Money) <= 200000 )
-			return TRUE;
-
-	}
-	else{
-		switch(sinChar->ChangeJob){
-			case 0:
-				if((sinChar->Money + Money) <= (sinChar->Level*200000)-1800000) 
-					return TRUE;
-			break;
-
-			case 1:
-				if( ( sinChar->Money + Money) <= 10000000 )return TRUE;
-			break;
-			case 2:
-				if( ( sinChar->Money + Money) <= 50000000 )return TRUE;
-
-			break;
-			//4차 전업(임시)
-			case 3:
-			case 4:		// tier 5: the fifth rank (without this, a rank 5 character could pick up no gold at all)
-			default:
-				if( ( sinChar->Money + Money) <= 100000000 )return TRUE;
-			break;
-
-		}
-	}
-
+	if( sinChar->Money + Money <= MONEY_LIMIT )return TRUE;
 	if(!Quiet)cMessageBox.ShowMessage(MESSAGE_OVER_MONEY);
 	return FALSE;
 
