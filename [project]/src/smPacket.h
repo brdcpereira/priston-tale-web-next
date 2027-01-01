@@ -1226,6 +1226,9 @@ public:
 	rsPOST_BOX_ITEM	*lpPostBoxItem;			//아이템 배달 구조체
 	int				PostPassFailCount;		//아이템 배달 비밀번호 실패 횟수
 	int				PostBoxSkip;			// Distributor items answered "No"
+	int				PostBoxSeen , PostBoxMiss;	// Distributor: items waiting at the last look; looks without a file
+	DWORD			dwPostBoxLook;			// next look
+	FILETIME		PostBoxTime;			// the file then
 
 	int				AdminMode;				//관리자 모드
 	int				HideMode;				//투명 모드 ( 관리자가 남에게 안보이게 다닐때 )

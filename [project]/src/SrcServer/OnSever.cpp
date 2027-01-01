@@ -10783,6 +10783,7 @@ int srAutoTransPlay()
 		wsprintf( TransChatMessage.szMessage , "> ExpGameTime Exp( %d ) ExpTime( %d:%d:%d )" , 
 			rsGetExp_GameTime(lpPlayInfo) , cnt/(60*60) , len/60 , cnt%60 );
 
+void rsPostBoxNotice( rsPLAYINFO *lpPlayInfo );
 int rsGetExp_GameTime( rsPLAYINFO *lpPlayInfo )
 {
 
@@ -10850,6 +10851,7 @@ int rsGetExp_GameTime( rsPLAYINFO *lpPlayInfo )
 			if ( rsPlayInfo[cnt].dwStartUser_PresentItem_Time && rsPlayInfo[cnt].dwStartUser_PresentItem_Time<dwPlayServTime ) {
 				rsStartUser_PresentItem( &rsPlayInfo[cnt] );
 			}
+			rsPostBoxNotice( &rsPlayInfo[cnt] );
 
 			if ( UserPlayServer && (rsPlayInfo[cnt].dwMacroChkTime+60000)>dwPlayServTime ) {
 				if ( rsPlayInfo[cnt].Position.Area<STAGE_AREA_MAX && StageArea[rsPlayInfo[cnt].Position.Area].lpField &&
@@ -11739,6 +11741,7 @@ int AddNewPlayInfo( smWINSOCK *lpsmSock )
 	rsPlayInfo[cnt].lpRecordBase = 0;
 	rsPlayInfo[cnt].lpPostBoxItem = 0;
 	rsPlayInfo[cnt].PostPassFailCount = 0;
+	rsPlayInfo[cnt].dwPostBoxLook = 0;
 
 	rsPlayInfo[cnt].AdminMode = 0;
 	rsPlayInfo[cnt].HideMode = 0;
@@ -18713,6 +18716,57 @@ static void rsPtShop_Load( TRANS_PT_SHOP *lpShop , int First )
 		lpShop->Count ++;
 	}
 	fclose( fp );
+}
+
+// "An item has arrived at the Item Distributor", in red: what is in the account's file for this
+// character (or for any, '*') and can be handed out, counted again when the file has changed. Also
+// at the login, for what came meanwhile.
+#define POST_LOOK_MS	5000
+void rsPostBoxNotice( rsPLAYINFO *lpPlayInfo )
+{
+	WIN32_FILE_ATTRIBUTE_DATA info;
+	TRANS_CHATMESSAGE Chat;
+	char	szFileName[64] , szLine[512] , szName[64] , szCode[64];
+	int		count = 0 , cnt , item;
+	FILE	*fp;
+
+	if ( !lpPlayInfo->dwPostBoxLook ) {		// just connected: once in the world
+		lpPlayInfo->PostBoxSeen = lpPlayInfo->PostBoxMiss = 0;
+		ZeroMemory( &lpPlayInfo->PostBoxTime , sizeof(FILETIME) );
+		lpPlayInfo->dwPostBoxLook = (dwPlayServTime+POST_LOOK_MS*2)|1;
+	}
+	if ( lpPlayInfo->dwPostBoxLook>dwPlayServTime ) return;
+	if ( !lpPlayInfo->szID[0] || !lpPlayInfo->szName[0] || lpPlayInfo->Position.Area>=STAGE_AREA_MAX ) return;
+	lpPlayInfo->dwPostBoxLook = (dwPlayServTime+POST_LOOK_MS)|1;
+
+	GetPostBoxFile( lpPlayInfo->szID , szFileName );
+	if ( !GetFileAttributesEx( szFileName , GetFileExInfoStandard , &info ) ) {
+		if ( ++lpPlayInfo->PostBoxMiss>1 ) lpPlayInfo->PostBoxSeen = 0;		// once may be while it is being saved
+		return;
+	}
+	lpPlayInfo->PostBoxMiss = 0;
+	if ( CompareFileTime( &info.ftLastWriteTime , &lpPlayInfo->PostBoxTime )==0 ) return;
+	fp = fopen( szFileName , "rb" );
+	if ( !fp ) return;
+	while( fgets( szLine , sizeof(szLine) , fp ) ) {
+		if ( sscanf( szLine , "%63s %63s" , szName , szCode )<2 || ( szName[0]!='*' && lstrcmpi( szName , lpPlayInfo->szName )!=0 ) ) continue;
+		if ( lstrcmpi( szCode , "MONEY" )==0 || lstrcmpi( szCode , "EXP" )==0 ) { count++; continue; }
+		for( item=0;item<MAX_ITEM && lstrcmpi( sItem[item].LastCategory , szCode )!=0;item++ );
+		if ( item>=MAX_ITEM ) continue;
+		for( cnt=0;cnt<DefaultItemCount && DefaultItems[cnt].Item.CODE!=sItem[item].CODE;cnt++ );
+		if ( cnt<DefaultItemCount ) count++;
+	}
+	fclose( fp );
+	lpPlayInfo->PostBoxTime = info.ftLastWriteTime;
+	cnt = lpPlayInfo->PostBoxSeen;
+	lpPlayInfo->PostBoxSeen = count;
+	if ( count<=cnt || !lpPlayInfo->lpsmSock ) return;
+
+	ZeroMemory( &Chat , sizeof(Chat) );
+	lstrcpy( Chat.szMessage , "Chegou item para voc\352 no Distribuidor de Itens" );
+	Chat.code = smTRANSCODE_MESSAGEBOX;
+	Chat.size = 32+lstrlen( Chat.szMessage );
+	lpPlayInfo->lpsmSock->Send( (char *)&Chat , Chat.size , TRUE );
 }
 
 // A bought item goes to the Item Distributor, as the gifts do: into the post box if it is
