@@ -2088,9 +2088,9 @@ int SetServerConfig( char *decode , char *lpPoint )
 	// experience between the character's level and the next, all bonuses included
 	if ( !flag && lstrcmpi( decode , "*KILL_EXP_MAX" )==0 ) {
 		p=fileread_GetWord(strBuff,p);
-		rsServerConfig.KillExp_Max = atoi( strBuff );
+		rsKillExp_Max = atoi( strBuff );
 		p=fileread_GetWord(strBuff,p);
-		rsServerConfig.KillExp_Level = atoi( strBuff );
+		rsKillExp_Level = atoi( strBuff );
 		flag++;
 	}
 

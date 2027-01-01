@@ -260,6 +260,7 @@ extern time_t		tServerTime;
 int rsBeginnerBuff_ExpUp( rsPLAYINFO *lpPlayInfo );
 INT64 rsLowLevelExp( INT64 Exp , int Level , int MonsterLevel );
 INT64 rsKillExpMax( INT64 Exp , int Level );
+extern int rsKillExp_Max , rsKillExp_Level;		// *KILL_EXP_MAX in server.ini (rsSERVER_CONFIG keeps its size)
 int rsBeginnerBuff_DropUp( rsPLAYINFO *lpPlayInfo );
 int rsBeginnerBuff_Send( rsPLAYINFO *lpPlayInfo );
 int rsBeginnerBuff_Npc( rsPLAYINFO *lpPlayInfo , smCHAR *lpChar );

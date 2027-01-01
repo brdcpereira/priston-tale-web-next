@@ -8713,10 +8713,11 @@ INT64 rsLowLevelExp( INT64 Exp , int Level , int MonsterLevel )
 }
 
 // *KILL_EXP_MAX (server.ini): with every bonus added, one monster could lift a beginner several levels
+int rsKillExp_Max = 0 , rsKillExp_Level = 0;
 INT64 rsKillExpMax( INT64 Exp , int Level )
 {
-	if ( rsServerConfig.KillExp_Max<1 || Level<1 || Level>=rsServerConfig.KillExp_Level || Level>=CHAR_LEVEL_MAX ) return Exp;
-	INT64 Max = ( GetNextExp( Level )-GetNextExp( Level-1 ) )*rsServerConfig.KillExp_Max/100;
+	if ( rsKillExp_Max<1 || Level<1 || Level>=rsKillExp_Level || Level>=CHAR_LEVEL_MAX ) return Exp;
+	INT64 Max = ( GetNextExp( Level )-GetNextExp( Level-1 ) )*rsKillExp_Max/100;
 	return Max>0 && Exp>Max ? Max : Exp;
 }
 
