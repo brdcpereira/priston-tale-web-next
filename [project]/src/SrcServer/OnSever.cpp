@@ -1231,6 +1231,7 @@ int	rsBlessCastle_SoulFountainMain();
 int rsLoadCastleInfo();
 //블레스캐슬 저장
 int	rsSaveCastleInfo();
+static void rsSendCastleMaster();
 //공성전 점수 로그
 int RecordBlessCastleLog( rsUSER_LIST_TOP10 *lpUserListDamageTop10 );
 //공성전 설정 변경 로그
@@ -21828,6 +21829,7 @@ int RecvCommand( rsPLAYINFO *lpPlayInfo , char *szChatCommand )
 				else
 					rsBlessCastle.dwMasterClan = atoi(szCmdBuff);
 
+				rsSendCastleMaster();
 				wsprintf( TransChatMessage.szMessage , "> Castle Master Clan [ %d ]" , rsBlessCastle.dwMasterClan );
 				TransChatMessage.code = smTRANSCODE_WHISPERMESSAGE;
 				TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
@@ -35620,6 +35622,7 @@ int rsMain_CombatCastle()
 			//게임종료 발할라탑 파괴됐음
 			if ( rsBlessCastle.ClanTop10.dwUserCode[0] ) {
 				rsBlessCastle.dwMasterClan = GetClanCode(rsBlessCastle.ClanTop10.dwUserCode[0]);	//점령한 클랜설정
+				rsSendCastleMaster();
 				UpdateFlag = 2;
 				rsSaveCastleInfo();		//저장
 			}
@@ -36025,6 +36028,24 @@ int rsCheck_BlessCastleTax( rsPLAYINFO *lpPlayInfo , smTRANS_COMMAND_EX *lpTrans
 #endif
 
 	return Code&0x7FFFFFFF;
+}
+
+// The castle has a new owner: everyone is told at once, wherever they are. Otherwise only those in
+// the castle know it, and the others see the crown after their next save (the answer carries the owner)
+static void rsSendCastleMaster()
+{
+	smTRANS_COMMAND	smTransCommand;
+	int cnt;
+
+	smTransCommand.code = smTRANSCODE_BLESSCASTLE_TAX;
+	smTransCommand.size = sizeof(smTRANS_COMMAND);
+	smTransCommand.WParam = 0;
+	smTransCommand.LParam = rsBlessCastle.dwMasterClan;
+	smTransCommand.SParam = rsBlessCastle.Tax;
+	smTransCommand.EParam = 0;
+	for( cnt=0;cnt<CONNECTMAX;cnt++ )
+		if ( rsPlayInfo[cnt].lpsmSock && rsPlayInfo[cnt].dwObjectSerial )
+			rsPlayInfo[cnt].lpsmSock->Send2( (char *)&smTransCommand , smTransCommand.size , TRUE );
 }
 
 //블레스캐슬 정보 데이타 서버로 보내기

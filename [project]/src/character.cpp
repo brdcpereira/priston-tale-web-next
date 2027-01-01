@@ -17262,9 +17262,9 @@ int UpdateCastleMasterClan( DWORD dwMasterClan )
 	for( cnt=0;cnt<OTHER_PLAYER_MAX;cnt++ ) {
 		if ( chrOtherPlayer[cnt].Flag && chrOtherPlayer[cnt].dwObjectSerial ) {
 			if ( chrOtherPlayer[cnt].smCharInfo.ClassClan && GetClanCode(chrOtherPlayer[cnt].smCharInfo.ClassClan)==dwMasterClan )
-				lpCurPlayer->Clan_CastleMasterFlag = TRUE;
+				chrOtherPlayer[cnt].Clan_CastleMasterFlag = TRUE;
 			else
-				lpCurPlayer->Clan_CastleMasterFlag = FALSE;
+				chrOtherPlayer[cnt].Clan_CastleMasterFlag = FALSE;
 		}
 	}
 

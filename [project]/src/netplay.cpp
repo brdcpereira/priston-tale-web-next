@@ -2591,6 +2591,7 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 			//블레스 캐슬 현재 세율 입수
 			lpTransCommand = (smTRANS_COMMAND *)pData->Buff;
  			cSinSiege.SetTaxRate( lpTransCommand->SParam );	//세율 설정
+			SetBlessCastleMaster( lpTransCommand->LParam , 0 );	// and its owner: the crown
 			break;
 
 		case smTRANSCODE_GM_SETLEVEL:
@@ -12682,7 +12683,7 @@ int SetBlessCastleMaster( DWORD dwClanCode , int Mode )
 	else  {
 		if ( rsBlessCastle.dwMasterClan!=dwClanCode) {
 			//캐슬 마스터 업데이트
-			UpdateCastleMasterClan( rsBlessCastle.dwMasterClan );
+			UpdateCastleMasterClan( dwClanCode );
 		}
 
 		rsBlessCastle.dwMasterClan = dwClanCode;
