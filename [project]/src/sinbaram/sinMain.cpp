@@ -489,13 +489,13 @@ void sinOptionDraw()
 
 // ---- "Auto Caca (Beta)": the switch and the choices of AutoHunt.cpp, on three pages
 #define	HUNT_NAME		"Auto Ca\347a (Beta)"
-#define	HUNT_TABS		3
+#define	HUNT_TABS		4
 #define	HUNT_ROWS		16				// as many as the learned skills, at the most
 #define	HUNT_ROW_H		25				// a skill's row is as high as fits, up to HUNT_ICON_H: it has the skill's picture
 #define	HUNT_ICON_H		36
 static int	sinHuntOpen = 0;
 #ifdef PT_WEB
-enum { HUNT_TAB_SKILL , HUNT_TAB_SAFE , HUNT_TAB_DROP };
+enum { HUNT_TAB_SKILL , HUNT_TAB_SAFE , HUNT_TAB_DROP , HUNT_TAB_GROUP };
 static int	sinHuntTab = HUNT_TAB_SKILL , sinHuntCount = 0;
 static int	sinHuntRow[HUNT_ROWS];		// the skill, potion or kind of item of each row
 static RECT	sinHuntIcon[HUNT_ROWS];		// the skill's picture
@@ -515,7 +515,7 @@ static void sinHuntLayout()
 			}
 	}
 	else {
-		sinHuntCount = sinHuntTab==HUNT_TAB_SAFE ? HUNT_POTS : HUNT_DROPS;
+		sinHuntCount = sinHuntTab==HUNT_TAB_SAFE ? HUNT_POTS : sinHuntTab==HUNT_TAB_GROUP ? HUNT_GROUP : HUNT_DROPS;
 		for( cnt=0;cnt<sinHuntCount;cnt++ ) sinHuntRow[cnt] = cnt;
 	}
 	if ( sinHuntTab==HUNT_TAB_SKILL && sinHuntCount ) {
@@ -531,7 +531,7 @@ static void sinHuntLayout()
 	SetRect( &sinHuntWindow , x , y , x+w , y+h );
 	SetRect( &sinHuntCross , x+w-34 , y+11 , x+w-12 , y+33 );
 	for( cnt=0;cnt<HUNT_TABS;cnt++ )
-		SetRect( &sinHuntPage[cnt] , x+24+cnt*146 , y+56 , x+24+cnt*146+140 , y+56+NOTICE_BUTTON_H );
+		SetRect( &sinHuntPage[cnt] , x+24+cnt*109 , y+56 , x+24+cnt*109+105 , y+56+NOTICE_BUTTON_H );
 	for( cnt=0;cnt<sinHuntCount;cnt++ ) {
 		top = y+112+cnt*row+(row-HUNT_ROW_H)/2;
 		SetRect( &sinHuntBack[cnt] , x+w-232 , top , x+w-204 , top+NOTICE_BUTTON_H );
@@ -553,6 +553,7 @@ static void sinHuntClick()
 		if ( !step ) continue;
 		if ( sinHuntTab==HUNT_TAB_SKILL ) AutoHunt_SkillStep( sinHuntRow[cnt] , step );
 		else if ( sinHuntTab==HUNT_TAB_SAFE ) AutoHunt_PotStep( sinHuntRow[cnt] , step );
+		else if ( sinHuntTab==HUNT_TAB_GROUP ) AutoHunt_GroupFlip( sinHuntRow[cnt] );
 		else AutoHunt_DropFlip( sinHuntRow[cnt] );
 		return;
 	}
@@ -585,6 +586,11 @@ static COLORREF sinHuntText( int row , char *name , char *value )
 		if ( use ) wsprintf( value , "abaixo de %d%%" , use );
 		else lstrcpy( value , "desligada" );
 	}
+	else if ( sinHuntTab==HUNT_TAB_GROUP ) {
+		use = AutoHunt_Group( index );
+		lstrcpy( name , index ? "Seguir o l\355der do grupo" : "Aceitar pedido de grupo" );
+		lstrcpy( value , !use ? "n\343o" : index ? "seguir e atacar junto" : "aceitar sozinho" );
+	}
 	else {
 		use = AutoHunt_Drop( index );
 		lstrcpy( name , drop[index] );
@@ -595,9 +601,10 @@ static COLORREF sinHuntText( int row , char *name , char *value )
 
 static void sinHuntDraw()
 {
-	static const char *page[HUNT_TABS] = { "Habilidades" , "Seguran\347a" , "Drops" };
+	static const char *page[HUNT_TABS] = { "Habilidades" , "Seguran\347a" , "Drops" , "Grupo" };
 	static const char *hint[HUNT_TABS] = { "A magia \351 usada com essa quantidade de monstros por perto." ,
-		"As po\347\365es s\343o usadas enquanto a ca\347a est\341 ligada." , "Coleta o que cair por perto, entre um monstro e outro." };
+		"As po\347\365es s\343o usadas enquanto a ca\347a est\341 ligada." , "Coleta o que cair por perto, entre um monstro e outro." ,
+		"Vale com a ca\347a ligada, em qualquer mapa. O l\355der \351 quem convidou." };
 	HDC		hdc;
 	int		cnt , left , top , OldArray;
 	RECT	rc;
@@ -1317,6 +1324,13 @@ static int sinMapSend()
 		}
 	}
 	return TRUE;
+}
+
+// for AutoHunt.cpp, before it asks the page for a way
+void sinMapWays()
+{
+	EM_ASM({ if ( window.ptGuide ) window.ptGuide.levels(); });
+	if ( EM_ASM_INT({ return window.ptGuide ? 1 : 0; }) ) sinMapLevels();
 }
 
 int sinMapShow()
