@@ -1359,8 +1359,8 @@ static void sinMapDraw()
 	}
 	for( cnt=0;cnt<InterfaceParty.PartyMemberCount;cnt++ ) {
 		if ( InterfaceParty.PartyMember[cnt].ChrCode==lpCurPlayer->dwObjectSerial ) continue;
-		EM_ASM({ window.ptGuide.member( $0 , $1 ); } , InterfaceParty.PartyMember[cnt].CharacterPos.x>>FLOATNS ,
-			InterfaceParty.PartyMember[cnt].CharacterPos.z>>FLOATNS );
+		EM_ASM({ window.ptGuide.member( $0 , $1 , UTF8ToString( $2 ) ); } , InterfaceParty.PartyMember[cnt].CharacterPos.x>>FLOATNS ,
+			InterfaceParty.PartyMember[cnt].CharacterPos.z>>FLOATNS , InterfaceParty.PartyMember[cnt].Name );
 	}
 	result = EM_ASM_INT({ return window.ptGuide.frame( $0 , $1 , $2 ); } ,
 		lpCurPlayer->pX>>FLOATNS , lpCurPlayer->pZ>>FLOATNS , lpCurPlayer->Angle.y&ANGCLIP );

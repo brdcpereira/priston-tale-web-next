@@ -1043,7 +1043,7 @@ int HoParty::Draw()
 		SetTextColor( hdc, RGB(255, 255, 255));
 		
 		dsTextLineOut(hdc, MessageBoxStartPos.x+36, MessageBoxStartPos.y+16, PartyMessageBoxChrName, lstrlen(PartyMessageBoxChrName));
-		dsTextLineOut(hdc, MessageBoxStartPos.x+28, MessageBoxStartPos.y+38, HoText_PartyMessage, lstrlen(HoText_PartyMessage));
+		dsTextLineOut(hdc, MessageBoxStartPos.x+14, MessageBoxStartPos.y+38, HoText_PartyMessage, lstrlen(HoText_PartyMessage));
 		
 		
 		
@@ -1105,7 +1105,7 @@ void HoParty::DrawPartyMessage(int x, int y)
 		SetTextColor( hdc, RGB(255, 255, 255));
 		
 		dsTextLineOut(hdc, x+36, y+16, PartyMessageBoxChrName, lstrlen(PartyMessageBoxChrName));
-		dsTextLineOut(hdc, x+28, y+38, HoText_PartyMessage, lstrlen(HoText_PartyMessage));
+		dsTextLineOut(hdc, x+14, y+38, HoText_PartyMessage, lstrlen(HoText_PartyMessage));
 		
 		if(oldFont)
 			SelectObject( hdc, oldFont);

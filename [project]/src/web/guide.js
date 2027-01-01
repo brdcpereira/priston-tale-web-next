@@ -385,7 +385,7 @@
 		'.pg .pw-d{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:3px;border-radius:50%;border:2px solid #14100a;background:#86cfd0;box-shadow:0 0 0 1px #f7ebc8aa,0 2px 6px #000a;z-index:3}' +
 		'.pw-d svg{width:100%;height:100%}' +
 		'.pw-me{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:5;pointer-events:none;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 7px #7ff)}' +
-		'.pw-pt{z-index:5;pointer-events:none}' +
+		'.pw-pt{z-index:5;pointer-events:none}.pg-pt[data-n]::after{content:attr(data-n);position:absolute;left:50%;top:13px;transform:translateX(-50%);white-space:nowrap;font:bold 14px/1 Arial,sans-serif;color:#b6ff9e;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}' +
 		'.pw-zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:9px;z-index:6}.pg .pw-zoom button{width:38px;height:34px;padding:0;font-size:20px}' +
 		'.pw-rose{position:absolute;left:14px;bottom:12px;width:112px;height:112px;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 8px #000a)}' +
 		'.pw-side{position:absolute;right:62px;top:10px;width:270px;max-width:60%;max-height:calc(100% - 20px);box-sizing:border-box;overflow:auto;z-index:7;background:#0c1310f2;border:2px solid #a08048;padding:11px 14px;font:14px/1.45 system-ui,sans-serif;color-scheme:dark;cursor:default}' +
@@ -638,7 +638,7 @@
 				dots.forEach(function (el, i) {		// the party, wherever they are
 					var m = members[i], k = m && ways && areasAt(m[0], m[1], bare(own.key))[0], a = k && data.areas[k], o = a && a.o || [0, 0], p = a && (a.r ? point(m[0] + o[0], m[1] + o[1]) : spot(k));
 					el.style.display = p ? '' : 'none';
-					if (p) place(el, [p[0] * 100, p[1] * 100]);
+					if (p) { place(el, [p[0] * 100, p[1] * 100]); el.dataset.n = m[2]; }
 				});
 				var key = own.key.replace(/^o_/, ''), a = data.areas[key], p = null;
 				if (a && a.r) p = point(own.key === key ? x + (a.o ? a.o[0] : 0) : a.c[0], own.key === key ? z + (a.o ? a.o[1] : 0) : a.c[1]);
@@ -702,7 +702,7 @@
 			if (!own) return;
 			own.exits.push({ x: x, z: z, to: keyOf(path), warp: warp });
 		},
-		member: function (x, z) { party.push([x, z]); },
+		member: function (x, z, name) { party.push([x, z, name || '']); },
 		// every game frame while open. Returns 1 open, 0 closed, 2 wants the world map, 3 walk to goal
 		frame: function (x, z, angle) {
 			last = performance.now();
@@ -719,7 +719,7 @@
 			while (partyEls.length < show.length) partyEls.push(add(mapEl, 'pg-pt'));
 			partyEls.forEach(function (el, i) {
 				el.style.display = i < show.length ? '' : 'none';
-				if (i < show.length) place(el, at(show[i][0], show[i][1]));
+				if (i < show.length) { place(el, at(show[i][0], show[i][1])); el.dataset.n = show[i][2]; }
 			});
 			return result;
 		},

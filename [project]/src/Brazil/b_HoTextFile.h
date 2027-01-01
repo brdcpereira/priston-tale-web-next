@@ -53,7 +53,7 @@ char *HoTextMoryonInfo[5] = {
 };
 
 
-char *HoText_PartyMessage = "enviou um pedido de grupo";
+char *HoText_PartyMessage = "convida para o grupo";
 
 char *HoTextTempskron = "Tempskron";
 
