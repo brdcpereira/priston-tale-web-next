@@ -1,3 +1,13 @@
+Update 1.0.47
+Experiencia
+- Ate o nivel 40, um monstro da no maximo 25% de um nivel
+Bless Castle
+- Todos recebem na hora o aviso do novo dono do castelo
+
+Update 1.0.46
+Bless Castle
+- A coroa do cla campeao aparece nos personagens assim que o castelo muda de dono
+
 Update 1.0.45
 Quests
 - Aviso na tela com o botao "Fazer a quest": o personagem vai ate o NPC e a conversa abre
