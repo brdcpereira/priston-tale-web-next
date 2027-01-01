@@ -4112,6 +4112,12 @@ static int rsHelperMain( smCHAR *lpChar )
 		lpChar->dwChatMessageTimer = dwPlayServTime+rsHelper_Talk*( 500+rand()%1000 );
 	}
 
+	// A monster stands through two whole idle motions after a blow before it runs to the next target, 3 seconds
+	// for Raimon. A helper that already has one goes at once.
+	if ( lpChar->MotionInfo->State==CHRMOTION_STATE_STAND && lpChar->lpTargetChar && lpChar->ptNextTarget.x && lpChar->ptNextTarget.z && !lpChar->TargetMoveCount ) {
+		lpChar->AutoMoveStep = 0;
+		lpChar->frame = lpChar->MotionInfo->EndFrame*160;
+	}
 	if ( (srAutoPlayCount&0x3F)==0 )
 		lpChar->smCharInfo.Life[0] = min( lpChar->smCharInfo.Life[0]+lpChar->smCharInfo.Life[1]*rsHelper_Regen/100 , (int)lpChar->smCharInfo.Life[1] );
 	return FALSE;
