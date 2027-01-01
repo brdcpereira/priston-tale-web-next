@@ -512,8 +512,18 @@ int CloseInterfaceParty()
 	return TRUE;
 }
 
+#ifdef PT_WEB
+int AutoHunt_Joins();						// AutoHunt.cpp
+int SendJoinPartyUser( DWORD dwObjectCode );	// netplay.cpp
+#endif
 int	SetInterfaceParty(char *chrName, DWORD chrCode)
 {
+#ifdef PT_WEB
+	if ( AutoHunt_Joins() ) {				// the player chose it in the "Auto Caca" window
+		SendJoinPartyUser( chrCode );
+		return TRUE;
+	}
+#endif
 	InterfaceParty.SetParty(chrName, chrCode);
 	return TRUE;
 }
