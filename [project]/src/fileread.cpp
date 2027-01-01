@@ -2121,6 +2121,16 @@ int SetServerConfig( char *decode , char *lpPoint )
 		rsLevelGift_Count = atoi( strBuff );
 		flag++;
 	}
+	// *AGING_BREAK and *AGING_BREAK_STONE: 15 chances in 100, +10 to +11 ... +24 to +25 (rsAgingBreak, sinTrade.cpp)
+	if ( !flag && ( lstrcmpi( decode , "*AGING_BREAK" )==0 || lstrcmpi( decode , "*AGING_BREAK_STONE" )==0 ) ) {
+		short *lpBreak = rsAgingBreak[ lstrcmpi( decode , "*AGING_BREAK" )!=0 ];
+		for( int cnt2=0;cnt2<15;cnt2++ ) {
+			p=fileread_GetWord(strBuff,p);
+			lpBreak[cnt2] = (short)atoi( strBuff );
+			if ( lpBreak[cnt2]<0 || lpBreak[cnt2]>100 ) lpBreak[cnt2] = 0;
+		}
+		flag++;
+	}
 	if ( !flag && lstrcmpi( decode , "*HELPER_KNIGHT" )==0 ) {
 		p=fileread_GetWord(strBuff,p);
 		rsHelper_Knight = atoi( strBuff );

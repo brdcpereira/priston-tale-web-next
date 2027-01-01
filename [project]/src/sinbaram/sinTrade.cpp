@@ -4890,6 +4890,19 @@ int cWAREHOUSE::ReFormWareHouse()
 ////////////////////////////////////// 에이징
 
 //아이템을 에이징한다 
+// *AGING_BREAK and *AGING_BREAK_STONE (server.ini): the chance in 100 that the item breaks in the try from +10 to
+// +11 and so on up to +25, without and with an Aging Stone. Below +10 it never breaks. -1: not set, the old rules
+#define AGING_BREAK_FROM	10
+short rsAgingBreak[2][15] = { { -1 } , { -1 } };
+// Result of a try that failed (0 broken, 1 and 2 levels lost). Fail: the chance in 100 of failing at all
+static int AgingBreakResult( int Result , int Level , int Fail , int Stone )
+{
+	if ( rsAgingBreak[Stone][0]<0 || Fail<=0 ) return Result;
+	int Break = Level<AGING_BREAK_FROM || Level>=MAX_AGING ? 0 : rsAgingBreak[Stone][Level-AGING_BREAK_FROM];
+	if ( rand()%10000 < Break*10000/Fail ) return 0;
+	return Result ? Result : 1;			// would have broken by the old rules: one level
+}
+
 int cAGING::AgingItem(int MakeItemFlag)
 {
 	
@@ -5496,6 +5509,10 @@ int cAGING::AgingItem(int MakeItemFlag)
 		}
 	}
 #endif
+	if ( AgingItemFaildNum<=2 && cAging.AginStoneKind<=1 ) {		// the other stones keep it from breaking, below
+		int Level = sAging_Recv.DesCraftItem.sItemInfo.ItemAgingNum[0] , Stone = cAging.AginStoneKind==1;
+		AgingItemFaildNum = AgingBreakResult( AgingItemFaildNum , Level , Stone ? AgingStoneAgingOkPercent[Level] : AgingOkPercent[Level] , Stone );
+	}
 	////////////////////////////// 나중에 꼭빼야함(-1강제 세팅시 사)
 	//AgingItemFaildNum = 1;
 

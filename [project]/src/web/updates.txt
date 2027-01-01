@@ -1,4 +1,19 @@
-Update 1.0.65
+Update 1.0.14
+Gold, itens e aging
+- Limite de gold: 1 bilhao na bolsa e 1 bilhao no armazem, em todo nivel
+- Item largado volta para a mochila se o chao nao tiver espaco
+- Aging ate +10: o item nao quebra mais
+- Aging do +10 ao +25: a chance de quebrar vai de 15% a 55%
+- Com a Pedra de Aging, a chance de quebrar vai de 10% a 36%
+Graficos
+- Modo Automatico nas configuracoes: escolhe os graficos e protege o FPS
+- Resolucoes maiores que a sua tela aparecem marcadas
+Portugues
+- O dragaozinho do inicio agora fala portugues
+- Abas do chat: Todos, Cla, Grupo, Troca, Privado e Avisos
+- Guia, Ajuda e avisos dos botoes em portugues
+
+Update 1.0.13
 Cristal do Ajudante
 - Um mestre luta ao seu lado por 30 minutos e segue voce entre os mapas
 - Abaixo do nivel 40: Verkan (Tempskron) ou Raimon (Morion)
@@ -12,14 +27,8 @@ Jogo
 - O aviso do Distribuidor aparece ao fechar a loja
 - A Moca dos Eventos saiu de Ricarten
 - Monstros e ajudante reagem mais rapido; servidor mais leve
-Gold e portugues
-- Limite de gold: 1 bilhao na bolsa e 1 bilhao no armazem, em todo nivel
-- Item largado volta para a mochila se o chao nao tiver espaco
-- O dragaozinho do inicio agora fala portugues
-- Abas do chat, Guia e avisos dos botoes em portugues
-- Configuracoes: modo Automatico escolhe os graficos e protege o FPS
 
-Update 1.0.57
+Update 1.0.12
 Grupo
 - Nome dos membros do grupo no mapa e no mapa-mundi, em qualquer regiao
 - Caixa do pedido de grupo sem texto por cima do botao
@@ -34,7 +43,7 @@ Experiencia
 - Abaixo do nivel 40, cada monstro pode dar ate um nivel inteiro
 - Sobe 1 nivel por vez e a EXP que sobra conta para o proximo
 
-Update 1.0.50
+Update 1.0.11
 Desempenho
 - Menos travadas ao entrar em cidades, castelos e areas cheias
 - Passagem entre mapas mais rapida na primeira visita
@@ -50,7 +59,7 @@ Bless Castle
 - A coroa do cla campeao aparece assim que o castelo muda de dono
 - Todos recebem na hora o aviso do novo dono do castelo
 
-Update 1.0.45
+Update 1.0.10
 Quests, mapas e clima
 - Aviso com o botao "Fazer a quest": o personagem vai ate o NPC
 - Ao concluir, o botao "Entregar" leva ate o NPC da entrega
@@ -66,7 +75,7 @@ Graficos e personagens
 - Classe Artista Marcial agora se chama Guerreira
 - Classes em portugues e painel do personagem com letra maior
 
-Update 1.0.39
+Update 1.0.9
 Personagens
 - EXP inicial ajustada e kit inicial sem Vampiric e Mana Recharge
 - Gravacao mais segura de personagens, contas e armazem, com reserva
@@ -83,7 +92,7 @@ Jogo
 - Limite de FPS, e jogo mais leve no Mac
 - Aba escondida nao derruba mais a conexao
 
-Update 1.0.36
+Update 1.0.8
 Mapas
 - Ir ate la: escolha outro mapa no Mapa do Mundo e o personagem vai
 - Ponte entre o Jardim da Liberdade e o Refugio dos Ancioes liberada
@@ -101,7 +110,7 @@ Graficos
 - Chao e paredes ao longe mais nitidos e sem cintilar
 - Texturas novas carregam com menos engasgo
 
-Update 1.0.30
+Update 1.0.7
 Auto Caca (Beta)
 - Botao abaixo do Premium Shop: Iniciar e Pausar
 - Habilidades: escolha as magias e os buffs usados na caca
@@ -117,7 +126,7 @@ Menu X
 - Placas com a arte original do jogo
 - A seta do jogo aparece tambem no menu X e nos mapas
 
-Update 1.0.23
+Update 1.0.6
 Mapa
 - Tecla M abre o Mapa Guia: pergaminho, NPCs, saidas e grupo
 - Janela com moldura, botoes, legenda e nomes por funcao
@@ -134,7 +143,7 @@ Interface
 - Mini menu de quests nao cobre o minimapa nem corta textos
 - Tier 5 desligado por enquanto
 
-Update 1.0.16
+Update 1.0.5
 Quests
 - Nova janela de quests (tecla Q), toda em portugues
 - Detalhes, progresso, o que falta para liberar e filtros
@@ -150,7 +159,7 @@ Jogo
 - Monstros ate o nivel 55 com 30% menos vida e ataque
 - Personagem novo comeca com 200k de ouro
 
-Update 1.0.12
+Update 1.0.4
 Drops
 - Aneis e amuletos +2, aneis de chefes, Verus Staff e pocoes agora caem
 - 4 chefes voltaram a dar ouro; chefes da meia-noite aparecem
@@ -167,7 +176,7 @@ Geral
 - Mensagens do servidor em portugues
 - Corrigida a trava na tela de personagens
 
-Update 1.0.10
+Update 1.0.3
 Experiencia
 - Muita EXP na mesma sessao nao desconecta nem perde progresso
 - Monstros muito fortes nao tiram mais EXP
@@ -184,7 +193,7 @@ Grafico e mapa
 - Tamanho e cliques corretos em tela cheia
 - Aviso para recarregar se o navegador perder o video do jogo
 
-Update 1.0.7
+Update 1.0.2
 Premium Shop e Distribuidor
 - Todos os itens premium (107), em categorias, com pesquisa e paginas
 - Envios nao ficam mais presos na fila nem exigem relogar
@@ -201,7 +210,7 @@ Jogo
 - Correcoes de seguranca e estabilidade
 - Dados salvos ao sair da aba, com aviso se falhar
 
-Update 1.0.4
+Update 1.0.1
 Carregamento e desempenho
 - O jogo abre direto na tela de login
 - Menos dados antes do login; downloads cerca de 20% menores
