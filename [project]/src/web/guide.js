@@ -691,6 +691,7 @@
 			return result;
 		},
 		close: function () { result = 0; hide(); },
+		levels: function () { limits = {}; },
 		level: function (path, level) { var k = bare(keyOf(path)); limits[k] = Math.max(limits[k] || 0, level); },	// an area closed to the player
 		// AutoWalk.cpp: the next leg. from: 0 the start, 1 out of the last exit, 2 that exit cannot be reached.
 		// Returns 0 no way, 1 walk to goal, 2 to a passage, 3 to a portal, 4 arrived
@@ -730,10 +731,85 @@
 			walkEl.setAttribute('role', 'status');
 		}
 		clearTimeout(walkTimer);
-		walkEl.textContent = text ? what === 1 ? text[0] + (trip && trip.away ? areaName(trip.to) : 'o destino selecionado') + ', para cancelar ' : text[0] : '';
+		walkEl.textContent = text ? what === 1 ? text[0] + (trip && trip.who || (trip && trip.away ? areaName(trip.to) : 'o destino selecionado')) + ', para cancelar ' : text[0] : '';
 		if (text && text[1]) walkEl.appendChild(document.createElement('b')).textContent = text[1];
 		walkEl.style.display = text ? '' : 'none';
 		if (what > 1) walkTimer = setTimeout(function () { walkEl.style.display = 'none'; }, 2500);
+	};
+
+	// ---- the quest card: a quest to take or to hand in, with a button that walks to whoever waits
+	// for it (sinbaram/sinQuestCard.h). data/guide/quest.json, made by tools/guide/export_npc.py:
+	// { the NPC's number on the server: [name, [area, x, z], ...] }
+	var CARD = [['Quest disponível', 'Fazer a quest'], ['Quest pronta para entregar', 'Entregar'], ['Quest em andamento', 'Fazer a quest']];
+	var CARD_CSS =
+		'.pq{position:absolute;left:14px;top:30%;z-index:17;width:236px;box-sizing:border-box;display:none;user-select:none;padding:10px 14px 13px;font:14px/1.35 system-ui,sans-serif;color:#e9e2d0;' +
+		'background:linear-gradient(#4d5a48f2,#20271ff2 30%,#12160ff2 75%,#2b3324f2);border:3px solid;border-color:#7c8a6b #333d2c #262e20 #67745a;border-radius:4px;box-shadow:0 0 0 2px #0a0d08,0 4px 14px #000a}' +
+		'.pq small{display:block;padding-right:20px;font-size:12px;color:#9fdc9a}.pq.hand small{color:#ffcf5a}' +
+		'.pq b{display:block;margin:1px 0 5px;font:bold 17px/1.25 Georgia,serif;color:#ffd84f;text-shadow:0 1px 2px #000}' +
+		'.pq p{margin:0 0 4px}.pq p+p{color:#b9c8ae}.pq p.why{color:#ff9a7a}' +
+		'.pq button{cursor:pointer;color:#ffe9a8;text-shadow:0 1px 2px #000}' +
+		'.pq .go{display:block;width:100%;margin-top:9px;padding:7px 0;font:bold 15px/1.2 Georgia,serif;background:linear-gradient(#9a6a34,#5c3616);border:2px solid #c79a4b;border-radius:4px}' +
+		'.pq .go:hover{background:linear-gradient(#b98343,#74461e)}.pq .go:active{filter:brightness(.85)}' +
+		'.pq .off{position:absolute;right:5px;top:5px;width:22px;height:22px;padding:0;font:bold 15px/1 system-ui;background:none;border:0}.pq button:focus-visible{outline:2px solid #fff}';
+	var card = null, people = null, asked = false, pressed = false, away = {}, cardKey = '', whyTimer = 0;
+	// the nearest of the places an NPC stands at: [area, x, z], undefined when none can be walked to
+	function spot(who, from, x, z) {
+		return people[who].slice(1).map(function (p) {
+			var e = p[0] === from ? null : exitTo(from, p[0], x, z, []);
+			return [e === null ? Math.hypot(p[1] - x, p[2] - z) / 1e6 : e ? 1 + e[0] : Infinity, p];
+		}).filter(function (v) { return v[0] < Infinity; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (v) { return v[1]; })[0];
+	}
+	window.ptQuest = {
+		// four times a second while there is one. Returns 1 once its button was pressed
+		show: function (quest, kind, who, name, what) {
+			if (!card) {
+				var stage = document.querySelector('.pt-stage');
+				if (!stage || (!box && !build())) return 0;
+				document.head.appendChild(document.createElement('style')).textContent = CARD_CSS;
+				card = add(stage, 'pq');
+				card.setAttribute('role', 'status');
+				card.addEventListener('mousedown', function (e) { e.preventDefault(); });
+				card.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+			}
+			if ((!people || !ways) && !asked) {
+				asked = true;
+				setTimeout(function () { asked = false; }, 10000);
+				loadLists();
+				fetch('data/guide/quest.json?v=' + encodeURIComponent(window.PT_BUILD || '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+					.then(function (j) { people = j; }).catch(function (e) { console.warn('[web] quests: ' + e.message); });
+			}
+			if (!people || !ways || !people[who]) return 0;
+			var key = quest + ':' + kind + ':' + who;
+			if (key !== cardKey) {
+				cardKey = key; pressed = false;
+				card.textContent = '';
+				card.className = kind === 1 ? 'pq hand' : 'pq';
+				card.appendChild(document.createElement('small')).textContent = CARD[kind][0];
+				card.appendChild(document.createElement('b')).textContent = name;
+				if (kind !== 1) card.appendChild(document.createElement('p')).textContent = what;
+				card.appendChild(document.createElement('p')).textContent = 'Fale com ' + people[who][0] + (people[who].length === 2 ? ', em ' + areaName(people[who][1][0]) : '') + '.';
+				var go = card.appendChild(document.createElement('button')), off = card.appendChild(document.createElement('button'));
+				go.className = 'go'; go.textContent = CARD[kind][1]; go.onclick = function () { pressed = true; };
+				off.className = 'off'; off.textContent = '\u00d7'; off.title = 'Esconder este aviso'; off.setAttribute('aria-label', off.title);
+				off.onclick = function () { away[key] = true; card.style.display = 'none'; };
+			}
+			card.style.display = away[key] ? 'none' : 'block';
+			var was = pressed;
+			pressed = false;
+			return was ? 1 : 0;
+		},
+		off: function (quest, kind, who) { return away[quest + ':' + kind + ':' + who] ? 1 : 0; },		// closed by the player
+		hide: function () { if (card) card.style.display = 'none'; pressed = false; },
+		// the way there: 1 when there is one
+		go: function (path, x, z) {
+			var from = bare(keyOf(path)), who = cardKey.split(':')[2], p = spot(who, from, x, z);
+			if (p) { trip = { to: p[0], goal: [p[1], p[2]], shut: [], away: p[0] !== from, who: people[who][0] }; return 1; }
+			var why = card.querySelector('.why') || card.insertBefore(document.createElement('p'), card.querySelector('.go'));
+			why.className = 'why'; why.textContent = 'Não há caminho a pé daqui. Volte à cidade e tente de novo.';
+			clearTimeout(whyTimer);
+			whyTimer = setTimeout(function () { why.remove(); }, 6000);
+			return 0;
+		}
 	};
 
 	// ---- the mouse: the game draws its own arrow in the canvas and hides the browser's. Over a

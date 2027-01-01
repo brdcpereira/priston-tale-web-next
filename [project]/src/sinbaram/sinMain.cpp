@@ -1267,6 +1267,24 @@ static void sinMapClose()
 	EM_ASM({ if ( window.ptGuide ) window.ptGuide.close(); });
 }
 
+// areas closed to the character's level: no way leads through them
+static void sinMapLevels()
+{
+	sFIELD	*lpTo;
+	int		cnt , out;
+
+	for( cnt=0;cnt<FIELD_MAX;cnt++ ) {
+		lpTo = &sField[cnt];
+		if ( lpTo->szNameMap[0] && lpTo->LimitLevel>lpCurPlayer->smCharInfo.Level )
+			EM_ASM({ window.ptGuide.level( UTF8ToString($0) , $1 ); } , lpTo->szNameMap , lpTo->LimitLevel );
+		for( out=0;out<lpTo->WarpGateCount;out++ ) {
+			sWARPGATE *lpGate = &lpTo->WarpGate[out];
+			if ( lpGate->OutGateCount && lpGate->OutGate[0].lpsField!=lpTo && lpGate->LimitLevel>lpCurPlayer->smCharInfo.Level )
+				EM_ASM({ window.ptGuide.level( UTF8ToString($0) , $1 ); } , lpGate->OutGate[0].lpsField->szNameMap , lpGate->LimitLevel );
+		}
+	}
+}
+
 // The area the player is in: its name, what the picture covers and the ways out
 static int sinMapSend()
 {
@@ -1282,16 +1300,7 @@ static int sinMapSend()
 	EM_ASM({ window.ptGuide.map( UTF8ToString($0) , $1 , $2 , $3 , $4 ); } , lpField->szNameMap ,
 		rc.left>>FLOATNS , rc.top>>FLOATNS , rc.right>>FLOATNS , rc.bottom>>FLOATNS );
 
-	for( cnt=0;cnt<FIELD_MAX;cnt++ ) {		// areas closed to the character's level: no way leads through them
-		lpTo = &sField[cnt];
-		if ( lpTo->szNameMap[0] && lpTo->LimitLevel>lpCurPlayer->smCharInfo.Level )
-			EM_ASM({ window.ptGuide.level( UTF8ToString($0) , $1 ); } , lpTo->szNameMap , lpTo->LimitLevel );
-		for( out=0;out<lpTo->WarpGateCount;out++ ) {
-			sWARPGATE *lpGate = &lpTo->WarpGate[out];
-			if ( lpGate->OutGateCount && lpGate->OutGate[0].lpsField!=lpTo && lpGate->LimitLevel>lpCurPlayer->smCharInfo.Level )
-				EM_ASM({ window.ptGuide.level( UTF8ToString($0) , $1 ); } , lpGate->OutGate[0].lpsField->szNameMap , lpGate->LimitLevel );
-		}
-	}
+	sinMapLevels();
 	for( cnt=0;cnt<lpField->GateCount;cnt++ ) {
 		lpTo = lpField->FieldGate[cnt].lpsField;
 		if ( lpTo ) EM_ASM({ window.ptGuide.exit( $0 , $1 , UTF8ToString($2) , 0 ); } ,
@@ -1345,6 +1354,8 @@ static void sinMapDraw()
 	if ( result==3 ) AutoWalk_Start();		// "Ir ate aqui"
 	if ( result==2 ) SetFullZoomMap( 1 );		// "Mapa-mundi"
 }
+
+#include "sinQuestCard.h"
 #else
 int sinMapShow() { return FALSE; }
 #endif
@@ -1697,6 +1708,9 @@ void sinDraw()
 	sinShopDraw();
 	sinQuestMiniDraw();
 	sinQuestDraw();
+#ifdef PT_WEB
+	sinQuestCard();
+#endif
 
 	dsDrawOffsetArray = dsARRAY_TOP;
 

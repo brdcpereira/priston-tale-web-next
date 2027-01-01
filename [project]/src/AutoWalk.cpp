@@ -64,6 +64,7 @@ static std::vector<POINT3D>	Way;
 static std::vector<POINT3D>	Bad;
 static size_t	WayPos , WayAim;
 static int		LastX , LastZ , StillTicks , LogTicks;
+static int		TalkTo;										// the walk is to an NPC: talks to them on arrival
 
 static void Tell( int what )		// what the page shows: 0 nothing, 1 walking, 2 no way, 3 arrived
 {
@@ -310,9 +311,37 @@ static bool Thrown()		// elsewhere: a portal, a scroll
 	return abs( lpCurPlayer->pX-LastX )>400*fONE || abs( lpCurPlayer->pZ-LastZ )>400*fONE;
 }
 
+// What a click on the NPC at the target does: the player goes up to them and the talk opens
+static bool Talk()
+{
+	extern int MsTraceMode , MsTraceCount , SelMouseButton , AttAutoCont;
+	smCHAR	*npc = NULL;
+	int		best = 96 , dist;
+
+	for( int cnt=0;cnt<OTHER_PLAYER_MAX;cnt++ ) {
+		smCHAR *lpChar = &chrOtherPlayer[cnt];
+		if ( !lpChar->Flag || !lpChar->Pattern || lpChar->smCharInfo.State!=smCHAR_STATE_NPC ) continue;
+		dist = std::max( abs( ( lpChar->pX>>FLOATNS )-TargetX ) , abs( ( lpChar->pZ>>FLOATNS )-TargetZ ) );
+		if ( dist<best ) { best = dist; npc = lpChar; }
+	}
+	if ( !npc ) return false;
+	CancelAttack();
+	SelMouseButton = 1;
+	AttAutoCont = FALSE;
+	lpCharMsTrace = npc;
+	MsTraceMode = TRUE;
+	MsTraceCount = 0;
+	return true;
+}
+
 static void Arrived()
 {
-	if ( Leg==LEG_POINT ) Stop( 3 );
+	if ( Leg==LEG_POINT ) {
+		bool talk = TalkTo && Talk();
+		Clear();
+		Halt();
+		Tell( talk ? 0 : 3 );
+	}
 	else if ( Leg==LEG_PASSAGE ) NextLeg( FROM_EXIT );
 	else {
 		Halt();
@@ -356,10 +385,11 @@ static void Go()
 	me->MoveFlag = TRUE;
 }
 
-void AutoWalk_Start()
+void AutoWalk_Start( int talk )
 {
 	if ( !lpCurPlayer || !lpCurPlayer->Pattern || lpCurPlayer->OnStageField<0 ) return;
 	CancelAttack();
+	TalkTo = talk;
 	Tell( 1 );
 	NextLeg( FROM_START );
 }

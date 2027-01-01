@@ -5,6 +5,8 @@
 
 Reads where the server places its NPCs (Field/*.spc), what each one does (NPC/*.npc) and its
 Portuguese name (NPC/name/*.zhoon). Run it again after moving or adding NPCs.
+Also writes quest.json next to it, for the quest card: { number: [ name, [map, x, z], ... ] } of the
+NPCs with a number (*계급) the quests know, and 1 / 2 for Molly and Dfrain, who have none.
 Output: { "map": [ [name, type, x, z], ... ] }, "map" being the name of the area's picture
 (field.cpp SetName), which is not always the name of its stage and .spc files.
 """
@@ -77,6 +79,7 @@ def main(server, target, field_cpp):
     files = {os.path.basename(f).lower(): f for f in glob.glob(os.path.join(npc_dir, '*')) if os.path.isfile(f)}
     names = {os.path.basename(f).lower(): f for f in glob.glob(os.path.join(npc_dir, 'name', '*'))}
     info = {}
+    people = {}
 
     def describe(base):
         if base not in info:
@@ -107,12 +110,19 @@ def main(server, target, field_cpp):
             entry = [name, what, x >> 8, z >> 8]
             if entry not in found:
                 found.append(entry)
+                m = re.search('^\\*계급'.encode('cp949') + rb'\s+(\d+)', open(files[base], 'rb').read(), re.M)
+                code = int(m.group(1)) if m else {'Vovó Molly': 1, 'Ferreiro Dfrain': 2}.get(name, 0)
+                stage = os.path.basename(spc).split('.')[0].lower()
+                if (code in (1, 2, 2100) or 1001 <= code <= 1022) and not stage.startswith('o_'):		# the old copies of the maps
+                    people.setdefault(code, [name]).append([pictures.get(stage, stage), x >> 8, z >> 8])
         if found:
             stage = os.path.basename(spc).split('.')[0].lower()
             maps[pictures.get(stage, stage)] = found
 
     with open(target, 'w', encoding='utf-8') as out:
         json.dump(maps, out, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(os.path.dirname(os.path.abspath(target)), 'quest.json'), 'w', encoding='utf-8') as out:
+        json.dump(people, out, ensure_ascii=False, separators=(',', ':'))
     kinds = {}
     for found in maps.values():
         for entry in found:

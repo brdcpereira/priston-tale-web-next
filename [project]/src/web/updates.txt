@@ -1,3 +1,14 @@
+Update 1.0.45
+Quests
+- Aviso na tela com o botao "Fazer a quest": o personagem vai ate o NPC e a conversa abre
+- Ao concluir, o botao "Entregar" leva o personagem ate o NPC da entrega
+
+Update 1.0.44
+Mapas
+- Nomes oficiais em portugues: placa do mapa, Mapa Guia, Mapa do Mundo, core de teleporte, portal e quests
+Clima
+- Chuva e tempestade agora sao raras
+
 Update 1.0.43
 Speed Boots equilibradas (a velocidade nao muda)
 - 1 hora: defesa 30, absorcao 1
