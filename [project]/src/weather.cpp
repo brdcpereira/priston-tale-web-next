@@ -111,17 +111,31 @@ static float Rand01()
 	return ( (s_Rand>>8)&0xFFFF )/65536.0f;
 }
 
+// How many periods in 100 have a weather: weather in the site's config.js, the same for every player
+static int Odds( const char *name, int usual )
+{
+#ifdef PT_WEB
+	return EM_ASM_INT({ var w = window.PT_CONFIG && PT_CONFIG.weather; var n = w ? w[UTF8ToString($0)] : undefined; return typeof n=='number' ? n : $1; }, name, usual );
+#else
+	return usual;
+#endif
+}
+
 // 8 game hours (6.4 minutes) of each weather; a hash of the period number picks it
 static int ChangingKind()
 {
+	static int s_Cloudy = -1, s_Rain, s_Storm, s_Fog;
+	if ( s_Cloudy<0 ) {
+		s_Rain = Odds( "rain", 17 ); s_Storm = Odds( "storm", 10 ); s_Fog = Odds( "fog", 13 ); s_Cloudy = Odds( "cloudy", 15 );
+	}
 	DWORD h = ( dwGameWorldTime/480 )*2654435761u;
 	h ^= h>>15; h *= 2246822519u; h ^= h>>13;
 	int r = (int)( h%100 );
-	if ( r<45 ) return WX_CLEAR;
-	if ( r<60 ) return WX_CLOUDY;
-	if ( r<77 ) return WX_RAIN;
-	if ( r<87 ) return WX_STORM;
-	return WX_FOG;
+	if ( ( r -= s_Rain )<0 ) return WX_RAIN;
+	if ( ( r -= s_Storm )<0 ) return WX_STORM;
+	if ( ( r -= s_Fog )<0 ) return WX_FOG;
+	if ( ( r -= s_Cloudy )<0 ) return WX_CLOUDY;
+	return WX_CLEAR;
 }
 
 // How hard it snows (the Snow weather, picked by the server or in the settings): each snowy period (8 game hours)

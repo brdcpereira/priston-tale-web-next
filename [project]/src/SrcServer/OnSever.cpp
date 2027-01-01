@@ -8712,6 +8712,14 @@ INT64 rsLowLevelExp( INT64 Exp , int Level , int MonsterLevel )
 	return Exp*rsServerConfig.LowExp_Times;
 }
 
+// *KILL_EXP_MAX (server.ini): with every bonus added, one monster could lift a beginner several levels
+INT64 rsKillExpMax( INT64 Exp , int Level )
+{
+	if ( rsServerConfig.KillExp_Max<1 || Level<1 || Level>=rsServerConfig.KillExp_Level || Level>=CHAR_LEVEL_MAX ) return Exp;
+	INT64 Max = ( GetNextExp( Level )-GetNextExp( Level-1 ) )*rsServerConfig.KillExp_Max/100;
+	return Max>0 && Exp>Max ? Max : Exp;
+}
+
 #ifdef _PLAY_MORYON
 //레벨 차이별 경험치 획득
 int srGetTotalExp( int Exp , int Level )
@@ -9500,6 +9508,7 @@ int rsOpen_MonsterItemExp( smCHAR *lpChar , rsPLAYINFO *lprsPlayInfo  )
 			//유료 아이템 사용중 또는 PC방 가맹점 ( 경험치 30% 추가 )
 			kill += (kill*ExpUp)/100;
 		}
+		kill = rsKillExpMax( kill , lprsPlayInfo->smCharInfo.Level );
 		smTransCommand.WParam = (int)( kill>2000000000 ? 2000000000 : kill );
 		
 		smTransCommand.LParam = lpChar->dwObjectSerial;					//몬스터 고유번호

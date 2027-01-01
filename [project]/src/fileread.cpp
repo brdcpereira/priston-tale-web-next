@@ -2084,6 +2084,16 @@ int SetServerConfig( char *decode , char *lpPoint )
 		flag++;
 	}
 
+	// *KILL_EXP_MAX percent level : below "level", one monster gives at most "percent" of the
+	// experience between the character's level and the next, all bonuses included
+	if ( !flag && lstrcmpi( decode , "*KILL_EXP_MAX" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsServerConfig.KillExp_Max = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		rsServerConfig.KillExp_Level = atoi( strBuff );
+		flag++;
+	}
+
 	if ( !flag && ( lstrcmp( decode , "*\260\346\307\350\304\241\276\367_\300\314\272\245\306\256" )==0 ||
 		lstrcmpi( decode , "*EVENT_EXPUP" )==0 ) ) {
 

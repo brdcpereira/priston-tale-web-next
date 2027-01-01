@@ -569,6 +569,7 @@ int rsPLAYINFO::GetPartyExp( smCHAR *lpChar , rsPLAYINFO *lpPlayInfo )
 					//유료 아이템 사용중 또는 PC방 ( 경험치 30% + 20% 추가 )
 					kill += (kill*ExpUp)/100;
 				}
+				kill = rsKillExpMax( kill , lpPartyPlayers[cnt]->smCharInfo.Level );
 				smTransCommand.WParam = (int)( kill>2000000000 ? 2000000000 : kill );
 
 				lpPartyPlayers[cnt]->spEXP_Out += smTransCommand.WParam;		//나간 경험치 기록

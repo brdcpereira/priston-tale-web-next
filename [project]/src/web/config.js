@@ -7,5 +7,7 @@
 //                 it through the WebSocket bridge ws.ashx on this site (IIS), or
 //                 web\serve.py when testing locally.
 window.PT_CONFIG = {
-	serverUrl: ''
+	serverUrl: '',
+	// of 100 periods of 6.4 minutes, how many have each weather; the rest are clear
+	weather: { rain: 4, storm: 2, fog: 5, cloudy: 15 }
 };

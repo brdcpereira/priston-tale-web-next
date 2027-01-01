@@ -2631,6 +2631,7 @@ struct rsSERVER_CONFIG	{
 	int		Event_WorldCup;			//월드컵 이벤트
 	int		Event_ExpUp;			//경험치업 이벤트
 	int		LowExp_Level , LowExp_Times , LowExp_Gap;	// *LOW_LEVEL_EXP in server.ini
+	int		KillExp_Max , KillExp_Level;				// *KILL_EXP_MAX in server.ini
 	int		Event_CoupleRing;		// pluto 커플링 이벤트
 	int		Event_Watermelon;		// 박재원 - 수박 이벤트
 	int		Event_Star;				// 박재원 - 밤하늘의 소원이벤트
