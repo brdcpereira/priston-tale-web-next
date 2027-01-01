@@ -725,6 +725,26 @@ static inline DWORD BGRAtoRGBA( DWORD c ) { return (c & 0xFF00FF00) | ((c>>16)&0
 // pixels per row; key colour = empty, alpha byte = our antialiased text), clears it for the
 // next GetDC, uploads it into tex and draws it blended. bPhys: bits/r are in the back
 // buffer's GPU-size pixels (the hi-res text layer, widescreen.md), else game-size pixels.
+struct PtTextSent { GLuint tex; RECT r; unsigned long long sum; };
+static PtTextSent s_TextSent[64];			// what the text layers' textures hold (the chat, standing names)
+static int s_nTextSent = 0;
+
+static BOOL TextAlreadySent( GLuint tex, const RECT &r, const DWORD *p, size_t n )
+{
+	unsigned long long sum = 14695981039346656037ull;
+	for ( size_t i=0; i<n; i++ ) sum = ( sum ^ p[i] )*1099511628211ull;
+	for ( int i=0; i<s_nTextSent; i++ )
+		if ( s_TextSent[i].tex==tex && s_TextSent[i].sum==sum && EqualRect( &s_TextSent[i].r, &r ) ) return TRUE;
+	for ( int i=s_nTextSent-1; i>=0; i-- ) {			// those this one writes over
+		RECT x;
+		if ( s_TextSent[i].tex==tex && IntersectRect( &x, &s_TextSent[i].r, &r ) ) s_TextSent[i] = s_TextSent[--s_nTextSent];
+	}
+	if ( s_nTextSent==64 ) s_nTextSent = 0;
+	PtTextSent &t = s_TextSent[s_nTextSent++];
+	t.tex = tex; t.r = r; t.sum = sum;
+	return FALSE;
+}
+
 static BOOL DrawOverlayLayer( DWORD *bits, int stride, GLuint tex, const RECT &r, BOOL bPhys, PtSurface *pTarget )
 {
 	int w = r.right-r.left, h = r.bottom-r.top;
@@ -742,8 +762,10 @@ static BOOL DrawOverlayLayer( DWORD *bits, int stride, GLuint tex, const RECT &r
 		}
 	}
 	glBindTexture( GL_TEXTURE_2D, tex );
-	glPixelStorei( GL_UNPACK_ALIGNMENT, 4 );
-	glTexSubImage2D( GL_TEXTURE_2D, 0, r.left, r.top, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba );
+	if ( !TextAlreadySent( tex, r, rgba, (size_t)w*h ) ) {
+		glPixelStorei( GL_UNPACK_ALIGNMENT, 4 );
+		glTexSubImage2D( GL_TEXTURE_2D, 0, r.left, r.top, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba );
+	}
 	free( rgba );
 
 	PtGfx_BindRenderTarget( pTarget );
@@ -766,6 +788,7 @@ STDMETHODIMP_(HRESULT) PtSurface::GetDC( HDC FAR *lphDC )
 			for ( int i=0; i<Width()*Height(); i++ ) g_PtGL.pOverlayBits[i] = PT_OVERLAY_KEY;
 			if ( !g_PtGL.OverlayTex ) glGenTextures( 1, &g_PtGL.OverlayTex );
 			glBindTexture( GL_TEXTURE_2D, g_PtGL.OverlayTex );
+			s_nTextSent = 0;
 			glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, Width(), Height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, 0 );
 		}
 		// widescreen.md: scaled back buffer - text goes to a GPU-size layer (ptgfx_text.cpp)
@@ -778,6 +801,7 @@ STDMETHODIMP_(HRESULT) PtSurface::GetDC( HDC FAR *lphDC )
 					for ( size_t i=0; i<(size_t)g_PtGL.HiW*g_PtGL.HiH; i++ ) g_PtGL.pHiText[i] = PT_OVERLAY_KEY;
 					if ( !g_PtGL.HiTex ) glGenTextures( 1, &g_PtGL.HiTex );
 					glBindTexture( GL_TEXTURE_2D, g_PtGL.HiTex );
+					s_nTextSent = 0;
 					glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, g_PtGL.HiW, g_PtGL.HiH, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0 );
 				}
 				SetRect( &g_PtGL.HiDirty, 0, 0, 0, 0 );
@@ -925,6 +949,7 @@ BOOL PtGfx_InitGL( HWND hWnd )
 	if ( !PtGL_CreateContext( hWnd ) ) return FALSE;
 	g_PtGL.bContext = TRUE;
 #ifdef PT_WEB
+	g_PtPendCount = 0;
 	PtGLCache_Reset();						// a new context: nothing known about its state (fpsfix.md)
 #endif
 
@@ -1183,6 +1208,8 @@ FILE *g_PtTrace = 0;
 #include <vector>
 // the GL state cache (ptgfx_stats.h): starts with everything unknown
 PtGLCache g_PtGLC;
+GLint g_PtPendFirst = 0;
+GLsizei g_PtPendCount = 0;
 void PtGLCache_Reset()
 {
 	PtGLCache &c = g_PtGLC;
@@ -1226,17 +1253,17 @@ void PtPerf_glTexParameteri( GLenum target, GLenum pname, GLint value )
 		if ( s_TexParams[tex].v[k]==value ) { PTGLC_SKIP(); return; }
 		s_TexParams[tex].v[k] = value;
 	}
-	(glTexParameteri)( target, pname, value );
+	PtGL_Flush(), (glTexParameteri)( target, pname, value );
 }
 void PtPerf_glDeleteBuffers( GLsizei n, const GLuint *buf )
 {
 	for ( int i=0; i<n; i++ ) if ( g_PtGLC.ArrayBuf==buf[i] ) g_PtGLC.ArrayBuf = PTGLC_UNKNOWN;
-	(glDeleteBuffers)( n, buf );
+	PtGL_Flush(), (glDeleteBuffers)( n, buf );
 }
 void PtPerf_glDeleteVertexArrays( GLsizei n, const GLuint *vao )
 {
 	for ( int i=0; i<n; i++ ) if ( g_PtGLC.VAO==vao[i] ) g_PtGLC.VAO = PTGLC_UNKNOWN;
-	(glDeleteVertexArrays)( n, vao );
+	PtGL_Flush(), (glDeleteVertexArrays)( n, vao );
 }
 void PtPerf_glDeleteFramebuffers( GLsizei n, const GLuint *fb )
 {
@@ -1244,12 +1271,12 @@ void PtPerf_glDeleteFramebuffers( GLsizei n, const GLuint *fb )
 		if ( g_PtGLC.DrawFB==fb[i] ) g_PtGLC.DrawFB = PTGLC_UNKNOWN;
 		if ( g_PtGLC.ReadFB==fb[i] ) g_PtGLC.ReadFB = PTGLC_UNKNOWN;
 	}
-	(glDeleteFramebuffers)( n, fb );
+	PtGL_Flush(), (glDeleteFramebuffers)( n, fb );
 }
 void PtPerf_glDeleteProgram( GLuint prog )
 {
 	if ( g_PtGLC.Prog==prog ) g_PtGLC.Prog = PTGLC_UNKNOWN;
-	(glDeleteProgram)( prog );
+	PtGL_Flush(), (glDeleteProgram)( prog );
 }
 
 // texture / renderbuffer memory for the overlay
@@ -1267,7 +1294,7 @@ static void PerfPublishMemory()
 }
 void PtPerf_glTexImage2D( GLenum target, GLint level, GLint ifmt, GLsizei w, GLsizei h, GLint border, GLenum format, GLenum type, const void *pixels )
 {
-	(glTexImage2D)( target, level, ifmt, w, h, border, format, type, pixels );
+	PtGL_Flush(), (glTexImage2D)( target, level, ifmt, w, h, border, format, type, pixels );
 	if ( pixels ) { g_PtPerf[PTP_TEXUP]++; g_PtPerf[PTP_TEXUPKB] += (double)w*h*4/1024.0; }
 	GLuint tex = g_PtGLC.Unit>=0 ? g_PtGLC.Tex[g_PtGLC.Unit] : 0;
 	if ( target!=GL_TEXTURE_2D || !tex || tex==PTGLC_UNKNOWN || level<0 || level>31 ) return;
@@ -1293,17 +1320,17 @@ void PtPerf_glDeleteTextures( GLsizei n, const GLuint *tex )
 		for ( int u=0; u<32; u++ ) if ( g_PtGLC.Tex[u]==tex[i] ) g_PtGLC.Tex[u] = 0;
 		ForgetTexParams( tex[i] );
 	}
-	(glDeleteTextures)( n, tex );
+	PtGL_Flush(), (glDeleteTextures)( n, tex );
 	PerfPublishMemory();
 }
 void PtPerf_glBindRenderbuffer( GLenum target, GLuint rb )
 {
 	s_PerfBoundRB = rb;
-	(glBindRenderbuffer)( target, rb );
+	PtGL_Flush(), (glBindRenderbuffer)( target, rb );
 }
 void PtPerf_glRenderbufferStorage( GLenum target, GLenum ifmt, GLsizei w, GLsizei h )
 {
-	(glRenderbufferStorage)( target, ifmt, w, h );
+	PtGL_Flush(), (glRenderbufferStorage)( target, ifmt, w, h );
 	if ( !s_PerfBoundRB ) return;
 	double &b = s_PerfRBBytes[s_PerfBoundRB];
 	s_PerfRBTotal += (double)w*h*4 - b;
@@ -1317,7 +1344,7 @@ void PtPerf_glDeleteRenderbuffers( GLsizei n, const GLuint *rb )
 		if ( it!=s_PerfRBBytes.end() ) { s_PerfRBTotal -= it->second; s_PerfRBBytes.erase( it ); }
 		if ( s_PerfBoundRB==rb[i] ) s_PerfBoundRB = 0;
 	}
-	(glDeleteRenderbuffers)( n, rb );
+	PtGL_Flush(), (glDeleteRenderbuffers)( n, rb );
 	PerfPublishMemory();
 }
 #endif

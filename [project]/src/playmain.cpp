@@ -655,6 +655,7 @@ int DrawLightImage( smSTAGE3D *lpStage , int x, int y, int z )
 
 	  type = lpStage->smLight[cnt].type;
 
+	  if ( DrawLightCnt>=64 || DrawLightSmallCnt>=64 ) break;			// DrawLight, DrawLightSmall
 	  if ( (type&smLIGHT_TYPE_LENS) && 
 			( !(lpStage->smLight[cnt].type&smLIGHT_TYPE_NIGHT) || NightDayTime ) ) {
 
@@ -683,6 +684,7 @@ int DrawLightImage( smSTAGE3D *lpStage , int x, int y, int z )
 							if ( !(smRender.RendFace[cnt2].ClipStatus&SMCLIP_DISPLAYOUT) ) {
 								rendface = &smRender.RendFace[cnt2];
 
+								if ( rendface->lpRendVertex[0]->tz>=tz || rendface->lpRendVertex[1]->tz>=tz || rendface->lpRendVertex[2]->tz>=tz ) continue;		// behind the lamp
 								rv = rendface->lpRendVertex[0];
 								x1 = (int)rv->xy[0];
 								y1 = (int)rv->xy[1];

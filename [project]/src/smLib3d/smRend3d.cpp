@@ -1311,6 +1311,7 @@ smRENDFACE *smRENDER3D::AddStageFace ( smSTAGE_FACE *face )
 			return NULL;
 
 		ClipStatus = 0;
+		DWORD dwOut = SMCLIP_LEFT|SMCLIP_RIGHT|SMCLIP_TOP|SMCLIP_BOTTOM;		// sides all three corners are past
 		lpMaterial = &smRendMaterial[ face->Vertex[3] ];
 		face->sum = SumCount;
 
@@ -1325,8 +1326,11 @@ smRENDFACE *smRENDER3D::AddStageFace ( smSTAGE_FACE *face )
 				sv->lpRendVertex = AddStageVertex( sv , lpMaterial );
 			}
 			RendFace[ nRendFace ].lpRendVertex[cnt] = sv->lpRendVertex;
+			dwOut &= sv->lpRendVertex->ClipStatus;
 			ClipStatus |= sv->lpRendVertex->ClipStatus;			//클리핑 정보 얻음
 		}
+
+		if ( dwOut ) return NULL;			// ClipRendFace would only throw it away
 
 		RendFace[ nRendFace ].Matrial   = face->Vertex[3];		//메트리얼 복사
 		RendFace[ nRendFace ].lpTexLink = face->lpTexLink;	//텍스쳐좌표연결 포인터 복사
@@ -1642,12 +1646,16 @@ smRENDFACE *smRENDER3D::AddObjectFace ( smFACE *face )
 	DWORD ClipStatus;
 
 		ClipStatus = 0;
+		DWORD dwOut = SMCLIP_LEFT|SMCLIP_RIGHT|SMCLIP_TOP|SMCLIP_BOTTOM;		// as in AddStageFace
 
 		for( cnt=0; cnt<3 ; cnt ++ ) {
 			sv = &RendVertex[ face->v[cnt] ];
 			RendFace[ nRendFace ].lpRendVertex[cnt] = sv;
+			dwOut &= sv->ClipStatus;
 			ClipStatus |= sv->ClipStatus;					//클리핑 정보 얻음
 		}
+
+		if ( dwOut ) return NULL;
 
 		RendFace[ nRendFace ].Matrial   = face->v[3];		//메트리얼 복사
 		RendFace[ nRendFace ].lpTexLink = face->lpTexLink;	//텍스쳐좌표연결 포인터 복사
