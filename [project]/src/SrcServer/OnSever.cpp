@@ -36949,8 +36949,6 @@ int	rsUpdateServerParam( rsPLAYINFO *lpPlayInfo , DWORD dwUpdateCode , int Param
 int rsStartUser_PresentItem( rsPLAYINFO *lpPlayInfo )
 {
 	static const char *szWeapon[] = { "WA101","WC101","WS101","WP101","WT101","WS201","WM101","WM101","WD101","WN101","WV101" };
-	// Terry pet 1 day, Phoenix 1h, EXP +100% 1h, Vampiric Cuspid 1h, mana recharge 1h
-	static const char *szPremium[] = { "BI169","BI177","BI180","BI181","BI182" };
 	const char *szKit[8];
 	int job = lpPlayInfo->smCharInfo.JOB_CODE;
 	int count = 0;
@@ -36961,7 +36959,6 @@ int rsStartUser_PresentItem( rsPLAYINFO *lpPlayInfo )
 	szKit[count++] = magic ? "DA202" : "DA102";
 	if ( magic ) szKit[count++] = "OM101";
 	else if ( job==JOBCODE_FIGHTER || job==JOBCODE_MECHANICIAN || job==JOBCODE_KNIGHT ) szKit[count++] = "DS101";
-	for( cnt=0;cnt<5;cnt++ ) szKit[count++] = szPremium[cnt];
 
 	if ( !rsServerConfig.StartUser_PresentItem ) count = 0;
 	for( int idx=0;idx<count;idx++ ) {
