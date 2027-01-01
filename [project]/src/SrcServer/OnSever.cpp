@@ -4117,6 +4117,24 @@ static int rsHelperMain( smCHAR *lpChar )
 	return FALSE;
 }
 
+// Tells the owner of a crystal's creature how long it still stays. Skill summons have their own icons.
+static void rsSendSummonTime( smCHAR *lpChar )
+{
+	rsPLAYINFO		*lpMaster = lpChar->lpMasterPlayInfo;
+	smTRANS_COMMAND	smTransCommand;
+
+	if ( !lpMaster || !lpMaster->lpsmSock || lpMaster->dwObjectSerial!=lpChar->smCharInfo.Next_Exp || lpChar->HoSkillCode ||
+		lpChar->PlayHolyIncantation[1] || lpChar->smCharInfo.Life[0]<=0 || lpChar->dwUpdateCharInfoTime<=dwPlayServTime ) return;
+
+	ZeroMemory( &smTransCommand , sizeof(smTRANS_COMMAND) );
+	smTransCommand.code = smTRANSCODE_PT_SUMMON;
+	smTransCommand.size = sizeof(smTRANS_COMMAND);
+	smTransCommand.WParam = lpChar->dwObjectSerial;
+	smTransCommand.LParam = (lpChar->dwUpdateCharInfoTime-dwPlayServTime)/1000;
+	smTransCommand.SParam = lpChar->nCheckChar==nCHECKCHAR_HELPER;
+	lpMaster->lpsmSock->Send( (char *)&smTransCommand , smTransCommand.size , TRUE );
+}
+
 // Moves a summoned monster onto the map its owner is on now. FALSE if it cannot go there.
 int rsMoveMonsterToMasterField( smCHAR *lpChar )
 {
@@ -10039,6 +10057,7 @@ int srAutoCharMain( smCHAR *lpChar )
 						lpCharTarget->pY ,
 						lpCharTarget->pZ );
 			}
+			rsSendSummonTime( lpChar );
 
 			if ( lpChar->dwUpdateCharInfoTime && lpChar->dwUpdateCharInfoTime<dwPlayServTime && lpChar->smCharInfo.Life[0]>0 ) {
 				//몬스터 재생 시간 초과 (자동으로 죽는다 )

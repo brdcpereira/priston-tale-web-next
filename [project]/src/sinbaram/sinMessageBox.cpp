@@ -11,6 +11,8 @@
 #include "..\\tjboy\\clanmenu\\clan_Enti.h"
 #include "..\\field.h"
 
+int sinShop_IsOpen();		// sinMain.cpp
+
 /*----------------------------------------------------------------------------*
 *								전역변수 			
 *-----------------------------------------------------------------------------*/	
@@ -324,6 +326,7 @@ void cMESSAGEBOX::Main()
 	int i=0;
 	for( i = 0 ; i < 100 ; i++){ 
 		if(sMessageBox[i].Flag){
+			if ( i==49 && sinShop_IsOpen() ) continue;	// the Premium Shop covers it: it waits for the shop to close
 			MessageTimeCount++;
 			if(	i == MESSAGE_MOVE_TRADE_ITEM){	//사기방지 메세지는 가운데 보여준다 
 				if(MessageTimeCount > 70*5){ //3초후 메세지를 지워준다 

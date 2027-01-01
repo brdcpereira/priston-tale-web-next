@@ -1374,6 +1374,8 @@ static void sinMapDraw()
 int sinMapShow() { return FALSE; }
 #endif
 
+int sinShop_IsOpen() { return sinShopOpen; }
+
 int sinNotice_Open()
 {
 	return sinShopOpen || sinOptionOpen || sinQuestOpen || sinHuntOpen || (sinNoticeCount>0 && sinNoticeOpen);

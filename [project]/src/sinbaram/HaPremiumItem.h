@@ -25,6 +25,8 @@ namespace nsPremiumItem{
 		VAMPIRIC_CUS_EX   = 12,	 // 장별 - 뱀피릭 커스핏 EX
 		STAMINA_REDUCE_P  = 13, // 박재원 - 근력 리듀스 포션
 		BEGINNER_BUFF     = 14, // the helper NPCs' daily blessing (icon grow-1/2/3 by helper)
+		SUMMON_HELPER     = 16, // what a crystal has called: time left (sinSummon_Time)
+		SUMMON            = 17,
 		XMAS_HAT          = 15, // the Santa Hat's blessing (the helper's, for 24 hours)
 		//추후추가
 
@@ -51,8 +53,11 @@ extern sBEGINNER_BUFF sinXmasHat;
 void sinXmasHat_Set( int Secs , DWORD Info , DWORD HpMp , DWORD Absorb , int bInGame );
 int  sinXmasHat_On();
 
+// A creature called by a crystal of this player (smTRANSCODE_PT_SUMMON): one icon for each.
+void sinSummon_Time( DWORD dwSerial , int Secs , int Helper );
+
 										// pluto 펫(해외)
-#define		SINUPKEEPITEM_MAX       15	// + the beginner blessing, the Santa Hat
+#define		SINUPKEEPITEM_MAX       24	// + the beginner blessing, the Santa Hat, the crystals' creatures
 // pluto 마나 리듀스 포션 마이트 오브 아웰 추가 // 박재원 - 빌링 도우미 펫 추가 8 -> 11 // 장별 - 뱀피릭 커스핏 EX 11 -> 12 
                                         // 박재원 - 근력 리듀스 포션 12 -> 13
 /*----------------------------------------------------------------------------*
@@ -92,6 +97,8 @@ struct sUpKeepItem{
 	int		PosiX;
 	int		PosiY;
 	DWORD	IconTime[2];
+	DWORD	dwSummon , dwSeen;	// SUMMON: its serial, when the server last spoke of it
+	int		Full;				// and its whole time in seconds
 	short   Alpha;
 	short   Alphakind;
 	int		Per;		//아이템확률 수치를 나타내기 위해.

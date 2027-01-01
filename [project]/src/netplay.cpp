@@ -2652,6 +2652,12 @@ int rsTRANS_SERVER::RecvMessage( smTHREADSOCK *pData )
 				(DWORD)lpTransCommand->SParam , (DWORD)lpTransCommand->EParam , TRUE );
 			break;
 
+		case smTRANSCODE_PT_SUMMON:
+			// time left of a creature that our crystal called (HaPremiumItem.cpp)
+			lpTransCommand = (smTRANS_COMMAND *)pData->Buff;
+			sinSummon_Time( (DWORD)lpTransCommand->WParam , lpTransCommand->LParam , lpTransCommand->SParam );
+			break;
+
 		case smTRANSCODE_GM_DECKOUT:
 			// GM /DeckMeOut!: empty the slots its items go into
 			lpTransCommand = (smTRANS_COMMAND *)pData->Buff;

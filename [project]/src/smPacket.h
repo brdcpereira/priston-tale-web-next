@@ -531,6 +531,9 @@ struct TRANS_PT_SHOP {
 #define smTRANSCODE_BEGINNER_BUFF	0x50326014
 // server -> client: the Santa Hat's blessing (rsXmasHat_*, OnSever.cpp), as smTRANSCODE_BEGINNER_BUFF
 #define smTRANSCODE_XMAS_HAT		0x50326015
+// server -> client, about once a second for each creature that a crystal of this player has called:
+// WParam = its dwObjectSerial, LParam = seconds left, SParam = 1 for the helper crystal's man
+#define smTRANSCODE_PT_SUMMON		0x5032601B
 
 
 #define TRANS_BUFF_SIZE		4096

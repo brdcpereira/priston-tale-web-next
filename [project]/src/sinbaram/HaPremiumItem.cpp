@@ -151,6 +151,11 @@ void cHaPremiumItem::init()
 	// the Santa Hat's blessing
 	UpKeepItemTGAImage[XMAS_HAT-1]    = CreateTextureMaterial( "image\\Sinimage\\Premium\\xmashat.tga" ,0 ,0 ,0 ,0 , SMMAT_BLEND_ALPHA );
 	lpUpKeepItemBackImage[XMAS_HAT-1] = LoadDibSurfaceOffscreen( "image\\Sinimage\\Premium\\xmashat_back.bmp" );
+	// the crystals' creatures
+	UpKeepItemTGAImage[SUMMON_HELPER-1]    = CreateTextureMaterial( "image\\Sinimage\\Premium\\cristal1.tga" ,0 ,0 ,0 ,0 , SMMAT_BLEND_ALPHA );
+	lpUpKeepItemBackImage[SUMMON_HELPER-1] = LoadDibSurfaceOffscreen( "image\\Sinimage\\Premium\\cristal1_back.bmp" );
+	UpKeepItemTGAImage[SUMMON-1]           = CreateTextureMaterial( "image\\Sinimage\\Premium\\cristal2.tga" ,0 ,0 ,0 ,0 , SMMAT_BLEND_ALPHA );
+	lpUpKeepItemBackImage[SUMMON-1]        = LoadDibSurfaceOffscreen( "image\\Sinimage\\Premium\\cristal2_back.bmp" );
 
 	haItemUseDelayFlag = false;
 }
@@ -160,7 +165,8 @@ void cHaPremiumItem::init()
 //왼쪽에 찍일 포지션 좌표값
 int ItemUseLeftPosi[SINUPKEEPITEM_MAX][2]={				// pluto 마나 리듀스 포션 마이트 오브 아웰 버프 찍힐 위치
 	{8,80},{8,116},{8,152},{8,188},{8,224},{8,260},{8,296}, {8, 332},  // 박재원 - 빌링 도우미 펫 추가후 버프 위치 하나 더 추가함. // 장별 - 뱀피릭 커스핏 EX
-	{8,368},{8,404},{8,440},{8,476},{8,512},{8,548},{8,584}	// one place for every kind (the rest were 0,0)
+	{8,368},{8,404},{8,440},{8,476},{8,512},{8,548},{8,584},
+	{44,80},{44,116},{44,152},{44,188},{44,224},{44,260},{44,296},{44,332},{44,368}	// one place for every kind (the rest were 0,0)
 };																	  // 박재원 - 근력 리듀스 포션 추가
 DWORD dwDelayTime = 0; 
 void cHaPremiumItem::Main()
@@ -281,6 +287,10 @@ void cHaPremiumItem::Main()
 							UpKeepItem[i].IconTime[0] = NowTime;
 						else
 							UpKeepItem[i].IconTime[0] = UpKeepItem[i].IconTime[1];	// ended: hide
+						break;
+					case nsPremiumItem::SUMMON_HELPER:		// gone (dead, sent away) when the server is silent about it
+					case nsPremiumItem::SUMMON:
+						UpKeepItem[i].IconTime[0] = NowTime-UpKeepItem[i].dwSeen>6 ? UpKeepItem[i].IconTime[1] : NowTime;
 						break;
 					case nsPremiumItem::XMAS_HAT:			// the Santa Hat's blessing
 						if( sinXmasHat.Active )
@@ -609,6 +619,12 @@ void cHaPremiumItem::DrawUp()
 					}
 					break;
 
+				case nsPremiumItem::SUMMON_HELPER:
+				case nsPremiumItem::SUMMON:
+					if ( UpKeepItem[i].Full>0 ) MinLen = 32-(int)( dwCurrentTime*32/UpKeepItem[i].Full );
+					if ( MinLen<0 ) MinLen = 0;
+					if ( MinLen>32 ) MinLen = 32;
+					break;
 				case nsPremiumItem::BEGINNER_BUFF:		// the helper NPCs' blessing: its own length
 				case nsPremiumItem::XMAS_HAT:			// (the Santa Hat's too)
 					{
@@ -1675,6 +1691,14 @@ int cHaPremiumItem::DrawText()
 					SetTextColor( hdc, RGB(255,255,255) );
 					continue;
 				}
+				if ( UpKeepItem[i].TGAImageNumber==nsPremiumItem::SUMMON_HELPER || UpKeepItem[i].TGAImageNumber==nsPremiumItem::SUMMON ) {
+					int Secs = (int)(UpKeepItem[i].IconTime[1]-UpKeepItem[i].IconTime[0]);
+					wsprintf( strBuff , br ? "Tempo restante : %dm %02ds" : "Remaining Time : %dm %02ds" , Secs/60 , Secs%60 );
+					dsTextLineOut( hdc , UpKeepItem[i].PosiX+50 , UpKeepItem[i].PosiY+50 , strBuff , strlen(strBuff) );
+					SelectObject( hdc, sinBoldFont);
+					SetTextColor( hdc, RGB(255,255,255) );
+					continue;
+				}
 				switch(UpKeepItem[i].TGAImageNumber){
 					case nsPremiumItem::THIRD_EYES:   ///써드 아이즈
 						wsprintf(strBuff,UpKeepItemDoc[1],UpKeepItem[i].Per,"%");						
@@ -2032,4 +2056,44 @@ void sinXmasHat_Set( int Secs , DWORD Info , DWORD HpMp , DWORD Absorb , int bIn
 	if ( bInGame ) sinXmasHat_Wear( sinXmasHat.dwEndTime );
 
 	cInvenTory.SetItemToChar();
+}
+
+/*----------------------------------------------------------------------------*
+* The creatures called by this player's crystals: an icon each with the time left, as the
+* premium items have. The server tells the time about once a second (smTRANSCODE_PT_SUMMON);
+* an icon it no longer speaks of goes by itself (cHaPremiumItem::Main).
+*-----------------------------------------------------------------------------*/
+smCHAR *FindAutoPlayer( DWORD dwObjectSerial );		// netplay.cpp
+
+void sinSummon_Time( DWORD dwSerial , int Secs , int Helper )
+{
+	sUpKeepItem	*lpItem = 0;
+	DWORD	dwNow = GetPlayTime_T();
+	int		i;
+
+	if ( !dwSerial || Secs<=0 ) return;
+	for ( i = 0; i < SINUPKEEPITEM_MAX && !lpItem; i++ )
+		if ( chaPremiumitem.UpKeepItem[i].Visible && chaPremiumitem.UpKeepItem[i].dwSummon==dwSerial &&
+			( chaPremiumitem.UpKeepItem[i].TGAImageNumber==SUMMON_HELPER || chaPremiumitem.UpKeepItem[i].TGAImageNumber==SUMMON ) )
+			lpItem = &chaPremiumitem.UpKeepItem[i];
+	for ( i = 0; i < SINUPKEEPITEM_MAX && !lpItem; i++ )
+		if ( !chaPremiumitem.UpKeepItem[i].Visible ) {
+			lpItem = &chaPremiumitem.UpKeepItem[i];
+			memset( lpItem , 0 , sizeof(sUpKeepItem) );
+			lpItem->TGAImageNumber = Helper ? SUMMON_HELPER : SUMMON;
+			lpItem->dwSummon       = dwSerial;
+			lpItem->Visible        = true;
+			lpItem->Full           = Secs;
+			lstrcpy( lpItem->Id , Helper ? "Ajudante" : "Cristal" );
+		}
+	if ( !lpItem ) return;
+
+	smCHAR *lpChar = FindAutoPlayer( dwSerial );
+	if ( lpChar && lpChar->smCharInfo.szName[0] ) lstrcpyn( lpItem->Id , lpChar->smCharInfo.szName , sizeof(lpItem->Id) );
+
+	lpItem->dwSeen = dwNow;
+	// the packets do not come at even times: the clock is set right only when it is off
+	int Off = (int)( lpItem->IconTime[1]-(dwNow+Secs) );
+	if ( Off>2 || Off<-2 ) lpItem->IconTime[1] = dwNow+Secs;
+	lpItem->IconTime[0] = dwNow;
 }
