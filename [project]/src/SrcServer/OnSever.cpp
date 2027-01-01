@@ -3983,11 +3983,22 @@ smCHAR *OpenMonsterFromName( char *szName , int x, int y, int z , rsPLAYINFO *lp
 	return FALSE;
 }
 
-// The helper crystal (GP125): a militia soldier who fights beside a beginner. server.ini sets who may use it,
-// how long it stays and its strength, which grows in a straight line with the owner's level.
-#define rsHELPER_CHAR	101		// nCheckChar
+// The helper crystal (GP125): the master of the owner's tribe, or the knight from a level on, fights beside a
+// beginner. server.ini sets who may use it, how long it stays, what it says and its strength, which grows in a
+// straight line with the owner's level and is the same for the three of them.
 int rsHelper_Level = 0 , rsHelper_Minutes = 30 , rsHelper_Regen = 0;
-int rsHelper_Power[2][5] = { { 200,2,4,150,30 } , { 1800,45,60,750,300 } };	// life, damage, damage, accuracy, defence
+int rsHelper_Power[2][5] = { { 500,6,9,150,30 } , { 4000,130,170,750,300 } };	// life, damage, damage, accuracy, defence
+int rsHelper_Knight = 40 , rsHelper_Special[2] = { 20,200 };
+int rsHelper_Talk = 0 , rsHelper_SayCount = 0;
+char rsHelper_Say[20][80];
+
+// By their *이름 in GameServer\Monster\Ajudante_*.inf. Those files have no sound code: the rank-up quest and the
+// castle find their own monsters by it, and would take these.
+static struct { char *szName; DWORD dwSoundCode; } rsHelperKind[3] = {
+	{ "Mestre Verkan" , snCHAR_SOUND_NPC_SKILLMASTER } ,
+	{ "Mestre Raimon" , snCHAR_SOUND_NPC_MAGICMASTER } ,
+	{ "Cavaleiro da Morte" , snCHAR_SOUND_DEATHKNIGHT }
+};
 
 static int rsHelperRefuse( rsPLAYINFO *lpPlayInfo , char *szText )
 {
@@ -4007,7 +4018,7 @@ int rsOpenHelper( rsPLAYINFO *lpPlayInfo )
 {
 	int		cnt,x,y,z,height;
 	int		Level = lpPlayInfo->smCharInfo.Level;
-	int		Power[5];
+	int		Power[5] , Step , Top , Kind;
 	char	szText[128];
 	smCHAR	*lpChar;
 	STG_AREA	*lpStgArea = FindStageField( lpPlayInfo->Position.x , lpPlayInfo->Position.z );
@@ -4019,7 +4030,7 @@ int rsOpenHelper( rsPLAYINFO *lpPlayInfo )
 	if ( !lpStgArea || lpStgArea->lpField->State==FIELD_STATE_VILLAGE )
 		return rsHelperRefuse( lpPlayInfo , "Use o Cristal do Ajudante fora da cidade." );
 	for( cnt=0;cnt<AUTOPLAYER_MAX;cnt++ ) {
-		if ( chrAutoPlayer[cnt].Flag && chrAutoPlayer[cnt].nCheckChar==rsHELPER_CHAR && chrAutoPlayer[cnt].smCharInfo.Life[0]>0 &&
+		if ( chrAutoPlayer[cnt].Flag && chrAutoPlayer[cnt].nCheckChar==nCHECKCHAR_HELPER && chrAutoPlayer[cnt].smCharInfo.Life[0]>0 &&
 			chrAutoPlayer[cnt].lpMasterPlayInfo==lpPlayInfo && chrAutoPlayer[cnt].smCharInfo.Next_Exp==lpPlayInfo->dwObjectSerial )
 			return rsHelperRefuse( lpPlayInfo , "Voc\352 j\341 tem um Ajudante." );
 	}
@@ -4036,13 +4047,22 @@ int rsOpenHelper( rsPLAYINFO *lpPlayInfo )
 		}
 	}
 
-	lpChar = OpenMonsterFromName( "Ajudante" , x , y , z , lpPlayInfo );
+	if ( rsHelper_Knight && Level>=rsHelper_Knight ) Kind = 2;
+	else Kind = JOB_IS_TEMPSKRON( lpPlayInfo->smCharInfo.JOB_CODE ) ? 0 : 1;
+	lpChar = OpenMonsterFromName( rsHelperKind[Kind].szName , x , y , z , lpPlayInfo );
 	if ( !lpChar ) return rsHelperRefuse( lpPlayInfo , "O Ajudante n\343o pode vir agora. Tente de novo." );
 
+	// full strength at the knight's level
+	Top = rsHelper_Knight>1 ? rsHelper_Knight : rsHelper_Level;
+	Step = min( Level , Top );
 	for( cnt=0;cnt<5;cnt++ )
-		Power[cnt] = rsHelper_Power[0][cnt] + ( rsHelper_Level>1 ? (rsHelper_Power[1][cnt]-rsHelper_Power[0][cnt])*(Level-1)/(rsHelper_Level-1) : 0 );
-	lpChar->nCheckChar = rsHELPER_CHAR;
-	lpChar->smCharInfo.dwCharSoundCode = snCHAR_SOUND_CASTLE_SOLDER_A;	// not in its .inf: the castle looks its soldiers up by it
+		Power[cnt] = rsHelper_Power[0][cnt] + ( Top>1 ? (rsHelper_Power[1][cnt]-rsHelper_Power[0][cnt])*(Step-1)/(Top-1) : 0 );
+	lpChar->nCheckChar = nCHECKCHAR_HELPER;
+	lpChar->smCharInfo.dwCharSoundCode = rsHelperKind[Kind].dwSoundCode;
+	lpChar->smMonsterInfo.SkillRating = rsHelper_Special[0];
+	lpChar->smMonsterInfo.SkillDamage[0] = (short)min( Power[1]*rsHelper_Special[1]/100 , 30000 );
+	lpChar->smMonsterInfo.SkillDamage[1] = (short)min( Power[2]*rsHelper_Special[1]/100 , 30000 );
+	lpChar->dwChatMessageTimer = dwPlayServTime+3*1000;
 	lpChar->smCharInfo.Level = Level;
 	lpChar->smCharInfo.Life[0] = lpChar->smCharInfo.Life[1] = min( Power[0] , 30000 );
 	lpChar->smCharInfo.Attack_Damage[0] = Power[1];
@@ -4062,18 +4082,39 @@ int rsOpenHelper( rsPLAYINFO *lpPlayInfo )
 	return TRUE;
 }
 
-// Its time is over or its owner has left the game: it goes. Otherwise it recovers.
-static void rsHelperMain( smCHAR *lpChar )
+// Its time is over or its owner has left the game: it goes. Otherwise it recovers, and a master talks.
+// TRUE: it is gone (the masters have no dying motion, so nothing else would take them away).
+static int rsHelperMain( smCHAR *lpChar )
 {
 	rsPLAYINFO	*lpMaster = lpChar->lpMasterPlayInfo;
 
-	if ( lpChar->nCheckChar!=rsHELPER_CHAR || lpChar->smCharInfo.Life[0]<=0 ) return;
+	if ( lpChar->nCheckChar!=nCHECKCHAR_HELPER || !lpChar->MotionInfo ) return FALSE;
 	if ( !lpMaster || !lpMaster->lpsmSock || lpMaster->dwObjectSerial!=lpChar->smCharInfo.Next_Exp || lpChar->dwUpdateCharInfoTime<dwPlayServTime ) {
 		lpChar->smCharInfo.Life[0] = 0;
-		lpChar->SetMotionFromCode( CHRMOTION_STATE_DEAD );
 	}
-	else if ( (srAutoPlayCount&0x3F)==0 )
+	if ( lpChar->smCharInfo.Life[0]<=0 ) {
+		if ( lpChar->MotionInfo->State==CHRMOTION_STATE_DEAD || lpChar->SetMotionFromCode( CHRMOTION_STATE_DEAD ) ) return FALSE;
+		lpChar->Close();
+		((STG_AREA *)lpChar->lpExt1)->MonsterCount--;
+		((STG_AREA *)lpChar->lpExt1)->DeleteMonTable( lpChar );
+		return TRUE;
+	}
+
+	if ( rsHelper_Talk>0 && rsHelper_SayCount && lpChar->dwChatMessageTimer<dwPlayServTime && lpChar->smCharInfo.dwCharSoundCode!=snCHAR_SOUND_DEATHKNIGHT ) {
+		TRANS_CHATMESSAGE	TransChatMessage;
+
+		wsprintf( TransChatMessage.szMessage , "%s: %s " , lpChar->smCharInfo.szName , rsHelper_Say[ rand()%rsHelper_SayCount ] );
+		TransChatMessage.code = smTRANSCODE_WHISPERMESSAGE;
+		TransChatMessage.size = 32+lstrlen(TransChatMessage.szMessage);
+		TransChatMessage.dwIP = 0;
+		TransChatMessage.dwObjectSerial = lpChar->dwObjectSerial;
+		lpMaster->lpsmSock->Send( (char *)&TransChatMessage , TransChatMessage.size , TRUE );
+		lpChar->dwChatMessageTimer = dwPlayServTime+rsHelper_Talk*( 500+rand()%1000 );
+	}
+
+	if ( (srAutoPlayCount&0x3F)==0 )
 		lpChar->smCharInfo.Life[0] = min( lpChar->smCharInfo.Life[0]+lpChar->smCharInfo.Life[1]*rsHelper_Regen/100 , (int)lpChar->smCharInfo.Life[1] );
+	return FALSE;
 }
 
 // Moves a summoned monster onto the map its owner is on now. FALSE if it cannot go there.
@@ -9912,7 +9953,7 @@ int srAutoCharMain( smCHAR *lpChar )
 	if ( lpChar->smCharInfo.Life[0]<0 ) lpChar->smCharInfo.Life[0] = 0;
 	if ( lpChar->smCharInfo.Life[0]>lpChar->smCharInfo.Life[1] ) lpChar->smCharInfo.Life[0] = lpChar->smCharInfo.Life[1];
 
-	rsHelperMain( lpChar );
+	if ( rsHelperMain( lpChar ) ) return TRUE;
 	lpChar->ReopenCount	= REOPEN_COUNT_NUM;			//슬립모드시 재시작 시간 카운터
 
 	if ( (srAutoPlayCount&0x3F)==0 ) {

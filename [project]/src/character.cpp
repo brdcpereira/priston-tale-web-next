@@ -5861,12 +5861,12 @@ Skip_5:
 							}
 
 							//소환몬스터 공격시 x8 데미지
-							if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_BABEL || 
+							if ( nCheckChar!=nCHECKCHAR_HELPER && ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_BABEL || 
 								smCharInfo.dwCharSoundCode==snCHAR_SOUND_CHAOSCARA || 
 								smCharInfo.dwCharSoundCode==snCHAR_SOUND_DEATHKNIGHT ||
 								smCharInfo.dwCharSoundCode==snCHAR_SOUND_MOKOVA ||
 								smCharInfo.dwCharSoundCode==snCHAR_SOUND_KELVEZU ||
-								smCharInfo.dwCharSoundCode==snCHAR_SOUND_MOKOVA ) 
+								smCharInfo.dwCharSoundCode==snCHAR_SOUND_MOKOVA ) ) 
 							{		//보스
 								cnt *= 8;
 								if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_KELVEZU ) {
@@ -5932,7 +5932,7 @@ Skip_5:
 			}
 
 			//if ( (smCharInfo.dwCharSoundCode==snCHAR_SOUND_DEATHKNIGHT || smCharInfo.dwCharSoundCode==snCHAR_SOUND_KELVEZU ) && lpTargetChar ) 
-			if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_DEATHKNIGHT && lpTargetChar ) 
+			if ( smCharInfo.dwCharSoundCode==snCHAR_SOUND_DEATHKNIGHT && lpTargetChar && nCheckChar!=nCHECKCHAR_HELPER ) 
 			{		//발렌토 얍삽이 상대 검사
 				if ( GetDistanceDbl( pX, pZ , lpTargetChar->pX , lpTargetChar->pZ )>120*120 ) {
 					lpTargetChar = 0;			//압삽이 상대 안함

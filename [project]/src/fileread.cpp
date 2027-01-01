@@ -2086,7 +2086,33 @@ int SetServerConfig( char *decode , char *lpPoint )
 
 	// The helper crystal (GP125). *HELPER_CRYSTAL level minutes regen : who may use it, how long the helper
 	// stays and how much of its life (%) comes back about every second. *HELPER_LEVEL_1 and *HELPER_LEVEL_MAX
-	// life damage damage accuracy defence : its strength for an owner of level 1 and of the highest level
+	// life damage damage accuracy defence : its strength for an owner of level 1 and of the knight's level.
+	// *HELPER_KNIGHT level : from this level the knight comes instead of the master of the owner's tribe.
+	// *HELPER_SPECIAL chance percent : how often (%) it strikes its special blow, and its damage (% of a normal one).
+	// *HELPER_TALK seconds : about how often the masters talk. *HELPER_SAY "..." : one of their lines (up to 20)
+	if ( !flag && lstrcmpi( decode , "*HELPER_KNIGHT" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsHelper_Knight = atoi( strBuff );
+		flag++;
+	}
+	if ( !flag && lstrcmpi( decode , "*HELPER_SPECIAL" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsHelper_Special[0] = atoi( strBuff );
+		p=fileread_GetWord(strBuff,p);
+		rsHelper_Special[1] = atoi( strBuff );
+		flag++;
+	}
+	if ( !flag && lstrcmpi( decode , "*HELPER_TALK" )==0 ) {
+		p=fileread_GetWord(strBuff,p);
+		rsHelper_Talk = atoi( strBuff );
+		flag++;
+	}
+	if ( !flag && lstrcmpi( decode , "*HELPER_SAY" )==0 ) {
+		pb=p;p=fileread_GetWord(strBuff,p);if(strBuff[0]==34)p=GetString(strBuff,pb);
+		if ( strBuff[0] && rsHelper_SayCount<20 )
+			lstrcpyn( rsHelper_Say[ rsHelper_SayCount++ ] , strBuff , sizeof(rsHelper_Say[0]) );
+		flag++;
+	}
 	if ( !flag && lstrcmpi( decode , "*HELPER_CRYSTAL" )==0 ) {
 		p=fileread_GetWord(strBuff,p);
 		rsHelper_Level = atoi( strBuff );

@@ -595,6 +595,7 @@ public:
 	//소환된 캐릭터 ( 마스터 유저가 존재 )
 	rsPLAYINFO		*lpMasterPlayInfo;		//주인 캐릭터 (서버용)
 
+#define nCHECKCHAR_HELPER	101		// nCheckChar of the helper crystal's man (rsOpenHelper)
 	int						nCheckChar;		//내가 불러낸 공격 캐릭터 구분 (서버용) // 장별 - 소울스톤
 
 	//목적 캐릭터 ~~ 
